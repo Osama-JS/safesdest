@@ -266,7 +266,7 @@ class PayoutsReportExport implements FromCollection, WithHeadings, WithStyles, W
 
                 // Row 1: Company / System Name
                 $sheet->mergeCells("A1:{$lastCol}1");
-                $sheet->setCellValue('A1', __('نظام سيف ديست للخدمات اللوجستية والنقل - SafeDest'));
+                $sheet->setCellValue('A1', __('SafeDest لخدمات النقل اللوجستي'));
                 $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('2C3E50'));
                 $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 

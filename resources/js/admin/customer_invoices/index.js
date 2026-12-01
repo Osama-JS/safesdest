@@ -414,6 +414,28 @@ $(function () {
     updateStatistics();
   });
 
+  // Export to Excel Button
+  $('#btnExportInvoicesExcel').on('click', function () {
+    if (typeof invoicesExportExcelUrl === 'undefined') return;
+    const params = new URLSearchParams();
+    const customerId = $('#filter_customer_id').val();
+    const status = $('#filter_status').val();
+    const dueStatus = $('#filter_due_status').val();
+    const dueDateFrom = $('#filter_due_date_from').val();
+    const dueDateTo = $('#filter_due_date_to').val();
+    const searchVal = dt_invoices ? dt_invoices.search() : '';
+
+    if (customerId && customerId !== 'all') params.append('customer_id', customerId);
+    if (status && status !== 'all') params.append('status', status);
+    if (dueStatus && dueStatus !== 'all') params.append('due_status', dueStatus);
+    if (dueDateFrom) params.append('due_date_from', dueDateFrom);
+    if (dueDateTo) params.append('due_date_to', dueDateTo);
+    if (searchVal) params.append('search', searchVal);
+
+    const qs = params.toString();
+    window.location.href = invoicesExportExcelUrl + (qs ? '?' + qs : '');
+  });
+
   // Quick Filters Click Handler (Alerts, Statistics Cards, Quick Summary Pills)
   $(document).on('click', '.btn-filter-quick, .card-filter-quick', function () {
     const dueStatus = $(this).data('due-status');

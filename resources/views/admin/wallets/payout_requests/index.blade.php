@@ -28,6 +28,7 @@
 @section('page-script')
     <script>
         const payoutDataUrl = "{{ route('wallets.payout-requests.data') }}";
+        const payoutExportExcelUrl = "{{ route('wallets.payout-requests.export-excel') }}";
         const payoutShowUrl = "{{ route('wallets.payout-requests.show', ':id') }}";
         const payoutApproveUrl = "{{ route('wallets.payout-requests.approve', ':id') }}";
         const payoutRejectUrl = "{{ route('wallets.payout-requests.reject', ':id') }}";
@@ -191,9 +192,14 @@
                 <i class="ti ti-list me-1 text-primary"></i>
                 {{ __('جدول طلبات الدفع عبر Payout') }}
             </h5>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-refresh-table">
-                <i class="ti ti-refresh me-1"></i> {{ __('تحديث البيانات') }}
-            </button>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-success" id="btn-export-excel">
+                    <i class="ti ti-file-spreadsheet me-1"></i> {{ __('تصدير إلى Excel') }}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-refresh-table">
+                    <i class="ti ti-refresh me-1"></i> {{ __('تحديث البيانات') }}
+                </button>
+            </div>
         </div>
         <div class="card-datatable table-responsive">
             <table class="datatables-payout-requests table table-hover border-top font-small">

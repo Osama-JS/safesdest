@@ -767,6 +767,7 @@ Route::middleware('rate.limit')->group(function () {
                 // Payout Requests Routes
                 Route::get('/wallets/payout-requests', [App\Http\Controllers\admin\PayoutRequestsController::class, 'index'])->name('wallets.payout-requests.index');
                 Route::get('/wallets/payout-requests/data', [App\Http\Controllers\admin\PayoutRequestsController::class, 'getData'])->name('wallets.payout-requests.data');
+                Route::get('/wallets/payout-requests/export-excel', [App\Http\Controllers\admin\PayoutRequestsController::class, 'exportExcel'])->name('wallets.payout-requests.export-excel');
                 Route::get('/wallets/payout-requests/{id}', [App\Http\Controllers\admin\PayoutRequestsController::class, 'show'])->name('wallets.payout-requests.show');
                 Route::post('/wallets/payout-requests/{id}/approve', [App\Http\Controllers\admin\PayoutRequestsController::class, 'approve'])->name('wallets.payout-requests.approve');
                 Route::post('/wallets/payout-requests/{id}/reject', [App\Http\Controllers\admin\PayoutRequestsController::class, 'reject'])->name('wallets.payout-requests.reject');
@@ -779,6 +780,7 @@ Route::middleware('rate.limit')->group(function () {
                     Route::get('/', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'index'])->name('index');
                     Route::get('/all-data', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'allData'])->name('all-data');
                     Route::get('/statistics', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'getStatistics'])->name('statistics');
+                    Route::get('/export-excel', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'exportExcel'])->name('export-excel');
                     Route::get('/wallet/{walletId}/data', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'listByWallet'])->name('data');
                     Route::get('/wallet/{walletId}/uninvoiced-transactions', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'getUninvoicedTransactions'])->name('uninvoiced-transactions');
                     Route::post('/store', [App\Http\Controllers\admin\CustomerInvoicesController::class, 'store'])->name('store');
@@ -853,6 +855,7 @@ Route::middleware('rate.limit')->group(function () {
                 // Team Payout Requests Routes (HyperPay)
                 Route::get('/teams/payout-requests', [App\Http\Controllers\admin\TeamPayoutRequestsController::class, 'index'])->name('teams.payout-requests.index');
                 Route::get('/teams/payout-requests/data', [App\Http\Controllers\admin\TeamPayoutRequestsController::class, 'getData'])->name('teams.payout-requests.data');
+                Route::get('/teams/payout-requests/export-excel', [App\Http\Controllers\admin\TeamPayoutRequestsController::class, 'exportExcel'])->name('teams.payout-requests.export-excel');
                 Route::get('/teams/payout-requests/{id}', [App\Http\Controllers\admin\TeamPayoutRequestsController::class, 'show'])->name('teams.payout-requests.show');
                 Route::post('/teams/payout-requests/{id}/approve', [App\Http\Controllers\admin\TeamPayoutRequestsController::class, 'approve'])->name('teams.payout-requests.approve');
                 Route::post('/teams/payout-requests/{id}/reject', [App\Http\Controllers\admin\TeamPayoutRequestsController::class, 'reject'])->name('teams.payout-requests.reject');
@@ -861,6 +864,7 @@ Route::middleware('rate.limit')->group(function () {
                 // Investor Payout Requests Routes (HyperPay)
                 Route::get('/investors/payout-requests', [App\Http\Controllers\admin\InvestorPayoutRequestsController::class, 'index'])->name('investors.payout-requests.index');
                 Route::get('/investors/payout-requests/data', [App\Http\Controllers\admin\InvestorPayoutRequestsController::class, 'getData'])->name('investors.payout-requests.data');
+                Route::get('/investors/payout-requests/export-excel', [App\Http\Controllers\admin\InvestorPayoutRequestsController::class, 'exportExcel'])->name('investors.payout-requests.export-excel');
                 Route::get('/investors/payout-requests/{id}', [App\Http\Controllers\admin\InvestorPayoutRequestsController::class, 'show'])->name('investors.payout-requests.show');
                 Route::post('/investors/payout-requests/{id}/approve', [App\Http\Controllers\admin\InvestorPayoutRequestsController::class, 'approve'])->name('investors.payout-requests.approve');
                 Route::post('/investors/payout-requests/{id}/reject', [App\Http\Controllers\admin\InvestorPayoutRequestsController::class, 'reject'])->name('investors.payout-requests.reject');
@@ -869,6 +873,7 @@ Route::middleware('rate.limit')->group(function () {
                 // User Payout Requests Routes (HyperPay)
                 Route::get('/users/payout-requests', [App\Http\Controllers\admin\UserPayoutRequestsController::class, 'index'])->name('users.payout-requests.index');
                 Route::get('/users/payout-requests/data', [App\Http\Controllers\admin\UserPayoutRequestsController::class, 'getData'])->name('users.payout-requests.data');
+                Route::get('/users/payout-requests/export-excel', [App\Http\Controllers\admin\UserPayoutRequestsController::class, 'exportExcel'])->name('users.payout-requests.export-excel');
                 Route::get('/users/payout-requests/{id}', [App\Http\Controllers\admin\UserPayoutRequestsController::class, 'show'])->name('users.payout-requests.show');
                 Route::post('/users/payout-requests/{id}/approve', [App\Http\Controllers\admin\UserPayoutRequestsController::class, 'approve'])->name('users.payout-requests.approve');
                 Route::post('/users/payout-requests/{id}/reject', [App\Http\Controllers\admin\UserPayoutRequestsController::class, 'reject'])->name('users.payout-requests.reject');

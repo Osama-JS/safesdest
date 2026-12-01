@@ -94,6 +94,7 @@
     <script>
         const allInvoicesDataUrl = "{{ route('admin.customer-invoices.all-data') }}";
         const invoicesStatsUrl   = "{{ route('admin.customer-invoices.statistics') }}";
+        const invoicesExportExcelUrl = "{{ route('admin.customer-invoices.export-excel') }}";
         const invoiceBaseUrl     = "{{ url('admin/customer-invoices') }}";
         const canPayInvoices     = {{ auth()->user()->can('pay_customer_invoices') ? 'true' : 'false' }};
         const canApproveInvoices = {{ auth()->user()->can('approve_customer_invoices') ? 'true' : 'false' }};
@@ -115,6 +116,9 @@
             </p>
         </div>
         <div class="d-flex gap-2">
+            <button type="button" class="btn btn-success" id="btnExportInvoicesExcel">
+                <i class="ti ti-file-spreadsheet me-1"></i> {{ __('تصدير إلى Excel') }}
+            </button>
             <button type="button" class="btn btn-outline-secondary" id="btnRefreshStatsAndTable">
                 <i class="ti ti-refresh me-1"></i> {{ __('Refresh') }}
             </button>

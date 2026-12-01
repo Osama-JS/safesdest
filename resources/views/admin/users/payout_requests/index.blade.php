@@ -28,6 +28,7 @@
 @section('page-script')
     <script>
         const payoutDataUrl = "{{ route('users.payout-requests.data') }}";
+        const payoutExportExcelUrl = "{{ route('users.payout-requests.export-excel') }}";
         const payoutShowUrl = "{{ route('users.payout-requests.show', ':id') }}";
         const payoutApproveUrl = "{{ route('users.payout-requests.approve', ':id') }}";
         const payoutRejectUrl = "{{ route('users.payout-requests.reject', ':id') }}";
@@ -185,8 +186,11 @@
 
                 <!-- Actions -->
                 <div class="col-md-2 d-flex gap-2">
-                    <button type="button" class="btn btn-outline-secondary w-100" id="btn-refresh-table" title="{{ __('تحديث') }}">
-                        <i class="ti ti-refresh me-1"></i> {{ __('تحديث') }}
+                    <button type="button" class="btn btn-success flex-fill" id="btn-export-excel" title="{{ __('تصدير إلى Excel') }}">
+                        <i class="ti ti-file-spreadsheet me-1"></i> {{ __('Excel') }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="btn-refresh-table" title="{{ __('تحديث') }}">
+                        <i class="ti ti-refresh"></i>
                     </button>
                 </div>
             </div>

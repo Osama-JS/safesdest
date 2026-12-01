@@ -7,6 +7,8 @@ use App\Models\HyperpayPayout;
 use App\Models\User;
 use App\Models\UserWallet;
 use App\Services\HyperPayPayoutService;
+use App\Exports\PayoutRequestsExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ class UserPayoutRequestsController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:view_payout_requests|view_admins', ['only' => ['index', 'getData', 'show']]);
+        $this->middleware('permission:view_payout_requests|view_admins', ['only' => ['index', 'getData', 'show', 'exportExcel']]);
         $this->middleware('permission:approve_payout_requests|save_admins', ['only' => ['approve', 'reject', 'checkStatus']]);
     }
 
@@ -501,5 +503,88 @@ class UserPayoutRequestsController extends Controller
                 'message' => __('حدث خطأ أثناء الاستعلام: ') . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Export User Payout Requests to Excel with KPI statistics.
+     */
+    public function exportExcel(Request $request)
+    {
+        $query = $this->baseUserPayoutQuery()
+            ->with(['user', 'userWallet', 'creator', 'approver', 'rejector'])
+            ->orderBy('id', 'desc');
+
+        $filtersMeta = [];
+
+        if ($request->filled('status')) {
+            if ($request->status === 'processing') {
+                $query->whereIn('status', ['pending', 'processing']);
+            } else {
+                $query->where('status', $request->status);
+            }
+            $filtersMeta['status_label'] = match ($request->status) {
+                'pending_approval' => 'بانتظار المصادقة',
+                'processing'       => 'قيد المعالجة بالبنك',
+                'completed'        => 'مكتملة',
+                'rejected'         => 'مرفوضة',
+                'failed'           => 'فاشلة',
+                default            => $request->status,
+            };
+        }
+
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+            $usr = User::find($request->user_id);
+            $filtersMeta['entity_name'] = $usr ? $usr->name : ('#' . $request->user_id);
+        }
+
+        if ($request->filled('from_date')) {
+            $query->whereDate('created_at', '>=', $request->from_date);
+            $filtersMeta['from_date'] = $request->from_date;
+        }
+
+        if ($request->filled('to_date')) {
+            $query->whereDate('created_at', '<=', $request->to_date);
+            $filtersMeta['to_date'] = $request->to_date;
+        }
+
+        $search = $request->input('search');
+        if (is_array($search)) {
+            $search = $search['value'] ?? null;
+        }
+        if (!empty($search)) {
+            $filtersMeta['search'] = $search;
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_id', 'like', "%{$search}%")
+                  ->orWhere('payout_id', 'like', "%{$search}%")
+                  ->orWhere('amount', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('phone', 'like', "%{$search}%")
+                         ->orWhere('iban_number', 'like', "%{$search}%")
+                         ->orWhere('beneficiary_name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $stats = [
+            'total_count'             => (clone $query)->count(),
+            'total_amount'            => (float) (clone $query)->sum('amount'),
+            'completed_count'         => (clone $query)->where('status', 'completed')->count(),
+            'completed_amount'        => (float) (clone $query)->where('status', 'completed')->sum('amount'),
+            'pending_approval_count'  => (clone $query)->where('status', 'pending_approval')->count(),
+            'pending_approval_amount' => (float) (clone $query)->where('status', 'pending_approval')->sum('amount'),
+            'processing_count'        => (clone $query)->whereIn('status', ['pending', 'processing'])->count(),
+            'processing_amount'       => (float) (clone $query)->whereIn('status', ['pending', 'processing'])->sum('amount'),
+            'rejected_count'          => (clone $query)->where('status', 'rejected')->count(),
+            'rejected_amount'         => (float) (clone $query)->where('status', 'rejected')->sum('amount'),
+            'failed_count'            => (clone $query)->where('status', 'failed')->count(),
+            'failed_amount'           => (float) (clone $query)->where('status', 'failed')->sum('amount'),
+        ];
+
+        $payouts = $query->get();
+        $filename = 'users_payout_requests_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+
+        return Excel::download(new PayoutRequestsExport($payouts, 'users', $stats, $filtersMeta), $filename);
     }
 }

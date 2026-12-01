@@ -10,6 +10,8 @@ use App\Services\CustomerInvoiceService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Customer;
+use App\Exports\CustomerInvoicesExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
 use Exception;
 
@@ -20,7 +22,7 @@ class CustomerInvoicesController extends Controller
     public function __construct(CustomerInvoiceService $invoiceService)
     {
         $this->invoiceService = $invoiceService;
-        $this->middleware('permission:view_customer_invoices', ['only' => ['index', 'allData', 'getStatistics', 'listByWallet', 'getUninvoicedTransactions', 'show', 'print']]);
+        $this->middleware('permission:view_customer_invoices', ['only' => ['index', 'allData', 'getStatistics', 'exportExcel', 'listByWallet', 'getUninvoicedTransactions', 'show', 'print']]);
         $this->middleware('permission:create_customer_invoices', ['only' => ['store']]);
         $this->middleware('permission:edit_customer_invoices|force_edit_customer_invoices', ['only' => ['update']]);
         $this->middleware('permission:pay_customer_invoices', ['only' => ['pay']]);
@@ -786,5 +788,134 @@ class CustomerInvoicesController extends Controller
         }
 
         return view('admin.wallets.invoices.print', compact('invoice'));
+    }
+
+    /**
+     * تصدير فواتير العملاء المحاسبية إلى ملف Excel مع الإحصائيات التفصيلية
+     */
+    public function exportExcel(Request $request)
+    {
+        $user = auth()->user();
+
+        $query = CustomerInvoice::with(['customer', 'wallet', 'creator', 'approver'])
+            ->withCount('items');
+
+        if (!$user->can('mange_customers')) {
+            $allowedCustomerIds = $user->customers()->pluck('customer_id');
+            $query->whereIn('customer_id', $allowedCustomerIds);
+        }
+
+        $filtersMeta = [];
+
+        if ($request->filled('customer_id') && $request->customer_id !== 'all') {
+            $query->where('customer_id', $request->customer_id);
+            $cust = Customer::find($request->customer_id);
+            $filtersMeta['customer_name'] = $cust ? $cust->name : ('#' . $request->customer_id);
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+            $filtersMeta['status_label'] = match ($request->status) {
+                'unpaid'    => 'بانتظار الاعتماد',
+                'approved'  => 'معتمدة (بانتظار السداد)',
+                'paid'      => 'مسددة ومقفلة',
+                'cancelled' => 'ملغاة',
+                default     => $request->status,
+            };
+        }
+
+        $todayStr = Carbon::today()->toDateString();
+        $soonThreshold = Carbon::today()->addDays(7)->toDateString();
+
+        if ($request->filled('due_status') && $request->due_status !== 'all') {
+            if ($request->due_status === 'overdue') {
+                $query->whereNotIn('status', ['paid', 'cancelled'])
+                      ->where('due_date', '<', $todayStr);
+                $filtersMeta['due_status_label'] = 'فواتير متأخرة عن السداد';
+            } elseif ($request->due_status === 'upcoming') {
+                $query->whereNotIn('status', ['paid', 'cancelled'])
+                      ->where('due_date', '>', $todayStr);
+                $filtersMeta['due_status_label'] = 'فواتير لم تستحق بعد';
+            } elseif ($request->due_status === 'expiring_soon') {
+                $query->whereNotIn('status', ['paid', 'cancelled'])
+                      ->where('due_date', '>=', $todayStr)
+                      ->where('due_date', '<=', $soonThreshold);
+                $filtersMeta['due_status_label'] = 'تستحق خلال 7 أيام';
+            } elseif ($request->due_status === 'due_today') {
+                $query->whereNotIn('status', ['paid', 'cancelled'])
+                      ->whereDate('due_date', $todayStr);
+                $filtersMeta['due_status_label'] = 'تستحق اليوم';
+            } elseif ($request->due_status === 'settled') {
+                $query->where('status', 'paid');
+                $filtersMeta['due_status_label'] = 'مسددة ومقفلة';
+            } elseif ($request->due_status === 'unpaid_balance' || $request->due_status === 'remaining') {
+                $query->whereNotIn('status', ['paid', 'cancelled'])
+                      ->where('remaining_amount', '>', 0);
+                $filtersMeta['due_status_label'] = 'فواتير ذات مبالغ متبقية';
+            }
+        }
+
+        if ($request->filled('due_date_from')) {
+            $query->whereDate('due_date', '>=', $request->due_date_from);
+            $filtersMeta['due_date_from'] = $request->due_date_from;
+        }
+        if ($request->filled('due_date_to')) {
+            $query->whereDate('due_date', '<=', $request->due_date_to);
+            $filtersMeta['due_date_to'] = $request->due_date_to;
+        }
+
+        if ($request->filled('issue_date_from')) {
+            $query->whereDate('issue_date', '>=', $request->issue_date_from);
+        }
+        if ($request->filled('issue_date_to')) {
+            $query->whereDate('issue_date', '<=', $request->issue_date_to);
+        }
+
+        $search = $request->input('search');
+        if (is_array($search)) {
+            $search = $search['value'] ?? null;
+        }
+        if (!empty($search)) {
+            $filtersMeta['search'] = $search;
+            $query->where(function ($q) use ($search) {
+                $q->where('invoice_number', 'LIKE', "%{$search}%")
+                  ->orWhere('accounting_reference_no', 'LIKE', "%{$search}%")
+                  ->orWhere('notes', 'LIKE', "%{$search}%")
+                  ->orWhereHas('customer', function ($cq) use ($search) {
+                      $cq->where('name', 'LIKE', "%{$search}%")
+                         ->orWhere('phone', 'LIKE', "%{$search}%");
+                  });
+            });
+        }
+
+        // Calculate accurate statistics on the exact filtered query
+        $activeQuery = (clone $query)->where('status', '!=', 'cancelled');
+        $remainingQuery = (clone $query)->whereNotIn('status', ['paid', 'cancelled'])->where('remaining_amount', '>', 0);
+        $overdueQuery = (clone $query)->whereNotIn('status', ['paid', 'cancelled'])->where('due_date', '<', $todayStr);
+        $expiringSoonQuery = (clone $query)->whereNotIn('status', ['paid', 'cancelled'])->where('due_date', '>=', $todayStr)->where('due_date', '<=', $soonThreshold);
+        $paidQuery = (clone $query)->where('status', 'paid');
+        $cancelledQuery = (clone $query)->where('status', 'cancelled');
+
+        $stats = [
+            'total_count'          => (clone $activeQuery)->count(),
+            'total_amount'         => (float) (clone $activeQuery)->sum('total_amount'),
+            'total_paid'           => (float) (clone $activeQuery)->sum('paid_amount'),
+            'total_remaining'      => (float) (clone $remainingQuery)->sum('remaining_amount'),
+            'remaining_count'      => (clone $remainingQuery)->count(),
+            'overdue_count'        => (clone $overdueQuery)->count(),
+            'overdue_amount'       => (float) (clone $overdueQuery)->sum('remaining_amount'),
+            'expiring_soon_count'  => (clone $expiringSoonQuery)->count(),
+            'expiring_soon_amount' => (float) (clone $expiringSoonQuery)->sum('remaining_amount'),
+            'paid_approved_count'  => (clone $paidQuery)->count(),
+            'approved_count'       => (clone $query)->where('status', 'approved')->count(),
+            'unpaid_count'         => (clone $query)->where('status', 'unpaid')->count(),
+            'cancelled_count'      => (clone $cancelledQuery)->count(),
+            'cancelled_amount'     => (float) (clone $cancelledQuery)->sum('total_amount'),
+        ];
+
+        $invoices = $query->orderBy('id', 'desc')->get();
+        $filename = 'customer_invoices_report_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+
+        return Excel::download(new CustomerInvoicesExport($invoices, $stats, $filtersMeta), $filename);
     }
 }

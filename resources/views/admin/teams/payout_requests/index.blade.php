@@ -28,6 +28,7 @@
 @section('page-script')
     <script>
         const payoutDataUrl = "{{ route('teams.payout-requests.data') }}";
+        const payoutExportExcelUrl = "{{ route('teams.payout-requests.export-excel') }}";
         const payoutShowUrl = "{{ route('teams.payout-requests.show', ':id') }}";
         const payoutApproveUrl = "{{ route('teams.payout-requests.approve', ':id') }}";
         const payoutRejectUrl = "{{ route('teams.payout-requests.reject', ':id') }}";
@@ -177,9 +178,12 @@
                     <label class="form-label fw-semibold">{{ __('إلى تاريخ') }}</label>
                     <input type="date" id="filter_to_date" class="form-control">
                 </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="button" class="btn btn-outline-secondary w-100" id="btn-refresh-table">
-                        <i class="ti ti-refresh me-1"></i> {{ __('تحديث') }}
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="button" class="btn btn-success flex-fill" id="btn-export-excel" title="{{ __('تصدير إلى Excel') }}">
+                        <i class="ti ti-file-spreadsheet me-1"></i> {{ __('Excel') }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="btn-refresh-table" title="{{ __('تحديث') }}">
+                        <i class="ti ti-refresh"></i>
                     </button>
                 </div>
             </div>

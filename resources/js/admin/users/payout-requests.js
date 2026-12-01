@@ -20,6 +20,25 @@ $(function () {
     }
   });
 
+  $('#btn-export-excel').on('click', function () {
+    if (typeof payoutExportExcelUrl === 'undefined') return;
+    const params = new URLSearchParams();
+    const status = $('#filter_status').val();
+    const userId = $('#filter_user').val();
+    const fromDate = $('#filter_from_date').val();
+    const toDate = $('#filter_to_date').val();
+    const searchVal = dt_payouts ? dt_payouts.search() : '';
+
+    if (status) params.append('status', status);
+    if (userId) params.append('user_id', userId);
+    if (fromDate) params.append('from_date', fromDate);
+    if (toDate) params.append('to_date', toDate);
+    if (searchVal) params.append('search', searchVal);
+
+    const qs = params.toString();
+    window.location.href = payoutExportExcelUrl + (qs ? '?' + qs : '');
+  });
+
   // Select2 Init if available
   if ($('.select2').length) {
     $('.select2').each(function () {

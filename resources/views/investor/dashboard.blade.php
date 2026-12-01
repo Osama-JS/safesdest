@@ -165,7 +165,13 @@
                         <div class="col-6">
                             <p class="mb-1 text-muted small">{{ __('Net Profits') }}</p>
                             <h4 class="mb-0 fw-bold text-success">{{ number_format($stats['total_commissions'], 2) }}</h4>
-                            <small class="text-muted" style="font-size: 11px;">{{ __('Total Realized Profits') }}</small>
+                            @if(!empty($stats['reversed_commissions']) && $stats['reversed_commissions'] > 0)
+                                <small class="text-muted d-block" style="font-size: 10.5px;" title="{{ __('Gross Commissions') }}: {{ number_format($stats['gross_commissions'], 2) }} | {{ __('Commission Reversals') }}: -{{ number_format($stats['reversed_commissions'], 2) }}">
+                                    {{ __('Gross') }}: {{ number_format($stats['gross_commissions'], 2) }} | {{ __('Reversed') }}: -{{ number_format($stats['reversed_commissions'], 2) }}
+                                </small>
+                            @else
+                                <small class="text-muted" style="font-size: 11px;">{{ __('Total Realized Profits') }}</small>
+                            @endif
                         </div>
                     </div>
 

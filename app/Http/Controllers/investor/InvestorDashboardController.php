@@ -33,11 +33,24 @@ class InvestorDashboardController extends Controller
                 ->sum('amount') ?? 0);
         }
         
-        // إجمالي العمولات / الأرباح
-        $totalCommissions = (float) ($personalWallet?->transactions()
-            ->where('transaction_type', 'credit')->sum('amount') ?? 0);
+        // إجمالي العمولات المكتسبة (قبل الخصم العكسي)
+        $grossCommissions = (float) ($personalWallet?->transactions()
+            ->where('transaction_type', 'credit')
+            ->sum('amount') ?? 0);
 
-        // إجمالي العمولات المسحوبة من المحفظة
+        // الخصم العكسي للعمولات الملغاة / المستردة (مطابق لـ UserWalletsController)
+        $reversedCommissions = (float) ($personalWallet?->transactions()
+            ->where('transaction_type', 'debit')
+            ->where(function ($q) {
+                $q->whereNotNull('task_id')
+                  ->orWhere('description', 'LIKE', 'خصم عكسي%');
+            })
+            ->sum('amount') ?? 0);
+
+        // صافي العمولات المستحقة الفعلية (المكتسب مطروحاً منه الملغي - مطابق لبطاقة Net Earned Commissions)
+        $totalCommissions = max(0.00, $grossCommissions - $reversedCommissions);
+
+        // إجمالي العمولات المسحوبة من المحفظة (المسحوبات النقدية الفعلية بدون الخصم العكسي)
         $withdrawnCommissions = (float) ($personalWallet?->transactions()
             ->where('transaction_type', 'debit')->sum('amount') ?? 0);
 
@@ -69,7 +82,9 @@ class InvestorDashboardController extends Controller
             'personal_total_balance' => (float) ($personalWallet?->balance ?? 0),
             'withdrawn_commissions'  => $withdrawnCommissions,
             'paid_tasks_count'       => $paidTasksCount,
-            'total_commissions'  => $totalCommissions,
+            'total_commissions'      => $totalCommissions,
+            'gross_commissions'      => $grossCommissions,
+            'reversed_commissions'   => $reversedCommissions,
             'total_invested'     => $totalInvested,
             'deposited_capital'  => $depositedCapital,
             'capital_withdrawn'  => $withdrawnCapital,

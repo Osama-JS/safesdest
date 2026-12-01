@@ -68,8 +68,43 @@ class InvestorWalletController extends Controller
                 ->latest()->paginate(20)
             : UserWalletTransaction::where('id', 0)->paginate(20);
 
+        // حساب صافي العمولات المستحقة الفعلية والخصم العكسي (مطابق لصفحة admin/users/{id}/wallet)
+        $grossCommissions = 0.00;
+        $reversedCommissions = 0.00;
+        $netCommissions = 0.00;
+        $actualWithdrawalsAndReinvest = 0.00;
+
+        if ($personalWallet) {
+            $grossCommissions = (float) $personalWallet->transactions()
+                ->where('transaction_type', 'credit')
+                ->sum('amount');
+
+            $reversedCommissions = (float) $personalWallet->transactions()
+                ->where('transaction_type', 'debit')
+                ->where(function ($q) {
+                    $q->whereNotNull('task_id')
+                      ->orWhere('description', 'LIKE', 'خصم عكسي%');
+                })
+                ->sum('amount');
+
+            $netCommissions = max(0.00, $grossCommissions - $reversedCommissions);
+
+            $totalDebit = (float) $personalWallet->transactions()
+                ->where('transaction_type', 'debit')
+                ->sum('amount');
+
+            $actualWithdrawalsAndReinvest = max(0.00, $totalDebit - $reversedCommissions);
+        }
+
         return view('investor.personal-wallet.index', compact(
-            'investor', 'personalWallet', 'transactions', 'contract'
+            'investor',
+            'personalWallet',
+            'transactions',
+            'contract',
+            'grossCommissions',
+            'reversedCommissions',
+            'netCommissions',
+            'actualWithdrawalsAndReinvest'
         ));
     }
 

@@ -148,7 +148,7 @@
             </div>
         </div>
 
-        {{-- {{ __('Total Earned Commissions') }} --}}
+        {{-- {{ __('Net Earned Commissions') }} --}}
         <div class="col-sm-6 col-xl-3">
             <div class="card card-border-shadow-primary h-100">
                 <div class="card-body">
@@ -156,12 +156,16 @@
                         <div class="avatar me-2">
                             <span class="avatar-initial rounded bg-label-primary"><i class="ti ti-trending-up ti-md"></i></span>
                         </div>
-                        <h4 class="ms-1 mb-0">{{ number_format($personalWallet?->credit ?? 0, 2) }}</h4>
+                        <h4 class="ms-1 mb-0 text-primary">{{ number_format($netCommissions ?? 0, 2) }}</h4>
                     </div>
-                    <p class="mb-1 fw-medium">{{ __('Total Earned Commissions') }}</p>
+                    <p class="mb-1 fw-medium">{{ __('Net Earned Commissions') }}</p>
                     <p class="mb-0 small text-muted">
                         <span class="text-primary me-1">{{ __('SAR') }}</span>
-                        @if($contract && $contract->contract_type === 'task_investment')
+                        @if(($reversedCommissions ?? 0) > 0)
+                            <span class="d-block text-truncate mt-1" style="font-size:0.75rem;" title="{{ __('Gross Commissions') }}: {{ number_format($grossCommissions, 2) }} | {{ __('Commission Reversals') }}: -{{ number_format($reversedCommissions, 2) }}">
+                                {{ __('Gross') }}: {{ number_format($grossCommissions, 2) }} | {{ __('Reversed') }}: -{{ number_format($reversedCommissions, 2) }}
+                            </span>
+                        @elseif($contract && $contract->contract_type === 'task_investment')
                             <span class="badge bg-label-warning" style="font-size:0.72rem;">
                                 <i class="ti ti-clock-hour-4 me-1"></i>{{ __('May include unsettled commissions') }}
                             </span>
@@ -181,7 +185,7 @@
                         <div class="avatar me-2">
                             <span class="avatar-initial rounded bg-label-danger"><i class="ti ti-arrow-up-right ti-md"></i></span>
                         </div>
-                        <h4 class="ms-1 mb-0 text-danger">{{ number_format($personalWallet?->debit ?? 0, 2) }}</h4>
+                        <h4 class="ms-1 mb-0 text-danger">{{ number_format($actualWithdrawalsAndReinvest ?? 0, 2) }}</h4>
                     </div>
                     <p class="mb-1 fw-medium">{{ __('Total Withdrawals / Reinvestments') }}</p>
                     <p class="mb-0 small text-muted">

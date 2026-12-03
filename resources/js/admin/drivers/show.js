@@ -1,23 +1,37 @@
 /**
- * Page User List
+ * Driver Account Profile - Tasks DataTable
  */
 
 'use strict';
-import { deleteRecord, showAlert, generateFields, showFormModal } from '../../ajax';
 
-// Datatable (jquery)
 $(function () {
-  // Variable declaration for table
   var dt_data_table = $('.datatables-users-tasks');
 
-  // ajax setup
   $.ajaxSetup({
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
   });
 
-  // Users datatable
+  function renderTaskStatusBadge(status) {
+    const map = {
+      completed: { label: 'مكتملة', cls: 'bg-label-success' },
+      canceled: { label: 'ملغاة', cls: 'bg-label-danger' },
+      refund: { label: 'مستردة', cls: 'bg-label-danger' },
+      assign: { label: 'معينة للسائق', cls: 'bg-label-warning' },
+      advertised: { label: 'معلن عنها', cls: 'bg-label-secondary' },
+      in_progress: { label: 'قيد التنفيذ', cls: 'bg-label-info' },
+      started: { label: 'بدأت', cls: 'bg-label-info' },
+      'in pickup point': { label: 'في نقطة الاستلام', cls: 'bg-label-primary' },
+      loading: { label: 'جاري التحميل', cls: 'bg-label-primary' },
+      'in the way': { label: 'في الطريق', cls: 'bg-label-info' },
+      'in delivery point': { label: 'في نقطة التسليم', cls: 'bg-label-primary' },
+      unloading: { label: 'جاري التفريغ', cls: 'bg-label-primary' }
+    };
+    const item = map[status] || { label: status || '—', cls: 'bg-label-secondary' };
+    return `<span class="badge ${item.cls}">${item.label}</span>`;
+  }
+
   if (dt_data_table.length) {
     var dt_data = dt_data_table.DataTable({
       processing: true,
@@ -53,106 +67,53 @@ $(function () {
           targets: 1,
           searchable: false,
           orderable: false,
-          render: function (data, type, full, meta) {
-            return `<span>${full.task_id}</span>`;
+          render: function (data, type, full) {
+            return `<a href="${baseUrl}admin/tasks/list/show/${full.task_id}" class="fw-bold text-primary">#${full.task_id}</a>`;
           }
         },
         {
           targets: 2,
-          render: function (data, type, full, meta) {
-            return `<span class="bg-primary text-white rounded px-2">${full.status}</span>`;
+          render: function (data, type, full) {
+            return renderTaskStatusBadge(full.status);
           }
         },
         {
           targets: 3,
-          render: function (data, type, full, meta) {
-            return `<span class="text-primary border border-primary rounded px-2">${(full.price - full.commission).toFixed(2)} SAR</span>`;
+          render: function (data, type, full) {
+            const net = (parseFloat(full.price || 0) - parseFloat(full.commission || 0)).toFixed(2);
+            return `<span class="fw-semibold text-success text-nowrap">${net} SAR</span>`;
           }
         },
         {
           targets: 4,
-          render: function (data, type, full, meta) {
-            return `<span>${full.created_at}</span>`;
+          render: function (data, type, full) {
+            return `<span class="small text-muted text-nowrap">${full.created_at}</span>`;
           }
         },
         {
           targets: 5,
-          title: 'Actions',
           searchable: false,
           orderable: false,
-          render: function (data, type, full, meta) {
+          render: function (data, type, full) {
             return `
-              <div class="d-flex align-items-center gap-2">
-                <a href="${baseUrl}admin/tasks/list/show/${full.task_id}" class="btn btn-sm btn-icon edit-record " >
-                  <i class="ti ti-eye"></i>
-                </a>
-
-              </div>`;
+              <a href="${baseUrl}admin/tasks/list/show/${full.task_id}" class="btn btn-sm btn-icon btn-label-primary" title="عرض المهمة">
+                <i class="ti ti-eye"></i>
+              </a>`;
           }
         }
       ],
       order: [[1, 'desc']],
-      dom:
-        '<"row"' +
-        '<"col-md-2"l>' +
-        '<"col-md-10 d-flex justify-content-end"fB>' +
-        '>t' +
-        '<"row mt-3"' +
-        '<"col-md-6"i>' +
-        '<"col-md-6"p>' +
-        '>',
+      dom: '<"row mb-2"<"col-sm-12 col-md-6"l>>t<"row mt-3"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       lengthMenu: [10, 25, 50, 100],
       language: {
-        sLengthMenu: '_MENU_',
-        search: '',
-        searchPlaceholder: 'Search...',
-        info: 'Showing _START_ to _END_ of _TOTAL_ entries',
+        lengthMenu: 'عرض _MENU_ مهمة',
+        info: 'عرض _START_ إلى _END_ من أصل _TOTAL_ مهمة',
+        infoEmpty: 'لا توجد مهام',
+        zeroRecords: 'لم يتم العثور على مهام مطابقة',
+        emptyTable: 'لا توجد مهام مسجلة لهذا السائق',
         paginate: {
           next: '<i class="ti ti-chevron-right"></i>',
           previous: '<i class="ti ti-chevron-left"></i>'
-        }
-      },
-      buttons: [
-        `<label class='me-2'>
-          <select id='statusFilter' class='form-select d-inline-block w-auto ms-2 mt-5'>
-            <option value="">All Status</option>
-             <option value="advertised">Advertised</option>
-            <option value="in_progress">In Progress</option>
-            <option value="assign">Assign</option>
-            <option value="started">Started</option>
-            <option value="in pickup point">In Pickup Point</option>
-            <option value="loading">Loading</option>
-            <option value="in the way">In The Way</option>
-            <option value="in delivery point">In Delivery Point</option>
-            <option value="unloading">Unloading</option>
-            <option value="completed">Completed</option>
-            <option value="canceled">canceled</option>
-          </select>
-        </label>`,
-        ` <label class="me-2">
-              <input id="searchFilter" class="form-control d-inline-block w-auto ms-2 mt-5" placeholder="Search Task" />
-          </label>`
-      ],
-      responsive: {
-        details: {
-          display: $.fn.dataTable.Responsive.display.modal({
-            header: function (row) {
-              var data = row.data();
-              return 'Details of ' + data.name;
-            }
-          }),
-          type: 'column',
-          renderer: function (api, rowIdx, columns) {
-            var data = $.map(columns, function (col) {
-              return col.title
-                ? `<tr data-dt-row="${col.rowIndex}" data-dt-column="${col.columnIndex}">
-                      <td>${col.title}:</td>
-                      <td>${col.data}</td>
-                   </tr>`
-                : '';
-            }).join('');
-            return $('<table class="table"/><tbody />').append(data);
-          }
         }
       }
     });
@@ -161,12 +122,14 @@ $(function () {
       dt_data.draw();
     });
 
+    let searchTimer = null;
     $('#searchFilter').on('input', function () {
-      dt_data.draw();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        dt_data.draw();
+      }, 300);
     });
 
     document.dispatchEvent(new CustomEvent('dtUserReady', { detail: dt_data }));
   }
-
-  $('.dataTables_filter').hide();
 });

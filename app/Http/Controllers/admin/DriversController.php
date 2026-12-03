@@ -787,8 +787,137 @@ class DriversController extends Controller
 
     public function show(Request $req)
     {
-        $data = Driver::findOrFail($req->id);
-        return view('admin.drivers.show', compact('data'));
+        $data = Driver::with([
+            'team.teamWallet',
+            'vehicle_size.type.vehicle',
+            'role',
+            'wallet',
+            'broker',
+            'brokers',
+        ])->findOrFail($req->id);
+
+        // 1. إحصائيات المهام والأداء
+        $tasksBase = Task::where('driver_id', $data->id);
+        $totalTasks = (clone $tasksBase)->count();
+        $completedTasks = (clone $tasksBase)->where('status', 'completed')->count();
+        $canceledTasks = (clone $tasksBase)->whereIn('status', ['canceled', 'refund'])->count();
+        $runningTasks = (clone $tasksBase)->whereNotIn('status', ['completed', 'canceled', 'refund'])->count();
+        $completionRate = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 1) : 0;
+
+        $completedEarningsRow = (clone $tasksBase)
+            ->where('status', 'completed')
+            ->selectRaw('COALESCE(SUM(total_price), 0) as total_value, COALESCE(SUM(total_price - COALESCE(commission, 0)), 0) as driver_earnings')
+            ->first();
+
+        $thisMonthTasks = (clone $tasksBase)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)
+            ->count();
+
+        $thisMonthCompleted = (clone $tasksBase)
+            ->where('status', 'completed')
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)
+            ->count();
+
+        $taskStats = [
+            'total'                 => $totalTasks,
+            'completed'             => $completedTasks,
+            'running'               => $runningTasks,
+            'canceled'              => $canceledTasks,
+            'completion_rate'       => $completionRate,
+            'total_tasks_value'     => (float) ($completedEarningsRow->total_value ?? 0),
+            'total_driver_earnings' => (float) ($completedEarningsRow->driver_earnings ?? 0),
+            'this_month_tasks'      => $thisMonthTasks,
+            'this_month_completed'  => $thisMonthCompleted,
+        ];
+
+        // 2. إحصائيات المحفظة والحركات
+        $wallet = $data->wallet;
+        $recentTransactions = collect();
+        $walletStats = [
+            'exists'             => (bool) $wallet,
+            'wallet_id'          => $wallet?->id,
+            'status'             => $wallet?->status ?? 0,
+            'debt_ceiling'       => (float) ($wallet?->debt_ceiling ?? 0),
+            'credit'             => 0.0,
+            'credit_count'       => 0,
+            'debit'              => 0.0,
+            'debit_count'        => 0,
+            'balance'            => 0.0,
+            'total_transactions' => 0,
+            'last_transaction'   => null,
+        ];
+
+        if ($wallet) {
+            $creditSum = (float) $wallet->transactions()->where('transaction_type', 'credit')->sum('amount');
+            $creditCount = $wallet->transactions()->where('transaction_type', 'credit')->count();
+            $debitSum = (float) $wallet->transactions()->where('transaction_type', 'debit')->sum('amount');
+            $debitCount = $wallet->transactions()->where('transaction_type', 'debit')->count();
+            $lastTxAt = $wallet->transactions()->latest('created_at')->value('created_at');
+
+            $walletStats = [
+                'exists'             => true,
+                'wallet_id'          => $wallet->id,
+                'status'             => $wallet->status,
+                'debt_ceiling'       => (float) ($wallet->debt_ceiling ?? 0),
+                'credit'             => $creditSum,
+                'credit_count'       => $creditCount,
+                'debit'              => $debitSum,
+                'debit_count'        => $debitCount,
+                'balance'            => $creditSum - $debitSum,
+                'total_transactions' => $creditCount + $debitCount,
+                'last_transaction'   => $lastTxAt ? \Carbon\Carbon::parse($lastTxAt)->format('Y-m-d H:i') : null,
+            ];
+
+            $recentTransactions = $wallet->transactions()
+                ->with('task')
+                ->orderByDesc('id')
+                ->limit(30)
+                ->get();
+        }
+
+        // 3. التحويلات البنكية (HyperPay Payouts) وطلبات السحب
+        $payoutsBase = \App\Models\HyperpayPayout::where(function ($q) use ($data, $wallet) {
+            $q->where('driver_id', $data->id);
+            if ($wallet) {
+                $q->orWhere('wallet_id', $wallet->id);
+            }
+        });
+
+        $payoutStats = [
+            'total_count'      => (clone $payoutsBase)->count(),
+            'completed_count'  => (clone $payoutsBase)->where('status', 'completed')->count(),
+            'completed_amount' => (float) (clone $payoutsBase)->where('status', 'completed')->sum('amount'),
+            'pending_count'    => (clone $payoutsBase)->whereIn('status', ['pending_approval', 'pending', 'processing'])->count(),
+            'pending_amount'   => (float) (clone $payoutsBase)->whereIn('status', ['pending_approval', 'pending', 'processing'])->sum('amount'),
+            'failed_count'     => (clone $payoutsBase)->whereIn('status', ['failed', 'rejected'])->count(),
+        ];
+
+        $recentPayouts = (clone $payoutsBase)
+            ->with(['creator', 'approver'])
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get();
+
+        $withdrawalsBase = \App\Models\WithdrawalRequest::where('driver_id', $data->id);
+        $payoutStats['pending_withdrawals_count'] = (clone $withdrawalsBase)->where('status', 'pending')->count();
+        $payoutStats['pending_withdrawals_amount'] = (float) (clone $withdrawalsBase)->where('status', 'pending')->sum('amount_requested');
+
+        $recentWithdrawals = (clone $withdrawalsBase)
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get();
+
+        return view('admin.drivers.show', compact(
+            'data',
+            'taskStats',
+            'walletStats',
+            'payoutStats',
+            'recentTransactions',
+            'recentPayouts',
+            'recentWithdrawals'
+        ));
     }
 
     public function getCustomerTasks(Request $request)

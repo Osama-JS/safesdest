@@ -708,48 +708,87 @@ class InvestorWalletsController extends Controller
 
             $anomalies = [];
 
+            // تجميع حركات التمويل والاسترداد لكل مهمة في محفظة المستثمر (استعلام واحد سريع ودقيق)
+            $txByTask = InvestorWalletTransaction::where('investor_wallet_id', $wallet->id)
+                ->whereNotNull('task_id')
+                ->selectRaw("
+                    task_id,
+                    SUM(CASE WHEN transaction_type = 'debit' THEN amount ELSE 0 END) as total_debited,
+                    SUM(CASE WHEN transaction_type = 'credit' THEN amount ELSE 0 END) as total_credited,
+                    MAX(CASE WHEN transaction_type = 'debit' THEN id ELSE NULL END) as last_debit_id
+                ")
+                ->groupBy('task_id')
+                ->get()
+                ->keyBy('task_id');
+
             // 1. مهام مرتبطة بالمستثمر وليس لها عملية تمويل في المحفظة
-            $tasksWithoutFunding = \App\Models\Task::where('investor_id', $userId)->get();
+            $linkedTasks = \App\Models\Task::where('investor_id', $userId)->get();
 
-            foreach ($tasksWithoutFunding as $task) {
-                $hasFunding = InvestorWalletTransaction::where('investor_wallet_id', $wallet->id)
-                    ->where('task_id', $task->id)
-                    ->where('transaction_type', 'debit')
-                    ->exists();
+            foreach ($linkedTasks as $task) {
+                $txRow = $txByTask->get($task->id);
+                $totalDebited = $txRow ? (float) $txRow->total_debited : 0.0;
 
-                if (!$hasFunding) {
+                if ($totalDebited <= 0.01) {
                     $anomalies[] = [
                         'type' => 'task_without_transaction',
                         'task_id' => $task->id,
-                        'amount_needed' => $task->ad ? $task->ad->service_cost : 0, // أو القيمة الاستثمارية المناسبة للمهمة
+                        'amount_needed' => (float) ($task->total_price ?? ($task->ad ? $task->ad->service_cost : 0)),
                         'message' => "المهمة #{$task->id} مرتبطة بالمضارب ولكن لا يوجد لها عملية تمويل في محفظته."
                     ];
                 }
             }
 
-            // 2. عمليات تمويل في المحفظة لمهام غير مرتبطة بالمستثمر
-            $fundingTransactions = InvestorWalletTransaction::where('investor_wallet_id', $wallet->id)
-                ->where('transaction_type', 'debit')
-                ->whereNotNull('task_id')
-                ->get();
+            // 2. عمليات تمويل في المحفظة لمهام غير مرتبطة بالمستثمر (مع استبعاد المهام الملغاة/المفصولة التي تم استرداد تمويلها بالكامل)
+            $debitTaskIds = $txByTask->filter(fn($row) => (float) $row->total_debited > 0.01)->keys()->all();
+            $tasksMap = !empty($debitTaskIds)
+                ? \App\Models\Task::whereIn('id', $debitTaskIds)->get()->keyBy('id')
+                : collect();
 
-            foreach ($fundingTransactions as $transaction) {
-                $task = \App\Models\Task::find($transaction->task_id);
+            $refundedSkippedCount = 0;
 
-                if (!$task || $task->investor_id != $userId) {
-                    $anomalies[] = [
-                        'type' => 'transaction_without_task',
-                        'transaction_id' => $transaction->id,
-                        'task_id' => $transaction->task_id,
-                        'amount' => $transaction->amount,
-                        'message' => "عملية التمويل #{$transaction->id} (للمهمة #{$transaction->task_id}) موجودة، ولكن المهمة غير مرتبطة بهذا المضارب."
-                    ];
+            foreach ($debitTaskIds as $taskId) {
+                $task = $tasksMap->get($taskId);
+
+                // إذا كانت المهمة مرتبطة حالياً بهذا المستثمر فليست تعارضاً
+                if ($task && (int) $task->investor_id === (int) $userId) {
+                    continue;
                 }
+
+                $txRow = $txByTask->get($taskId);
+                $totalDebited  = round((float) $txRow->total_debited, 2);
+                $totalCredited = round((float) $txRow->total_credited, 2);
+                $netLocked     = round($totalDebited - $totalCredited, 2);
+
+                // إذا تم استرداد مبلغ التمويل بالكامل (الائتمان >= الخصم)، فالمهمة ملغاة ومستردة التمويل ولا تعد تعارضاً
+                if ($netLocked <= 0.01) {
+                    $refundedSkippedCount++;
+                    continue;
+                }
+
+                $statusNote = $task ? "حالة المهمة: {$task->status}" : "المهمة محذوفة";
+                $refundNote = $totalCredited > 0
+                    ? " (تم استرداد " . number_format($totalCredited, 2) . " ر.س فقط من أصل " . number_format($totalDebited, 2) . " ر.س، والمتبقي المعلق: " . number_format($netLocked, 2) . " ر.س)"
+                    : " (المبلغ المخصوم غير مسترد: " . number_format($netLocked, 2) . " ر.س)";
+
+                $anomalies[] = [
+                    'type' => 'transaction_without_task',
+                    'transaction_id' => (int) $txRow->last_debit_id,
+                    'task_id' => (int) $taskId,
+                    'amount' => $netLocked,
+                    'total_debited' => $totalDebited,
+                    'total_credited' => $totalCredited,
+                    'message' => "عملية التمويل #{$txRow->last_debit_id} (للمهمة #{$taskId} — {$statusNote}) غير مرتبطة بهذا المضارب ولا يزال لها رصيد مخصوم{$refundNote}."
+                ];
             }
 
             return response()->json([
                 'status' => 1,
-                'anomalies' => $anomalies
+                'anomalies' => $anomalies,
+                'summary' => [
+                    'linked_tasks_checked' => $linkedTasks->count(),
+                    'funded_tasks_checked' => count($debitTaskIds),
+                    'refunded_unlinked_skipped' => $refundedSkippedCount,
+                ]
             ]);
 
         } catch (\Exception $e) {

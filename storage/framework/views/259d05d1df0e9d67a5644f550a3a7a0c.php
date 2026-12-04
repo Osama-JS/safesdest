@@ -36,7 +36,11 @@
                     if (response.status === 1) {
                         let html = '';
                         if (response.anomalies.length === 0) {
-                            html = '<div class="alert alert-success"><i class="ti ti-circle-check me-2"></i>لا توجد أي تعارضات.</div>';
+                            let skippedNote = '';
+                            if (response.summary && response.summary.refunded_unlinked_skipped > 0) {
+                                skippedNote = '<div class="small text-muted mt-1">تم التحقق من ' + response.summary.funded_tasks_checked + ' مهمة ممولة، واستبعاد ' + response.summary.refunded_unlinked_skipped + ' مهمة ملغاة/مفصولة تم استرداد كامل مبلغ تمويلها مسبقاً.</div>';
+                            }
+                            html = '<div class="alert alert-success mb-0"><i class="ti ti-circle-check me-2"></i>لا توجد أي تعارضات في التمويل.' + skippedNote + '</div>';
                         } else {
                             html = '<div class="alert alert-danger"><i class="ti ti-alert-triangle me-2"></i>تم العثور على ' + response.anomalies.length + ' تعارض(ات).</div><div class="list-group">';
                             response.anomalies.forEach(function(anomaly, index) {

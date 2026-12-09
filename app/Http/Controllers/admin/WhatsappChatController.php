@@ -30,7 +30,7 @@ class WhatsappChatController extends Controller
         $search = $request->query('search');
         $activeConversationId = $request->query('conversation_id');
 
-        $query = WhatsappConversation::with(['customer', 'driver'])
+        $query = WhatsappConversation::with(['customer', 'driver', 'lastMessage'])
             ->orderBy('last_message_time', 'desc');
 
         if ($filter === 'customers') {
@@ -39,6 +39,10 @@ class WhatsappChatController extends Controller
             $query->where('user_type', 'driver');
         } elseif ($filter === 'unread') {
             $query->where('unread_count', '>', 0);
+        } elseif ($filter === 'needs_reply') {
+            $query->whereHas('lastMessage', function ($mq) {
+                $mq->where('direction', 'inbound');
+            });
         }
 
         if (!empty($search)) {
@@ -57,9 +61,15 @@ class WhatsappChatController extends Controller
 
         $conversations = $query->get();
 
+        $needsReplyCount = WhatsappConversation::whereHas('lastMessage', function ($mq) {
+            $mq->where('direction', 'inbound');
+        })->count();
+
         $stats = [
             'total_conversations'     => WhatsappConversation::count(),
-            'unread_messages'         => WhatsappConversation::sum('unread_count'),
+            'unread_conversations'    => WhatsappConversation::where('unread_count', '>', 0)->count(),
+            'unread_messages'         => (int) WhatsappConversation::sum('unread_count'),
+            'needs_reply_count'       => $needsReplyCount,
             'messages_sent_today'     => WhatsappMessage::where('direction', 'outbound')->whereDate('created_at', today())->count(),
             'messages_received_today' => WhatsappMessage::where('direction', 'inbound')->whereDate('created_at', today())->count(),
         ];
@@ -596,7 +606,7 @@ class WhatsappChatController extends Controller
         $search = $request->query('search');
         $filter = $request->query('filter', 'all');
 
-        $query = WhatsappConversation::with(['customer', 'driver'])
+        $query = WhatsappConversation::with(['customer', 'driver', 'lastMessage'])
             ->orderBy('last_message_time', 'desc');
 
         if ($filter === 'customers') {
@@ -605,6 +615,10 @@ class WhatsappChatController extends Controller
             $query->where('user_type', 'driver');
         } elseif ($filter === 'unread') {
             $query->where('unread_count', '>', 0);
+        } elseif ($filter === 'needs_reply') {
+            $query->whereHas('lastMessage', function ($mq) {
+                $mq->where('direction', 'inbound');
+            });
         }
 
         if (!empty($search)) {
@@ -619,7 +633,7 @@ class WhatsappChatController extends Controller
             });
         }
 
-        $conversations = $query->limit(40)->get()->map(function($c) {
+        $conversations = $query->limit(60)->get()->map(function($c) {
             $avatar = null;
             if ($c->user_type === 'customer' && $c->customer && $c->customer->image) {
                 $avatar = asset('storage/' . $c->customer->image);
@@ -634,22 +648,28 @@ class WhatsappChatController extends Controller
                 $isWindowOpen = $lastInbound->created_at->diffInHours(now()) < 24;
             }
 
+            $lastDirection = $c->lastMessage?->direction;
+
             return [
                 'id' => $c->id,
                 'phone_number' => $c->phone_number,
                 'user_name' => $c->user_name,
-                'user_type' => $c->user_type,
+                'user_type' => $c->user_type ?? 'unregistered',
                 'user_type_label' => $c->user_type_label,
                 'avatar' => $avatar,
                 'last_message_preview' => $c->last_message_preview,
-                'last_message_time' => $c->last_message_time ? $c->last_message_time->diffForHumans() : '',
+                'last_message_time' => $c->last_message_time ? $c->last_message_time->diffForHumans(null, true) : '',
                 'unread_count' => (int) $c->unread_count,
+                'needs_reply' => ($lastDirection === 'inbound'),
                 'is_window_open' => $isWindowOpen,
             ];
         });
 
         $unreadTotal = (int) WhatsappConversation::sum('unread_count');
         $unreadConversations = (int) WhatsappConversation::where('unread_count', '>', 0)->count();
+        $needsReplyCount = (int) WhatsappConversation::whereHas('lastMessage', function ($mq) {
+            $mq->where('direction', 'inbound');
+        })->count();
 
         // Get approved templates for quick sending
         $approvedTemplates = WhatsappTemplate::where('status', 1)
@@ -671,6 +691,7 @@ class WhatsappChatController extends Controller
             'status' => 'success',
             'unread_total' => $unreadTotal,
             'unread_conversations' => $unreadConversations,
+            'needs_reply_count' => $needsReplyCount,
             'conversations' => $conversations,
             'approved_templates' => $approvedTemplates,
         ]);

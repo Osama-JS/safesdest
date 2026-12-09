@@ -1993,13 +1993,16 @@ $(function () {
 
     currentBroadcastTaskId = checked.val();
 
-    // Reset modal state
+    // Reset modal state (ALWAYS start with 0 drivers selected!)
     $('#bt_modal_task_number').text('#' + currentBroadcastTaskId);
     $('#bt_modal_loader').show();
     $('#bt_modal_content').hide();
     $('#bt_driver_search').val('');
     $('#bt_custom_phone').val('');
-    $('#bt_select_all').prop('checked', true).prop('indeterminate', false);
+    $('#bt_filter_online_only').prop('checked', false);
+    $('#bt_filter_team').html('<option value="">جميع الفرق</option>');
+    $('#bt_select_all').prop('checked', false).prop('indeterminate', false);
+    $('#bt_clear_selection').addClass('d-none');
     $('#btnConfirmBroadcastTaskWhatsapp').prop('disabled', true);
     $('#bt_empty_state').hide();
     $('#bt_drivers_table').show();
@@ -2048,7 +2051,9 @@ $(function () {
         }
 
         renderBroadcastDrivers(data.drivers || []);
-        $('#bt_modal_content').fadeIn();
+        $('#bt_modal_content').fadeIn(150, function () {
+          updateBroadcastCounters();
+        });
       })
       .catch(err => {
         $('#bt_modal_loader').hide();
@@ -2057,9 +2062,16 @@ $(function () {
       });
   });
 
+  const BT_MAX_BATCH_LIMIT = 100;
+
   function renderBroadcastDrivers(drivers) {
     const tbody = $('#bt_drivers_tbody');
     tbody.empty();
+
+    // Populate unique teams filter
+    const teamSelect = $('#bt_filter_team');
+    teamSelect.html('<option value="">جميع الفرق</option>');
+    const uniqueTeams = new Set();
 
     if (!drivers || drivers.length === 0) {
       $('#bt_drivers_table').hide();
@@ -2067,6 +2079,8 @@ $(function () {
       $('#bt_selected_count').text('0');
       $('#bt_total_count').text('0');
       $('#bt_btn_count').text('0');
+      $('#bt_select_all').prop('checked', false).prop('indeterminate', false);
+      $('#bt_clear_selection').addClass('d-none');
       $('#btnConfirmBroadcastTaskWhatsapp').prop('disabled', true);
       return;
     }
@@ -2075,25 +2089,38 @@ $(function () {
     $('#bt_drivers_table').show();
 
     drivers.forEach(driver => {
+      if (driver.team) {
+        uniqueTeams.add(driver.team);
+      }
+
       const avatarSrc = driver.image || driver.avatar;
       const avatarHtml = avatarSrc
         ? `<img src="${avatarSrc}" class="rounded-circle me-2" width="28" height="28" alt="${driver.name}">`
         : `<span class="avatar-initial rounded-circle bg-label-success me-2 p-1 small" style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;"><i class="ti ti-user small"></i></span>`;
+
+      const onlineBadge = driver.online
+        ? '<span class="badge bg-label-success ms-1" style="font-size:0.68rem;">متصل</span>'
+        : '';
 
       const statusBadge = driver.status === 'active'
         ? '<span class="badge bg-label-success">نشط</span>'
         : (driver.status === 'verified' ? '<span class="badge bg-label-primary">معتمد</span>' : `<span class="badge bg-label-secondary">${driver.status}</span>`);
 
       const rowHtml = `
-        <tr class="bt-driver-row" data-driver-name="${(driver.name || '').toLowerCase()}" data-driver-phone="${driver.phone || ''}" data-driver-vehicle="${(driver.vehicle_name || '').toLowerCase()}">
+        <tr class="bt-driver-row"
+            data-driver-name="${(driver.name || '').toLowerCase()}"
+            data-driver-phone="${driver.phone || ''}"
+            data-driver-vehicle="${(driver.vehicle_name || '').toLowerCase()}"
+            data-driver-team="${(driver.team || '').toLowerCase()}"
+            data-driver-online="${driver.online ? '1' : '0'}">
           <td class="text-center">
-            <input type="checkbox" class="form-check-input bt-driver-check" value="${driver.id}" checked>
+            <input type="checkbox" class="form-check-input bt-driver-check" value="${driver.id}">
           </td>
           <td>
             <div class="d-flex align-items-center">
               ${avatarHtml}
               <div>
-                <span class="fw-bold d-block text-dark">${driver.name || '-'}</span>
+                <span class="fw-bold d-block text-dark">${driver.name || '-'} ${onlineBadge}</span>
                 <small class="text-muted">ID: #${driver.id}</small>
               </div>
             </div>
@@ -2119,24 +2146,65 @@ $(function () {
       tbody.append(rowHtml);
     });
 
+    Array.from(uniqueTeams).sort().forEach(teamName => {
+      teamSelect.append(`<option value="${teamName.toLowerCase()}">${teamName}</option>`);
+    });
+
+    updateBroadcastCounters();
+  }
+
+  function applyBroadcastDriverFilters() {
+    const term = ($('#bt_driver_search').val() || '').trim().toLowerCase();
+    const onlineOnly = $('#bt_filter_online_only').is(':checked');
+    const selectedTeam = ($('#bt_filter_team').val() || '').toLowerCase();
+
+    $('.bt-driver-row').each(function () {
+      const row = $(this);
+      const name = String(row.data('driver-name') || '');
+      const phone = String(row.data('driver-phone') || '');
+      const vehicle = String(row.data('driver-vehicle') || '');
+      const team = String(row.data('driver-team') || '');
+      const isOnline = String(row.attr('data-driver-online')) === '1';
+
+      const matchesSearch = !term || name.includes(term) || phone.includes(term) || vehicle.includes(term);
+      const matchesOnline = !onlineOnly || isOnline;
+      const matchesTeam = !selectedTeam || team === selectedTeam;
+
+      if (matchesSearch && matchesOnline && matchesTeam) {
+        row.removeClass('d-none');
+      } else {
+        row.addClass('d-none');
+      }
+    });
+
     updateBroadcastCounters();
   }
 
   function updateBroadcastCounters() {
-    const visibleRows = $('.bt-driver-row:visible');
+    // Use class-based filtering (.not('.d-none')) so counters are 100% accurate even before modal fadeIn completes
+    const allRows = $('.bt-driver-row');
+    const visibleRows = allRows.not('.d-none');
+    const totalAll = allRows.length;
     const totalVisible = visibleRows.length;
+    const totalSelected = allRows.find('.bt-driver-check:checked').length;
     const selectedVisible = visibleRows.find('.bt-driver-check:checked').length;
     const customPhone = ($('#bt_custom_phone').val() || '').trim();
     const hasCustomPhone = customPhone.length >= 8;
 
-    $('#bt_selected_count').text(selectedVisible);
-    $('#bt_total_count').text(totalVisible);
+    $('#bt_selected_count').text(totalSelected);
+    $('#bt_total_count').text(totalVisible < totalAll ? `${totalVisible} / ${totalAll}` : totalAll);
 
-    if (selectedVisible > 0 && hasCustomPhone) {
-      $('#bt_btn_count').text(`${selectedVisible} + رقم خاص`);
+    if (totalSelected > 0) {
+      $('#bt_clear_selection').removeClass('d-none');
+    } else {
+      $('#bt_clear_selection').addClass('d-none');
+    }
+
+    if (totalSelected > 0 && hasCustomPhone) {
+      $('#bt_btn_count').text(`${totalSelected} + رقم خاص`);
       $('#btnConfirmBroadcastTaskWhatsapp').prop('disabled', false);
-    } else if (selectedVisible > 0) {
-      $('#bt_btn_count').text(selectedVisible);
+    } else if (totalSelected > 0) {
+      $('#bt_btn_count').text(totalSelected);
       $('#btnConfirmBroadcastTaskWhatsapp').prop('disabled', false);
     } else if (hasCustomPhone) {
       $('#bt_btn_count').text('رقم خاص');
@@ -2153,7 +2221,7 @@ $(function () {
     } else if (selectedVisible === 0) {
       $('#bt_select_all').prop('checked', false).prop('indeterminate', false);
     } else {
-      $('#bt_select_all').prop('indeterminate', true);
+      $('#bt_select_all').prop('checked', false).prop('indeterminate', true);
     }
   }
 
@@ -2162,44 +2230,69 @@ $(function () {
     updateBroadcastCounters();
   });
 
-  // Filter drivers by search input
-  $(document).on('input', '#bt_driver_search', function () {
-    const term = $(this).val().trim().toLowerCase();
-    $('.bt-driver-row').each(function () {
-      const name = $(this).data('driver-name') || '';
-      const phone = String($(this).data('driver-phone') || '');
-      const vehicle = String($(this).data('driver-vehicle') || '');
-      if (!term || name.includes(term) || phone.includes(term) || vehicle.includes(term)) {
-        $(this).show();
-      } else {
-        $(this).hide();
-      }
-    });
-    updateBroadcastCounters();
-  });
+  // Filter drivers by search, online toggle, or team dropdown
+  $(document).on('input', '#bt_driver_search', applyBroadcastDriverFilters);
+  $(document).on('change', '#bt_filter_online_only, #bt_filter_team', applyBroadcastDriverFilters);
 
-  // Select all visible drivers toggle
+  // Select all visible drivers toggle (capped safely to BT_MAX_BATCH_LIMIT)
   $(document).on('change', '#bt_select_all', function () {
     const isChecked = $(this).is(':checked');
-    $('.bt-driver-row:visible .bt-driver-check').prop('checked', isChecked);
+    const visibleChecks = $('.bt-driver-row').not('.d-none').find('.bt-driver-check');
+
+    if (isChecked) {
+      const alreadyCheckedHidden = $('.bt-driver-row.d-none .bt-driver-check:checked').length;
+      const availableSlots = Math.max(0, BT_MAX_BATCH_LIMIT - alreadyCheckedHidden);
+
+      if (visibleChecks.length > availableSlots) {
+        visibleChecks.prop('checked', false);
+        visibleChecks.slice(0, availableSlots).prop('checked', true);
+        showAlert('warning', `الحد الأقصى للإرسال في الدفعة الواحدة هو (${BT_MAX_BATCH_LIMIT}) سائق. تم تحديد أول ${availableSlots} سائق ظاهر فقط.`);
+      } else {
+        visibleChecks.prop('checked', true);
+      }
+    } else {
+      visibleChecks.prop('checked', false);
+    }
+
     updateBroadcastCounters();
   });
 
-  // Individual driver checkbox
+  // Clear ALL selected drivers across the entire table (visible and hidden)
+  $(document).on('click', '#bt_clear_selection', function () {
+    $('.bt-driver-check').prop('checked', false);
+    $('#bt_select_all').prop('checked', false).prop('indeterminate', false);
+    updateBroadcastCounters();
+  });
+
+  // Individual driver checkbox (enforce max cap)
   $(document).on('change', '.bt-driver-check', function () {
+    if ($(this).is(':checked')) {
+      const totalSelected = $('.bt-driver-check:checked').length;
+      if (totalSelected > BT_MAX_BATCH_LIMIT) {
+        $(this).prop('checked', false);
+        showAlert('warning', `لا يمكن تحديد أكثر من (${BT_MAX_BATCH_LIMIT}) سائق في الدفعة الواحدة.`);
+        return;
+      }
+    }
     updateBroadcastCounters();
   });
 
   // Send WhatsApp Broadcast
   $(document).on('click', '#btnConfirmBroadcastTaskWhatsapp', function () {
+    // Collect ALL checked drivers matching the exact badge count shown to the user
     const selectedDriverIds = [];
-    $('.bt-driver-row:visible .bt-driver-check:checked').each(function () {
+    $('.bt-driver-check:checked').each(function () {
       selectedDriverIds.push($(this).val());
     });
     const customPhone = ($('#bt_custom_phone').val() || '').trim();
 
     if (selectedDriverIds.length === 0 && !customPhone) {
       showAlert('warning', 'يرجى تحديد سائق واحد على الأقل أو إدخال رقم هاتف خاص لإرسال الإشعار إليه.');
+      return;
+    }
+
+    if (selectedDriverIds.length > BT_MAX_BATCH_LIMIT) {
+      showAlert('danger', `العدد المحدد (${selectedDriverIds.length}) يتجاوز الحد الأقصى المسموح به (${BT_MAX_BATCH_LIMIT} سائق في المرة الواحدة). يرجى تقليص العدد.`);
       return;
     }
 
@@ -2210,19 +2303,21 @@ $(function () {
 
     let confirmMsg = '';
     if (selectedDriverIds.length > 0 && customPhone) {
-      confirmMsg = `هل أنت متأكد من رغبتك في إرسال إشعار المهمة عبر واتساب إلى (${selectedDriverIds.length}) سائق معتمد بالإضافة إلى الرقم الخاص (${customPhone})؟`;
+      confirmMsg = `هل أنت متأكد من رغبتك في إرسال إشعار المهمة عبر واتساب إلى (${selectedDriverIds.length}) سائق محدد بالإضافة إلى الرقم الخاص (${customPhone})؟`;
     } else if (selectedDriverIds.length > 0) {
-      confirmMsg = `هل أنت متأكد من رغبتك في إرسال إشعار المهمة عبر واتساب إلى (${selectedDriverIds.length}) سائق معتمد؟`;
+      confirmMsg = `هل أنت متأكد من رغبتك في إرسال إشعار المهمة عبر واتساب إلى (${selectedDriverIds.length}) سائق محدد؟`;
     } else {
-      confirmMsg = `هل أنت متأكد من رغبتك في إرسال إشعار المهمة عبر واتساب إلى الرقم الخاص (${customPhone})؟`;
+      confirmMsg = `هل أنت متأكد من رغبتك في إرسال إشعار المهمة عبر واتساب إلى الرقم الخاص (${customPhone}) فقط؟`;
     }
 
+    const isLargeBatch = selectedDriverIds.length > 20;
+
     Swal.fire({
-      title: 'تأكيد الإرسال',
+      title: isLargeBatch ? `⚠️ تنبيه: إرسال لـ ${selectedDriverIds.length} سائق!` : 'تأكيد الإرسال',
       text: confirmMsg,
-      icon: 'question',
+      icon: isLargeBatch ? 'warning' : 'question',
       showCancelButton: true,
-      confirmButtonColor: '#198754',
+      confirmButtonColor: isLargeBatch ? '#d33' : '#198754',
       cancelButtonColor: '#8592a3',
       confirmButtonText: 'نعم، إرسال الآن',
       cancelButtonText: 'إلغاء'

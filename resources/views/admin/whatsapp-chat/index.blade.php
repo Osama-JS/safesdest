@@ -337,6 +337,22 @@
     .wa-conversation-item.wa-item-highlight {
         animation: wa-highlight-fade 1.5s ease-out forwards;
     }
+    .wa-conversation-item.has-unread {
+        background-color: rgba(37, 211, 102, 0.06);
+        border-right: 3px solid #25D366;
+    }
+    .wa-conversation-item.has-unread .text-preview {
+        color: #1e293b !important;
+        font-weight: 600;
+    }
+    .wa-kpi-clickable {
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .wa-kpi-clickable:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(234, 84, 85, 0.15) !important;
+    }
 </style>
 @endsection
 
@@ -377,11 +393,14 @@
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="card h-100 shadow-sm border-0">
+        <div class="card h-100 shadow-sm border-0 wa-kpi-clickable" id="kpi-unread-card" title="انقر لعرض المحادثات غير المقروءة">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
                     <span class="text-muted d-block mb-1">رسائل غير مقروءة</span>
-                    <h3 class="mb-0 fw-bold text-danger">{{ number_format($stats['unread_messages']) }}</h3>
+                    <h3 class="mb-0 fw-bold text-danger" id="kpi-unread-count">{{ number_format($stats['unread_messages']) }}</h3>
+                    <small class="text-muted">
+                        <span id="kpi-unread-convs-count">{{ number_format($stats['unread_conversations'] ?? 0) }}</span> محادثة • <span class="text-danger">انقر للتصفية</span>
+                    </small>
                 </div>
                 <div class="avatar avatar-md bg-label-danger rounded-circle p-2">
                     <i class="ti ti-bell-ringing ti-md"></i>
@@ -441,11 +460,16 @@
             <!-- Filter Pills -->
             <div class="wa-filter-tabs">
                 <div class="wa-filter-pill {{ $filter === 'all' ? 'active' : '' }}" data-filter="all">الكل</div>
+                <div class="wa-filter-pill {{ $filter === 'unread' ? 'active' : '' }}" data-filter="unread">
+                    <i class="ti ti-mail-opened ti-xs me-1"></i>غير مقروءة
+                    <span id="pill-unread-badge" class="badge bg-danger rounded-pill ms-1 {{ $stats['unread_messages'] > 0 ? '' : 'd-none' }}">{{ $stats['unread_messages'] }}</span>
+                </div>
+                <div class="wa-filter-pill {{ $filter === 'needs_reply' ? 'active' : '' }}" data-filter="needs_reply" title="المحادثات التي آخر رسالة فيها واردة من العميل أو السائق ولم يتم الرد عليها">
+                    <i class="ti ti-clock-hour-4 ti-xs me-1"></i>بانتظار الرد
+                    <span id="pill-needs-reply-badge" class="badge bg-warning text-dark rounded-pill ms-1 {{ ($stats['needs_reply_count'] ?? 0) > 0 ? '' : 'd-none' }}">{{ $stats['needs_reply_count'] ?? 0 }}</span>
+                </div>
                 <div class="wa-filter-pill {{ $filter === 'customers' ? 'active' : '' }}" data-filter="customers">{{ __('Customers') }}</div>
                 <div class="wa-filter-pill {{ $filter === 'drivers' ? 'active' : '' }}" data-filter="drivers">السائقين</div>
-                <div class="wa-filter-pill {{ $filter === 'unread' ? 'active' : '' }}" data-filter="unread">
-                    غير مقروءة @if($stats['unread_messages'] > 0) <span class="badge bg-danger rounded-pill ms-1">{{ $stats['unread_messages'] }}</span> @endif
-                </div>
             </div>
 
             <!-- List -->
@@ -464,12 +488,15 @@
                         default => 'غير مسجل'
                     };
                     $initials = mb_substr($conv->user_name, 0, 1);
+                    $isNeedsReply = ($conv->lastMessage?->direction === 'inbound');
                 @endphp
-                <li class="wa-conversation-item {{ $activeConversationId == $conv->id ? 'active' : '' }}" 
-                    data-id="{{ $conv->id }}" 
-                    data-type="{{ $uType }}" 
+                <li class="wa-conversation-item {{ $activeConversationId == $conv->id ? 'active' : '' }} {{ $conv->unread_count > 0 ? 'has-unread' : '' }}"
+                    data-id="{{ $conv->id }}"
+                    data-type="{{ $uType }}"
                     data-phone="{{ $conv->phone_number }}"
-                    data-name="{{ $conv->user_name }}">
+                    data-name="{{ $conv->user_name }}"
+                    data-unread="{{ (int) $conv->unread_count }}"
+                    data-needs-reply="{{ $isNeedsReply ? '1' : '0' }}">
                     <div class="wa-avatar {{ $roleClass }} me-3">
                         {{ $initials }}
                         <span class="role-dot bg-{{ $uType === 'customer' ? 'success' : ($uType === 'driver' ? 'primary' : 'secondary') }}"></span>
@@ -483,7 +510,7 @@
                                 {{ $conv->last_message_time ? $conv->last_message_time->diffForHumans(null, true) : '' }}
                             </small>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex justify-content-between align-items-center wa-preview-row">
                             <p class="mb-0 text-truncate text-muted text-preview" style="font-size: 0.82rem; max-width: 80%;">
                                 {{ $conv->last_message_preview ?: 'بدء المحادثة...' }}
                             </p>
@@ -491,10 +518,13 @@
                                 <span class="badge bg-danger rounded-pill badge-unread">{{ $conv->unread_count }}</span>
                             @endif
                         </div>
-                        <div class="mt-1 d-flex align-items-center gap-1">
+                        <div class="mt-1 d-flex align-items-center gap-1 flex-wrap">
                             <span class="badge bg-label-{{ $uType === 'customer' ? 'success' : ($uType === 'driver' ? 'info' : 'secondary') }}" style="font-size: 0.68rem; padding: 2px 6px;">
                                 {{ $roleLabel }}
                             </span>
+                            @if($isNeedsReply)
+                                <span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">بانتظار الرد</span>
+                            @endif
                             <span class="text-muted" style="font-size: 0.72rem; direction: ltr;">
                                 +{{ ltrim($conv->phone_number, '+') }}
                             </span>
@@ -502,12 +532,20 @@
                     </div>
                 </li>
                 @empty
-                <li class="p-5 text-center text-muted">
+                <li class="p-5 text-center text-muted wa-empty-initial">
                     <i class="ti ti-messages-off mb-3" style="font-size: 3rem; opacity: 0.4;"></i>
                     <p class="mb-0">لا توجد محادثات مسجلة حتى الآن</p>
                     <small>ستظهر المحادثات هنا فور تلقي أو بدء أي رسالة واتساب</small>
                 </li>
                 @endforelse
+                <li class="p-5 text-center text-muted d-none" id="wa-filter-empty-state">
+                    <i class="ti ti-filter-off mb-2 d-block" style="font-size: 2.5rem; opacity: 0.45;"></i>
+                    <p class="mb-1 fw-semibold" id="wa-filter-empty-title">لا توجد محادثات مطابقة للفلتر</p>
+                    <small class="d-block mb-3" id="wa-filter-empty-subtitle">جميع الرسائل الحالية مقروءة</small>
+                    <button type="button" class="btn btn-sm btn-label-primary" id="wa-reset-filter-btn">
+                        <i class="ti ti-rotate me-1"></i> عرض جميع المحادثات
+                    </button>
+                </li>
             </ul>
         </div>
 
@@ -785,6 +823,21 @@ $(document).ready(function() {
         filterConversations(filter, $('#conversation-search').val());
     });
 
+    // Clickable KPI card for Unread Messages -> activates Unread filter
+    $('#kpi-unread-card').on('click', function() {
+        $('.wa-filter-pill[data-filter="unread"]').trigger('click');
+        let sidebarEl = document.querySelector('.wa-app-card');
+        if (sidebarEl) {
+            sidebarEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+
+    // Reset filter button inside empty state
+    $('#wa-reset-filter-btn').on('click', function() {
+        $('#conversation-search').val('');
+        $('.wa-filter-pill[data-filter="all"]').trigger('click');
+    });
+
     // Search input
     $('#conversation-search').on('input', function() {
         let activeFilter = $('.wa-filter-pill.active').data('filter') || 'all';
@@ -793,17 +846,23 @@ $(document).ready(function() {
 
     function filterConversations(filter, query) {
         query = (query || '').toLowerCase().trim();
+        let visibleCount = 0;
+
         $('.wa-conversation-item').each(function() {
             let item = $(this);
+            let id = item.data('id');
             let type = item.data('type');
             let phone = String(item.data('phone') || '').toLowerCase();
             let name = String(item.data('name') || '').toLowerCase();
-            let unread = item.find('.badge-unread').length > 0;
+            let unreadCount = parseInt(item.attr('data-unread') || '0', 10);
+            let unread = unreadCount > 0 || item.find('.badge-unread').length > 0;
+            let needsReply = item.attr('data-needs-reply') === '1';
 
             let matchesFilter = true;
             if (filter === 'customers') matchesFilter = (type === 'customer');
             else if (filter === 'drivers') matchesFilter = (type === 'driver');
-            else if (filter === 'unread') matchesFilter = unread;
+            else if (filter === 'unread') matchesFilter = unread || (currentConversationId && id == currentConversationId && item.data('opened-from-unread') === true);
+            else if (filter === 'needs_reply') matchesFilter = needsReply;
 
             let matchesQuery = true;
             if (query) {
@@ -812,15 +871,39 @@ $(document).ready(function() {
 
             if (matchesFilter && matchesQuery) {
                 item.removeClass('d-none');
+                visibleCount++;
             } else {
                 item.addClass('d-none');
             }
         });
+
+        // Show/hide empty state cleanly when filter returns 0 items
+        let emptyEl = $('#wa-filter-empty-state');
+        if ($('.wa-conversation-item').length > 0 && visibleCount === 0) {
+            if (filter === 'unread') {
+                $('#wa-filter-empty-title').text('لا توجد محادثات غير مقروءة');
+                $('#wa-filter-empty-subtitle').text('جميع الرسائل الواردة تمت قراءتها بالفعل.');
+            } else if (filter === 'needs_reply') {
+                $('#wa-filter-empty-title').text('لا توجد محادثات بانتظار الرد');
+                $('#wa-filter-empty-subtitle').text('تم الرد على جميع الرسائل الواردة.');
+            } else {
+                $('#wa-filter-empty-title').text('لا توجد محادثات مطابقة للبحث');
+                $('#wa-filter-empty-subtitle').text('جرّب تغيير كلمات البحث أو إزالة الفلتر.');
+            }
+            emptyEl.removeClass('d-none');
+        } else {
+            emptyEl.addClass('d-none');
+        }
     }
 
     // Select Conversation
     $(document).on('click', '.wa-conversation-item', function() {
         let id = $(this).data('id');
+        let activeFilter = $('.wa-filter-pill.active').data('filter') || 'all';
+        $('.wa-conversation-item').data('opened-from-unread', false);
+        if (activeFilter === 'unread') {
+            $(this).data('opened-from-unread', true);
+        }
         openConversation(id);
     });
 
@@ -835,18 +918,22 @@ $(document).ready(function() {
 
         // Optimistically remove badge from the item and decrease counters immediately
         let itemBadge = activeItem.find('.badge-unread');
-        if (itemBadge.length) {
-            let unreadOnItem = parseInt(itemBadge.text()) || 0;
+        let unreadOnItem = parseInt(activeItem.attr('data-unread') || (itemBadge.length ? itemBadge.text() : '0'), 10) || 0;
+        if (itemBadge.length || unreadOnItem > 0) {
             itemBadge.remove();
+            activeItem.attr('data-unread', '0').removeClass('has-unread');
 
-            let currentKpi = parseInt($('#kpi-unread-count').text().replace(/,/g, '')) || 0;
+            let currentKpi = parseInt($('#kpi-unread-count').text().replace(/,/g, ''), 10) || 0;
             let updatedKpi = Math.max(0, currentKpi - unreadOnItem);
-            $('#kpi-unread-count').text(updatedKpi);
+            $('#kpi-unread-count').text(updatedKpi.toLocaleString());
+
+            let currentUnreadConvs = parseInt($('#kpi-unread-convs-count').text().replace(/,/g, ''), 10) || 0;
+            $('#kpi-unread-convs-count').text(Math.max(0, currentUnreadConvs - 1).toLocaleString());
 
             if (updatedKpi > 0) {
                 $('#pill-unread-badge').text(updatedKpi).removeClass('d-none');
             } else {
-                $('#pill-unread-badge').addClass('d-none');
+                $('#pill-unread-badge').text('0').addClass('d-none');
             }
         }
 
@@ -1122,19 +1209,86 @@ $(document).ready(function() {
         sidebarRefreshInterval = setInterval(refreshSidebarConversations, 30000);
     }
 
+    function buildConversationListItemHtml(c) {
+        let uType = c.user_type || 'unregistered';
+        let roleClass = uType === 'customer' ? 'customer' : (uType === 'driver' ? 'driver' : 'unregistered');
+        let roleDot = uType === 'customer' ? 'success' : (uType === 'driver' ? 'primary' : 'secondary');
+        let roleBadge = uType === 'customer' ? 'success' : (uType === 'driver' ? 'info' : 'secondary');
+        let roleLabel = uType === 'customer' ? 'عميل' : (uType === 'driver' ? 'سائق' : 'غير مسجل');
+        let userName = $('<div>').text(c.user_name || '').html();
+        let preview = $('<div>').text(c.last_message_preview || 'بدء المحادثة...').html();
+        let initials = (c.user_name || '?').charAt(0);
+        let phoneClean = String(c.phone_number || '').replace(/^\+/, '');
+        let unreadBadge = c.unread_count > 0 ? `<span class="badge bg-danger rounded-pill badge-unread">${c.unread_count}</span>` : '';
+        let needsReplyBadge = c.needs_reply ? `<span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">بانتظار الرد</span>` : '';
+
+        return `
+            <li class="wa-conversation-item ${c.unread_count > 0 ? 'has-unread' : ''}"
+                data-id="${c.id}"
+                data-type="${uType}"
+                data-phone="${phoneClean}"
+                data-name="${userName}"
+                data-unread="${c.unread_count || 0}"
+                data-needs-reply="${c.needs_reply ? '1' : '0'}">
+                <div class="wa-avatar ${roleClass} me-3">
+                    ${initials}
+                    <span class="role-dot bg-${roleDot}"></span>
+                </div>
+                <div class="flex-grow-1 overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0 text-truncate fw-semibold" style="font-size: 0.95rem;">${userName}</h6>
+                        <small class="text-muted text-nowrap ms-1" style="font-size: 0.72rem;">${c.last_message_time || ''}</small>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center wa-preview-row">
+                        <p class="mb-0 text-truncate text-muted text-preview" style="font-size: 0.82rem; max-width: 80%;">${preview}</p>
+                        ${unreadBadge}
+                    </div>
+                    <div class="mt-1 d-flex align-items-center gap-1 flex-wrap">
+                        <span class="badge bg-label-${roleBadge}" style="font-size: 0.68rem; padding: 2px 6px;">${roleLabel}</span>
+                        ${needsReplyBadge}
+                        <span class="text-muted" style="font-size: 0.72rem; direction: ltr;">+${phoneClean}</span>
+                    </div>
+                </div>
+            </li>
+        `;
+    }
+
     function refreshSidebarConversations() {
         let activeFilter = $('.wa-filter-pill.active').data('filter') || 'all';
         let search = $('#conversation-search').val() || '';
 
         $.get("{{ url('admin/whatsapp-chat/widget-summary') }}", {
-            filter: activeFilter,
-            search: search
+            filter: 'all'
         }, function(res) {
             if (res.status !== 'success' || !res.conversations) return;
+
+            // Update global KPI & filter pill counters
+            let unreadTotal = parseInt(res.unread_total || 0, 10);
+            let unreadConvs = parseInt(res.unread_conversations || 0, 10);
+            let needsReplyCount = parseInt(res.needs_reply_count || 0, 10);
+
+            $('#kpi-unread-count').text(unreadTotal.toLocaleString());
+            $('#kpi-unread-convs-count').text(unreadConvs.toLocaleString());
+
+            if (unreadTotal > 0) {
+                $('#pill-unread-badge').text(unreadTotal).removeClass('d-none');
+            } else {
+                $('#pill-unread-badge').text('0').addClass('d-none');
+            }
+
+            if (needsReplyCount > 0) {
+                $('#pill-needs-reply-badge').text(needsReplyCount).removeClass('d-none');
+            } else {
+                $('#pill-needs-reply-badge').text('0').addClass('d-none');
+            }
 
             let convs = res.conversations;
             let list = $('.wa-conversations-list');
             if (!list.length) return;
+
+            if (convs.length > 0) {
+                list.find('.wa-empty-initial').remove();
+            }
 
             // Build a map of existing DOM items
             let existingItems = {};
@@ -1142,23 +1296,52 @@ $(document).ready(function() {
                 existingItems[$(this).data('id')] = $(this);
             });
 
-            // Re-append items in sorted order from server, updating previews
+            let emptyStateEl = $('#wa-filter-empty-state');
+
+            // Re-append items in sorted order from server, updating previews & unread badges
             convs.forEach(function(c) {
                 let item = existingItems[c.id];
                 if (item) {
-                    // Update preview and time
                     item.find('.text-preview').text(c.last_message_preview || '');
                     item.find('small.text-nowrap').text(c.last_message_time || '');
 
-                    // Update unread badge
+                    // Update unread state
+                    item.attr('data-unread', c.unread_count || 0);
                     item.find('.badge-unread').remove();
                     if (c.unread_count > 0) {
-                        item.find('.d-flex.justify-content-between.align-items-center').last()
+                        item.addClass('has-unread');
+                        item.find('.wa-preview-row')
                             .append(`<span class="badge bg-danger rounded-pill badge-unread">${c.unread_count}</span>`);
+                    } else {
+                        item.removeClass('has-unread');
                     }
-                    list.append(item.detach());
+
+                    // Update needs_reply state
+                    item.attr('data-needs-reply', c.needs_reply ? '1' : '0');
+                    item.find('.badge-needs-reply').remove();
+                    if (c.needs_reply) {
+                        item.find('.mt-1.d-flex .badge').first()
+                            .after(`<span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">بانتظار الرد</span>`);
+                    }
+
+                    if (emptyStateEl.length) {
+                        emptyStateEl.before(item.detach());
+                    } else {
+                        list.append(item.detach());
+                    }
+                } else {
+                    // Insert brand-new conversation that arrived while page was open
+                    let newItem = $(buildConversationListItemHtml(c));
+                    if (emptyStateEl.length) {
+                        emptyStateEl.before(newItem);
+                    } else {
+                        list.append(newItem);
+                    }
                 }
             });
+
+            // Re-apply active filter & search so unread / needs_reply views stay 100% accurate
+            filterConversations(activeFilter, search);
         });
     }
 

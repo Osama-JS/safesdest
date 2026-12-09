@@ -28,26 +28,7 @@
 
     {{-- إحصائيات سريعة --}}
     <div class="row g-4 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex align-items-start justify-content-between">
-                        <div class="content-left">
-                            <span>{{ __('Total Fundings') }}</span>
-                            <div class="d-flex align-items-center my-1">
-                                <h4 class="mb-0 me-2">{{ number_format($tasks->sum('total_price'), 2) }}</h4>
-                                <small class="text-muted">{{ __('SAR') }}</small>
-                            </div>
-                            <small class="text-muted small">{{ __('For this page') }}</small>
-                        </div>
-                        <span class="badge bg-label-danger rounded p-2">
-                            <i class="ti ti-currency-dollar ti-sm"></i>
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl-6">
             <div class="card">
                 <div class="card-body">
                     <div class="d-flex align-items-start justify-content-between">
@@ -55,17 +36,11 @@
                             <span>{{ __('Total Earned Commissions') }}</span>
                             <div class="d-flex align-items-center my-1">
                                 <h4 class="mb-0 me-2">
-                                    @php
-                                        $totalComm = 0;
-                                        foreach($tasks as $t) {
-                                            $totalComm += $t->userWalletTransactions->first()?->amount ?? 0;
-                                        }
-                                    @endphp
-                                    {{ number_format($totalComm, 2) }}
+                                    {{ number_format($totalEarnedCommissions ?? 0, 2) }}
                                 </h4>
                                 <small class="text-muted">{{ __('SAR') }}</small>
                             </div>
-                            <small class="text-muted small">{{ __('For this page') }}</small>
+                            <small class="text-muted small">{{ __('Total records') }}</small>
                         </div>
                         <span class="badge bg-label-success rounded p-2">
                             <i class="ti ti-chart-pie-2 ti-sm"></i>
@@ -74,7 +49,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl-6">
             <div class="card">
                 <div class="card-body">
                     <div class="d-flex align-items-start justify-content-between">
@@ -177,11 +152,15 @@
                         </td>
                         <td>
                             @php
-                                $commissionTrans = $task->userWalletTransactions->first();
+                                $taskCredits = (float) $task->userWalletTransactions->where('transaction_type', 'credit')->sum('amount');
+                                $taskDebits  = (float) $task->userWalletTransactions->where('transaction_type', 'debit')->sum('amount');
+                                $taskNetComm = max(0.0, $taskCredits - $taskDebits);
                             @endphp
-                            @if($commissionTrans)
-                                <span class="fw-bold text-success">{{ number_format($commissionTrans->amount, 2) }}</span>
+                            @if($taskNetComm > 0)
+                                <span class="fw-bold text-success">{{ number_format($taskNetComm, 2) }}</span>
                                 <small class="text-muted">{{ __('SAR') }}</small>
+                            @elseif($taskCredits > 0 && $taskDebits >= $taskCredits)
+                                <span class="badge bg-label-secondary">0.00 {{ __('SAR') }} ({{ __('Reversed') }})</span>
                             @else
                                 <span class="text-muted">—</span>
                             @endif

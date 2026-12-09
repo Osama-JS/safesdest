@@ -107,17 +107,7 @@ class InvestorTaskPaymentController extends Controller
         $investor = auth()->user();
         $wallet = $investor->userWallet;
 
-        $tasks = Task::where('investor_id', $investor->id)
-            ->with([
-                'customer',
-                'pickup',
-                'delivery',
-                'ad',
-                'vehicle_size',
-                'userWalletTransactions' => function($q) use ($wallet) {
-                    $q->where('user_wallet_id', $wallet->id)->where('transaction_type', 'credit');
-                }
-            ])
+        $baseQuery = Task::where('investor_id', $investor->id)
             ->when($request->from, fn($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to,   fn($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->when($request->search, function($q, $s) {
@@ -125,12 +115,46 @@ class InvestorTaskPaymentController extends Controller
                     $query->where('id', 'like', "%{$s}%")
                           ->orWhereHas('customer', fn($sub) => $sub->where('name', 'like', "%{$s}%"));
                 });
-            })
+            });
+
+        // حساب إجمالي العمولات المستحقة لكافة المهام المطابقة (وليس للصفحة الحالية فقط)
+        $totalEarnedCommissions = 0.0;
+        if ($wallet) {
+            $matchingTaskIdsSubquery = (clone $baseQuery)->select('id');
+
+            $grossTaskCommissions = (float) \App\Models\UserWalletTransaction::where('user_wallet_id', $wallet->id)
+                ->where('transaction_type', 'credit')
+                ->whereIn('task_id', $matchingTaskIdsSubquery)
+                ->sum('amount');
+
+            $reversedTaskCommissions = (float) \App\Models\UserWalletTransaction::where('user_wallet_id', $wallet->id)
+                ->where('transaction_type', 'debit')
+                ->whereIn('task_id', $matchingTaskIdsSubquery)
+                ->sum('amount');
+
+            $totalEarnedCommissions = max(0.0, $grossTaskCommissions - $reversedTaskCommissions);
+        }
+
+        $tasks = (clone $baseQuery)
+            ->with([
+                'customer',
+                'pickup',
+                'delivery',
+                'ad',
+                'vehicle_size',
+                'userWalletTransactions' => function($q) use ($wallet) {
+                    if ($wallet) {
+                        $q->where('user_wallet_id', $wallet->id);
+                    } else {
+                        $q->whereRaw('1 = 0');
+                    }
+                }
+            ])
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
-        return view('investor.paid-tasks.index', compact('investor', 'tasks'));
+        return view('investor.paid-tasks.index', compact('investor', 'tasks', 'totalEarnedCommissions'));
     }
 
     /**
@@ -151,7 +175,9 @@ class InvestorTaskPaymentController extends Controller
                 'vehicle_size.type',
                 'userWalletTransactions' => function ($q) use ($wallet) {
                     if ($wallet) {
-                        $q->where('user_wallet_id', $wallet->id)->where('transaction_type', 'credit');
+                        $q->where('user_wallet_id', $wallet->id);
+                    } else {
+                        $q->whereRaw('1 = 0');
                     }
                 }
             ])

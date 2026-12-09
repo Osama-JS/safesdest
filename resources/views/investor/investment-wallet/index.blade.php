@@ -64,7 +64,7 @@
 
     {{-- بطاقات الإحصائيات --}}
     <div class="row g-4 mb-4">
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl-4">
             <div class="card card-border-shadow-warning h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2 pb-1">
@@ -80,7 +80,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl-4">
             <div class="card card-border-shadow-success h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2 pb-1">
@@ -96,7 +96,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl-4">
             <div class="card card-border-shadow-info h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2 pb-1">
@@ -108,22 +108,6 @@
                     <p class="mb-1 fw-medium">{{ __('Total Capital Returned') }}</p>
                     <p class="mb-0 small text-muted">
                         <span class="text-info me-1">{{ __('SAR') }}</span> {{ __('Returned after task settlement') }}
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="card card-border-shadow-danger h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2 pb-1">
-                        <div class="avatar me-2">
-                            <span class="avatar-initial rounded bg-label-danger"><i class="ti ti-arrow-up-right ti-md"></i></span>
-                        </div>
-                        <h4 class="ms-1 mb-0">{{ number_format($investorWallet?->debit ?? 0, 2) }}</h4>
-                    </div>
-                    <p class="mb-1 fw-medium">{{ __('Total Fundings') }}</p>
-                    <p class="mb-0 small text-muted">
-                        <span class="text-danger me-1">{{ __('SAR') }}</span> {{ __('Spent on tasks') }}
                     </p>
                 </div>
             </div>

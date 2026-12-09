@@ -79,6 +79,12 @@ class WhatsappConversation extends Model
             ->latest('created_at');
     }
 
+    public function lastMessage()
+    {
+        return $this->hasOne(WhatsappMessage::class, 'conversation_id')
+            ->latestOfMany('id');
+    }
+
     public function getIsWindowOpenAttribute(): bool
     {
         if ($this->reply_window_expires_at) {

@@ -32,9 +32,11 @@ class InvestorFundedTasksExport implements FromCollection, WithHeadings, WithCol
     public function collection()
     {
         return collect($this->tasks)->map(function ($task, $index) {
-            // العمولة المكتسبة من محفظة العمولات
-            $commissionTrans = $task->userWalletTransactions->first();
-            $commission      = $commissionTrans ? number_format($commissionTrans->amount, 2) : '—';
+            // صافي العمولة المكتسبة الفعلية من محفظة العمولات (بعد استقطاع أي عمولات وسطاء أو خصم عكسي)
+            $taskCredits = (float) $task->userWalletTransactions->where('transaction_type', 'credit')->sum('amount');
+            $taskDebits  = (float) $task->userWalletTransactions->where('transaction_type', 'debit')->sum('amount');
+            $taskNetComm = max(0.0, $taskCredits - $taskDebits);
+            $commission  = ($taskCredits > 0) ? number_format($taskNetComm, 2) : '—';
 
             // عنوان الاستلام والتسليم
             $pickupAddress   = $task->pickup?->address   ?? '—';

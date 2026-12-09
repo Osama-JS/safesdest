@@ -1216,21 +1216,38 @@
 
                         <!-- Drivers Controls Bar -->
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
                                 <div class="form-check mb-0">
-                                    <input class="form-check-input" type="checkbox" id="bt_select_all" checked>
+                                    <input class="form-check-input" type="checkbox" id="bt_select_all">
                                     <label class="form-check-label fw-bold text-dark" for="bt_select_all">
-                                        {{ __('تحديد الكل') }}
+                                        {{ __('تحديد الظاهر') }}
                                     </label>
                                 </div>
                                 <span class="badge bg-label-primary px-2 py-1" id="bt_counter_badge">
                                     {{ __('تم تحديد') }} <strong id="bt_selected_count">0</strong> {{ __('من أصل') }} <strong id="bt_total_count">0</strong> {{ __('سائق') }}
                                 </span>
+                                <button type="button" class="btn btn-xs btn-label-danger d-none" id="bt_clear_selection">
+                                    <i class="ti ti-x me-1"></i>{{ __('إلغاء تحديد الكل') }}
+                                </button>
+                                <span class="badge bg-label-secondary px-2 py-1 small" title="{{ __('الحد الأقصى للإرسال في الدفعة الواحدة') }}">
+                                    <i class="ti ti-shield-check me-1"></i>{{ __('الحد الأقصى: 100 سائق') }}
+                                </span>
                             </div>
-                            <div style="max-width: 260px;">
-                                <div class="input-group input-group-merge input-group-sm">
-                                    <span class="input-group-text"><i class="ti ti-search"></i></span>
-                                    <input type="text" class="form-control" id="bt_driver_search" placeholder="{{ __('بحث بالاسم أو الجوال...') }}">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="bt_filter_online_only">
+                                    <label class="form-check-label small fw-semibold text-success" for="bt_filter_online_only">
+                                        {{ __('المتصلون الآن فقط') }}
+                                    </label>
+                                </div>
+                                <select id="bt_filter_team" class="form-select form-select-sm" style="width: auto; max-width: 170px;">
+                                    <option value="">{{ __('جميع الفرق') }}</option>
+                                </select>
+                                <div style="max-width: 220px;">
+                                    <div class="input-group input-group-merge input-group-sm">
+                                        <span class="input-group-text"><i class="ti ti-search"></i></span>
+                                        <input type="text" class="form-control" id="bt_driver_search" placeholder="{{ __('بحث بالاسم أو الجوال...') }}">
+                                    </div>
                                 </div>
                             </div>
                         </div>

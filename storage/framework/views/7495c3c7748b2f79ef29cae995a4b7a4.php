@@ -68,8 +68,8 @@
                     height: 300,
                     type: 'donut'
                 },
-                labels: [<?php echo json_encode(__('Total Invested'), 15, 512) ?>, <?php echo json_encode(__('Total Earned Commissions'), 15, 512) ?>],
-                series: [<?php echo e((float)$stats['total_invested']); ?>, <?php echo e((float)$stats['total_commissions']); ?>],
+                labels: [<?php echo json_encode(__('Base Capital'), 15, 512) ?>, <?php echo json_encode(__('Total Earned Commissions'), 15, 512) ?>],
+                series: [<?php echo e((float)$stats['base_capital']); ?>, <?php echo e((float)$stats['total_commissions']); ?>],
                 colors: [config.colors.primary, config.colors.success],
                 stroke: { width: 0 },
                 dataLabels: { enabled: false },
@@ -158,14 +158,9 @@
             <div class="card h-100">
                 <div class="card-body text-center d-flex flex-column justify-content-center">
                     <div class="row">
-                        <div class="col-6 border-end">
-                            <p class="mb-1 text-muted small"><?php echo e(__('Total Invested')); ?></p>
-                            <h4 class="mb-0 fw-bold"><?php echo e(number_format($stats['total_invested'], 2)); ?></h4>
-                            <small class="text-muted" style="font-size: 11px;"><?php echo e(__('Cumulative Tasks Funding')); ?></small>
-                        </div>
-                        <div class="col-6">
+                        <div class="col-12">
                             <p class="mb-1 text-muted small"><?php echo e(__('Net Profits')); ?></p>
-                            <h4 class="mb-0 fw-bold text-success"><?php echo e(number_format($stats['total_commissions'], 2)); ?></h4>
+                            <h4 class="mb-0 fw-bold text-success"><?php echo e(number_format($stats['total_commissions'], 2)); ?> <small class="fs-tiny"><?php echo e(__('SAR')); ?></small></h4>
                             <?php if(!empty($stats['reversed_commissions']) && $stats['reversed_commissions'] > 0): ?>
                                 <small class="text-muted d-block" style="font-size: 10.5px;" title="<?php echo e(__('Gross Commissions')); ?>: <?php echo e(number_format($stats['gross_commissions'], 2)); ?> | <?php echo e(__('Commission Reversals')); ?>: -<?php echo e(number_format($stats['reversed_commissions'], 2)); ?>">
                                     <?php echo e(__('Gross')); ?>: <?php echo e(number_format($stats['gross_commissions'], 2)); ?> | <?php echo e(__('Reversed')); ?>: -<?php echo e(number_format($stats['reversed_commissions'], 2)); ?>
@@ -324,17 +319,10 @@
                     <div class="d-flex flex-column gap-3 mt-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="badge badge-dot bg-warning"></span>
+                                <span class="badge badge-dot bg-primary"></span>
                                 <small class="fw-bold"><?php echo e(__('Base Capital')); ?></small>
                             </div>
                             <small class="fw-bold text-primary"><?php echo e(number_format($stats['base_capital'], 2)); ?> <?php echo e(__('SAR')); ?></small>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge badge-dot bg-primary"></span>
-                                <small class="fw-bold"><?php echo e(__('Total Invested')); ?></small>
-                            </div>
-                            <small class="fw-bold"><?php echo e(number_format($stats['total_invested'], 2)); ?> <?php echo e(__('SAR')); ?></small>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center gap-2">

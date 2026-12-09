@@ -70,8 +70,8 @@
                     height: 300,
                     type: 'donut'
                 },
-                labels: [@json(__('Total Invested')), @json(__('Total Earned Commissions'))],
-                series: [{{ (float)$stats['total_invested'] }}, {{ (float)$stats['total_commissions'] }}],
+                labels: [@json(__('Base Capital')), @json(__('Total Earned Commissions'))],
+                series: [{{ (float)$stats['base_capital'] }}, {{ (float)$stats['total_commissions'] }}],
                 colors: [config.colors.primary, config.colors.success],
                 stroke: { width: 0 },
                 dataLabels: { enabled: false },
@@ -157,14 +157,9 @@
             <div class="card h-100">
                 <div class="card-body text-center d-flex flex-column justify-content-center">
                     <div class="row">
-                        <div class="col-6 border-end">
-                            <p class="mb-1 text-muted small">{{ __('Total Invested') }}</p>
-                            <h4 class="mb-0 fw-bold">{{ number_format($stats['total_invested'], 2) }}</h4>
-                            <small class="text-muted" style="font-size: 11px;">{{ __('Cumulative Tasks Funding') }}</small>
-                        </div>
-                        <div class="col-6">
+                        <div class="col-12">
                             <p class="mb-1 text-muted small">{{ __('Net Profits') }}</p>
-                            <h4 class="mb-0 fw-bold text-success">{{ number_format($stats['total_commissions'], 2) }}</h4>
+                            <h4 class="mb-0 fw-bold text-success">{{ number_format($stats['total_commissions'], 2) }} <small class="fs-tiny">{{ __('SAR') }}</small></h4>
                             @if(!empty($stats['reversed_commissions']) && $stats['reversed_commissions'] > 0)
                                 <small class="text-muted d-block" style="font-size: 10.5px;" title="{{ __('Gross Commissions') }}: {{ number_format($stats['gross_commissions'], 2) }} | {{ __('Commission Reversals') }}: -{{ number_format($stats['reversed_commissions'], 2) }}">
                                     {{ __('Gross') }}: {{ number_format($stats['gross_commissions'], 2) }} | {{ __('Reversed') }}: -{{ number_format($stats['reversed_commissions'], 2) }}
@@ -319,17 +314,10 @@
                     <div class="d-flex flex-column gap-3 mt-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="badge badge-dot bg-warning"></span>
+                                <span class="badge badge-dot bg-primary"></span>
                                 <small class="fw-bold">{{ __('Base Capital') }}</small>
                             </div>
                             <small class="fw-bold text-primary">{{ number_format($stats['base_capital'], 2) }} {{ __('SAR') }}</small>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge badge-dot bg-primary"></span>
-                                <small class="fw-bold">{{ __('Total Invested') }}</small>
-                            </div>
-                            <small class="fw-bold">{{ number_format($stats['total_invested'], 2) }} {{ __('SAR') }}</small>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center gap-2">

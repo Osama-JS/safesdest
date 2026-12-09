@@ -5113,7 +5113,7 @@ class TasksController extends Controller
                 ->unique()
                 ->toArray();
 
-            // 2. Fetch eligible drivers
+            // 2. Fetch eligible drivers (prioritize online drivers first)
             $drivers = Driver::with(['team', 'vehicle_size.type.vehicle'])
                 ->where('vehicle_size_id', $task->vehicle_size_id)
                 ->whereIn('status', ['active', 'verified'])
@@ -5125,6 +5125,7 @@ class TasksController extends Controller
                         $sq->whereNotNull('whatsapp_number')->where('whatsapp_number', '!=', '');
                     });
                 })
+                ->orderByDesc('online')
                 ->orderBy('name', 'asc')
                 ->get();
 
@@ -5155,17 +5156,19 @@ class TasksController extends Controller
                 }
 
                 return [
-                    'id'           => $d->id,
-                    'name'         => $d->name,
-                    'phone'        => $d->phone,
-                    'phone_code'   => $d->phone_code,
-                    'whatsapp'     => $rawPhone,
-                    'full_phone'   => $phoneCode . ' ' . $rawPhone,
-                    'team'         => $d->team?->name ?? 'سائق فردي',
-                    'vehicle_name' => $driverVehicle,
+                    'id'              => $d->id,
+                    'name'            => $d->name,
+                    'phone'           => $d->phone,
+                    'phone_code'      => $d->phone_code,
+                    'whatsapp'        => $rawPhone,
+                    'full_phone'      => $phoneCode . ' ' . $rawPhone,
+                    'team_id'         => $d->team_id,
+                    'team'            => $d->team?->name ?? 'سائق فردي',
+                    'vehicle_name'    => $driverVehicle,
                     'vehicle_size_id' => $d->vehicle_size_id,
-                    'status'       => $d->status,
-                    'image'        => $d->image ? asset($d->image) : null,
+                    'status'          => $d->status,
+                    'online'          => (bool) $d->online,
+                    'image'           => $d->image ? asset($d->image) : null,
                 ];
             });
 
@@ -5215,19 +5218,30 @@ class TasksController extends Controller
      */
     public function broadcastTaskToDriversWhatsApp(Request $request, $id)
     {
+        $maxBatchLimit = 100;
+
         $request->validate([
-            'driver_ids'   => 'nullable|array',
+            'driver_ids'   => "nullable|array|max:{$maxBatchLimit}",
             'driver_ids.*' => 'integer|exists:drivers,id',
             'custom_phone' => 'nullable|string|max:30',
+        ], [
+            'driver_ids.max' => "لا يمكن إرسال الإشعار لأكثر من {$maxBatchLimit} سائق في الدفعة الواحدة حمايةً لحساب الواتساب. يرجى تقليص عدد السائقين المحددين.",
         ]);
 
-        $driverIds = $request->input('driver_ids', []);
+        $driverIds = array_values(array_unique(array_map('intval', $request->input('driver_ids', []))));
         $customPhone = trim((string) $request->input('custom_phone', ''));
 
         if (empty($driverIds) && empty($customPhone)) {
             return response()->json([
                 'status'  => 0,
                 'message' => 'يرجى تحديد سائق واحد على الأقل أو إدخال رقم خاص لإرسال الإشعار إليه.',
+            ], 422);
+        }
+
+        if (count($driverIds) > $maxBatchLimit) {
+            return response()->json([
+                'status'  => 0,
+                'message' => "لا يمكن إرسال الإشعار لأكثر من {$maxBatchLimit} سائق في الدفعة الواحدة.",
             ], 422);
         }
 
@@ -5267,9 +5281,11 @@ class TasksController extends Controller
 
             $successCount = 0;
             $failedCount = 0;
+            $skippedDuplicateCount = 0;
+            $sentNormalizedPhones = [];
             $errors = [];
 
-            // 1. Send to selected drivers
+            // 1. Send to selected drivers (with phone deduplication)
             foreach ($drivers as $driver) {
                 // Determine recipient phone
                 $phone = !empty($driver->whatsapp_number) ? $driver->whatsapp_number : $driver->phone;
@@ -5280,12 +5296,19 @@ class TasksController extends Controller
 
                 $phoneCode = !empty($driver->whatsapp_country_code) ? $driver->whatsapp_country_code : ($driver->phone_code ?? '+966');
                 // Format full phone with country code if needed
-                $phoneFormatted = $phone;
+                $phoneFormatted = trim((string) $phone);
                 if (!str_starts_with($phoneFormatted, '+')) {
-                    $cleanCode = ltrim($phoneCode, '+');
+                    $cleanCode = ltrim((string) $phoneCode, '+');
                     $cleanPhone = ltrim($phoneFormatted, '0');
                     $phoneFormatted = '+' . $cleanCode . $cleanPhone;
                 }
+
+                $normalizedKey = preg_replace('/[^0-9]/', '', $phoneFormatted);
+                if (isset($sentNormalizedPhones[$normalizedKey])) {
+                    $skippedDuplicateCount++;
+                    continue;
+                }
+                $sentNormalizedPhones[$normalizedKey] = true;
 
                 try {
                     $res = $whatsapp->sendTemplateMessage(
@@ -5308,26 +5331,32 @@ class TasksController extends Controller
                 }
             }
 
-            // 2. Send to custom phone if provided
+            // 2. Send to custom phone if provided (skip if already sent to same phone)
             if (!empty($customPhone)) {
-                try {
-                    $res = $whatsapp->sendTemplateMessage(
-                        $customPhone,
-                        $templateIdOrName,
-                        $variables,
-                        'ar'
-                    );
+                $customNormalized = \App\Models\WhatsappConversation::normalizePhone($customPhone);
+                if (isset($sentNormalizedPhones[$customNormalized])) {
+                    $skippedDuplicateCount++;
+                } else {
+                    $sentNormalizedPhones[$customNormalized] = true;
+                    try {
+                        $res = $whatsapp->sendTemplateMessage(
+                            $customPhone,
+                            $templateIdOrName,
+                            $variables,
+                            'ar'
+                        );
 
-                    if (is_array($res) && ($res['success'] ?? false)) {
-                        $successCount++;
-                    } else {
+                        if (is_array($res) && ($res['success'] ?? false)) {
+                            $successCount++;
+                        } else {
+                            $failedCount++;
+                            $errMsg = is_array($res) ? ($res['message'] ?? 'فشل غير محدد') : 'فشل الإرسال';
+                            $errors[] = "الرقم الخاص ({$customPhone}): {$errMsg}";
+                        }
+                    } catch (\Throwable $e) {
                         $failedCount++;
-                        $errMsg = is_array($res) ? ($res['message'] ?? 'فشل غير محدد') : 'فشل الإرسال';
-                        $errors[] = "الرقم الخاص ({$customPhone}): {$errMsg}";
+                        $errors[] = "الرقم الخاص ({$customPhone}): " . $e->getMessage();
                     }
-                } catch (\Throwable $e) {
-                    $failedCount++;
-                    $errors[] = "الرقم الخاص ({$customPhone}): " . $e->getMessage();
                 }
             }
 

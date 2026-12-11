@@ -2702,8 +2702,22 @@ class TasksController extends Controller
             ->orderBy($order, $dir)
             ->get();
 
+        // جلب آخر إرسال ناجح لملف الفسح والتصريح لكل مهمة في الصفحة الحالية باستعلام واحد
+        $taskIdsOnPage = $tasks->pluck('id')->all();
+        $docLogsByTask = collect();
+        if (!empty($taskIdsOnPage)) {
+            $docLogsByTask = \App\Models\TaskDriverDocumentLog::whereIn('task_id', $taskIdsOnPage)
+                ->where('status', 'sent')
+                ->orderByDesc('id')
+                ->get(['id', 'task_id', 'document_type', 'recipient_name', 'created_at'])
+                ->groupBy('task_id');
+        }
+
         $data = [];
         foreach ($tasks as $task) {
+            $taskDocLogs = $docLogsByTask->get($task->id, collect());
+            $lastClearance = $taskDocLogs->firstWhere('document_type', 'clearance');
+            $lastPermit = $taskDocLogs->firstWhere('document_type', 'permit');
             $brokersCount = 0;
             if ($task->brokers && $task->brokers->count() > 0) {
                 $brokersCount = $task->brokers->count();
@@ -2750,6 +2764,14 @@ class TasksController extends Controller
                 'payment' => $task->payment_status,
                 'signature_status' => $task->signature_status,
                 'signature_request_id' => $task->signature_request_id,
+                'clearance_last_sent' => $lastClearance ? [
+                    'recipient' => $lastClearance->recipient_name,
+                    'date' => $lastClearance->created_at?->format('Y-m-d H:i'),
+                ] : null,
+                'permit_last_sent' => $lastPermit ? [
+                    'recipient' => $lastPermit->recipient_name,
+                    'date' => $lastPermit->created_at?->format('Y-m-d H:i'),
+                ] : null,
                 'created_at' => $task->created_at->format('Y-m-d H:i'),
                 'vehicle_info' => $task->vehicle_size ? [
                     'truck_name' => $task->vehicle_size->type->vehicle->name ?? '-',

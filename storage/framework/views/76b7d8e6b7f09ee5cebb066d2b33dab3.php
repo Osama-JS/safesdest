@@ -266,21 +266,77 @@
 
     /* Media Messages */
     .wa-media-preview {
-        max-width: 280px;
+        max-width: 300px;
+        min-width: 220px;
         border-radius: 8px;
         overflow: hidden;
         margin-bottom: 6px;
+        background: rgba(0, 0, 0, 0.04);
     }
     .wa-media-preview img {
+        width: 100%;
         max-width: 100%;
-        max-height: 240px;
-        border-radius: 6px;
+        max-height: 260px;
+        object-fit: cover;
+        border-radius: 8px;
         cursor: pointer;
         display: block;
         transition: opacity 0.2s;
     }
     .wa-media-preview img:hover {
-        opacity: 0.9;
+        opacity: 0.92;
+    }
+    .wa-media-preview video {
+        width: 100%;
+        min-width: 240px;
+        max-height: 260px;
+        background: #000;
+        border-radius: 8px;
+        display: block;
+    }
+    .wa-audio-wrap {
+        min-width: 250px;
+        max-width: 310px;
+        margin-bottom: 6px;
+    }
+    .wa-audio-wrap audio {
+        width: 100%;
+        height: 40px;
+        display: block;
+    }
+    .wa-media-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 4px;
+        font-size: 11px;
+    }
+    .wa-media-dl-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #128C7E;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: rgba(18, 140, 126, 0.08);
+        transition: background 0.15s;
+    }
+    .wa-media-dl-btn:hover {
+        background: rgba(18, 140, 126, 0.16);
+        color: #075E54;
+    }
+    .wa-media-fallback {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.05);
+        color: #6c757d;
+        font-size: 12px;
     }
     .wa-doc-card {
         background: rgba(0, 0, 0, 0.04);
@@ -1058,32 +1114,48 @@ $(document).ready(function() {
 
         let mediaHtml = '';
         if (msg.media_url) {
-            let isImg = msg.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)$/i.test(msg.media_url);
-            let isVid = msg.message_type === 'video' || /\.(mp4|mov|webm)$/i.test(msg.media_url);
-            let isAud = msg.message_type === 'audio' || /\.(mp3|ogg|wav|m4a)$/i.test(msg.media_url);
+            const viewUrl = msg.media_proxy_url || msg.media_url;
+            const dlUrl   = msg.media_download_url || msg.media_url;
+            const mime    = (msg.media_mime_type || '').toLowerCase();
+            const mType   = (msg.message_type || '').toLowerCase();
+
+            let isImg = mType === 'image' || mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(msg.media_url);
+            let isVid = mType === 'video' || mime.startsWith('video/') || /\.(mp4|mov|webm|3gp|mkv)(\?|$)/i.test(msg.media_url);
+            let isAud = ['audio', 'voice', 'ptt'].includes(mType) || mime.startsWith('audio/') || /\.(mp3|ogg|opus|wav|m4a|aac|amr)(\?|$)/i.test(msg.media_url);
+
+            const safeViewUrl = escapeHtml(viewUrl);
+            const safeDlUrl   = escapeHtml(dlUrl);
+            const dlBtnHtml   = `<div class="wa-media-actions"><a href="${safeDlUrl}" download class="wa-media-dl-btn"><i class="ti ti-download"></i> تحميل</a></div>`;
 
             if (isImg) {
                 mediaHtml = `
                     <div class="wa-media-preview">
-                        <img src="${msg.media_url}" alt="مرفق" onclick="window.open('${msg.media_url}', '_blank')">
+                        <img src="${safeViewUrl}" alt="صورة مرفقة" loading="lazy"
+                             onclick="window.open('${safeViewUrl}', '_blank')"
+                             onerror="this.outerHTML='<div class=\\'wa-media-fallback\\'><i class=\\'ti ti-photo-off fs-5\\'></i><span>تعذر عرض الصورة (قد تكون منتهية الصلاحية)</span></div>'">
+                        ${dlBtnHtml}
                     </div>
                 `;
             } else if (isVid) {
                 mediaHtml = `
                     <div class="wa-media-preview">
-                        <video src="${msg.media_url}" controls class="w-100 rounded" style="max-height: 220px;"></video>
+                        <video src="${safeViewUrl}" controls playsinline preload="metadata"
+                               onerror="this.outerHTML='<div class=\\'wa-media-fallback\\'><i class=\\'ti ti-video-off fs-5\\'></i><span>تعذر تشغيل الفيديو (قد تكون صلاحية الرابط منتهية)</span></div>'"></video>
+                        ${dlBtnHtml}
                     </div>
                 `;
             } else if (isAud) {
                 mediaHtml = `
-                    <div class="mb-2">
-                        <audio src="${msg.media_url}" controls class="w-100" style="height: 38px;"></audio>
+                    <div class="wa-audio-wrap">
+                        <audio src="${safeViewUrl}" controls preload="metadata"
+                               onerror="this.outerHTML='<div class=\\'wa-media-fallback\\'><i class=\\'ti ti-volume-off fs-5\\'></i><span>تعذر تشغيل المقطع الصوتي</span></div>'"></audio>
+                        ${dlBtnHtml}
                     </div>
                 `;
             } else {
                 let fname = msg.media_filename || 'مستند مرفق';
                 mediaHtml = `
-                    <a href="${msg.media_url}" target="_blank" class="wa-doc-card">
+                    <a href="${safeDlUrl}" download class="wa-doc-card">
                         <i class="ti ti-file-text fs-3 text-primary"></i>
                         <span class="text-truncate fw-semibold small flex-grow-1" style="max-width: 200px;">${escapeHtml(fname)}</span>
                         <i class="ti ti-download text-muted fs-5"></i>
@@ -1545,10 +1617,13 @@ $(document).ready(function() {
             success: function(res) {
                 if (res.status === 'success') {
                     $(`#${tempId}`).replaceWith(buildMessageRowHtml({
-                        id: Date.now(),
+                        id: res.id || Date.now(),
                         direction: 'outbound',
                         message_type: res.media_type || 'document',
                         media_url: res.media_url,
+                        media_proxy_url: res.media_proxy_url,
+                        media_download_url: res.media_download_url,
+                        media_mime_type: res.media_mime_type,
                         media_filename: res.media_filename,
                         content: res.caption || res.media_filename,
                         status: 'sent',

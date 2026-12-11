@@ -33,7 +33,7 @@
         },
         {
             "url": "admin/customs-clearances",
-            "name": "Customes Clearances",
+            "name": "Customs Clearances",
             "icon": "menu-icon tf-icons ti ti-clipboard-check",
             "slug": "customes.customes",
             "isactive": "customes-isactive",

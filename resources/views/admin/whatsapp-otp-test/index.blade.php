@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'اختبار إرسال OTP — ساعي')
+@section('title', __('OTP Sending Test — Saei'))
 
 @section('vendor-style')
     @vite([
@@ -91,7 +91,7 @@
 
 @section('content')
 <h4 class="fw-bold py-3 mb-4">
-    <span class="text-muted fw-light">الواتساب /</span> اختبار إرسال OTP
+    <span class="text-muted fw-light">{{ __('WhatsApp') }} /</span> {{ __('OTP Sending Test') }}
 </h4>
 
 <div class="row">
@@ -102,10 +102,10 @@
         <div class="card mb-4" id="step1-card">
             <h5 class="card-header border-bottom">
                 <span class="badge bg-label-primary rounded-pill me-2">1</span>
-                إرسال رمز OTP
+                {{ __('Send OTP Code') }}
             </h5>
             <div class="card-body pt-4">
-                <p class="card-text text-muted">أدخل رقم الهاتف بصيغة دولية للتأكد من وصول رسالة رمز التحقق.</p>
+                <p class="card-text text-muted">{{ __('Enter the phone number in international format to verify delivery of the verification code.') }}</p>
                 
                 <div class="row g-3 align-items-center mb-3">
                     <div class="col-sm-8">
@@ -116,7 +116,7 @@
                     </div>
                     <div class="col-sm-4">
                         <button class="btn btn-primary w-100" id="btn-send" onclick="sendOtp()">
-                            <i class="ti ti-send me-1"></i> إرسال
+                            <i class="ti ti-send me-1"></i> {{ __('Send') }}
                         </button>
                     </div>
                 </div>
@@ -129,10 +129,10 @@
         <div class="card mb-4" style="opacity: 0.5; pointer-events: none;" id="step2-card">
             <h5 class="card-header border-bottom">
                 <span class="badge bg-label-primary rounded-pill me-2">2</span>
-                إدخال الرمز والتحقق منه
+                {{ __('Enter and Verify Code') }}
             </h5>
             <div class="card-body pt-4">
-                <p class="card-text text-muted">أدخل الرمز الذي وصل إلى الهاتف للتحقق من صحته عبر خدمة ساعي.</p>
+                <p class="card-text text-muted">{{ __('Enter the code received on the phone to verify it via Saei service.') }}</p>
                 
                 <input type="hidden" id="verification-id" value="">
                 
@@ -147,7 +147,7 @@
                     </div>
                     
                     <button class="btn btn-success" id="btn-verify" onclick="verifyOtp()" disabled>
-                        <i class="ti ti-circle-check me-1"></i> التحقق من الرمز
+                        <i class="ti ti-circle-check me-1"></i> {{ __('Verify Code') }}
                     </button>
                 </div>
 
@@ -166,26 +166,26 @@
         <!-- Service Configuration -->
         <div class="card mb-4">
             <h5 class="card-header border-bottom pb-3">
-                <i class="ti ti-settings text-primary me-2"></i> إعدادات الخدمة الحالية
+                <i class="ti ti-settings text-primary me-2"></i> {{ __('Current Service Configuration') }}
             </h5>
             <div class="card-body pt-3">
                 <ul class="list-unstyled mb-0">
                     <li class="d-flex justify-content-between align-items-center mb-3">
-                        <span>المزود النشط:</span>
+                        <span>{{ __('Active Provider') }}:</span>
                         <span class="badge {{ $config['saei_enabled'] ? 'bg-label-success' : 'bg-label-warning' }}">
                             {{ $config['provider'] }}
                         </span>
                     </li>
                     <li class="d-flex justify-content-between align-items-center mb-3">
-                        <span>وضع المحاكاة:</span>
+                        <span>{{ __('Simulation Mode') }}:</span>
                         <span class="badge {{ $config['simulation'] ? 'bg-label-info' : 'bg-label-secondary' }}">
-                            {{ $config['simulation'] ? 'مفعّل' : 'معطّل' }}
+                            {{ $config['simulation'] ? __('Enabled') : __('Disabled') }}
                         </span>
                     </li>
                     <li class="d-flex justify-content-between align-items-center mb-3">
                         <span>API Key:</span>
                         <span class="badge {{ $config['api_key_set'] ? 'bg-label-success' : 'bg-label-danger' }}">
-                            {{ $config['api_key_set'] ? 'مضبوط' : 'غير مضبوط' }}
+                            {{ $config['api_key_set'] ? __('Configured') : __('Not Configured') }}
                         </span>
                     </li>
                     <li class="d-flex justify-content-between align-items-center mb-3">
@@ -201,7 +201,7 @@
                 @if(!$config['saei_enabled'])
                 <div class="alert alert-warning mt-4 mb-0 py-2">
                     <i class="ti ti-info-circle me-1"></i>
-                    ساعي معطّل حالياً. للتبديل إليه، ضع <code>SAEI_OTP_ENABLED=true</code> في الـ <code>.env</code>
+                    {{ __('Saei is currently disabled. To switch to it, set') }} <code>SAEI_OTP_ENABLED=true</code> {{ __('in') }} <code>.env</code>
                 </div>
                 @endif
             </div>
@@ -210,14 +210,14 @@
         <!-- WhatsApp Preview -->
         <div class="card mb-4">
             <h5 class="card-header border-bottom pb-3">
-                <i class="ti ti-brand-whatsapp text-success me-2"></i> معاينة الرسالة
+                <i class="ti ti-brand-whatsapp text-success me-2"></i> {{ __('Message Preview') }}
             </h5>
             <div class="card-body pt-3">
                 <div class="wa-preview-box">
                     <div class="wa-bubble-in">
-                        <div class="mb-1 text-muted" style="font-size: 0.85rem;">🔐 رمز التحقق من سيف ديست</div>
+                        <div class="mb-1 text-muted" style="font-size: 0.85rem;">🔐 {{ __('SafeDest Verification Code') }}</div>
                         <div class="text-center fw-bold fs-4 my-2" style="letter-spacing: 4px; color: #128C7E;" id="preview-code">- - - - - -</div>
-                        <div class="text-muted" style="font-size: 0.75rem;">الرمز صالح لمدة 5 دقائق. لا تشاركه مع أحد.</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ __('The code is valid for 5 minutes. Do not share it with anyone.') }}</div>
                         <div class="border-top mt-2 pt-1 d-flex justify-content-between align-items-center">
                             <span style="font-size: 0.7rem; color: #a9a9a9;">safedest_otp_code</span>
                         </div>
@@ -229,14 +229,14 @@
         <!-- Activity Log -->
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center border-bottom pb-3">
-                <h5 class="mb-0"><i class="ti ti-terminal text-secondary me-2"></i> سجل النشاط</h5>
-                <button type="button" class="btn btn-sm btn-icon btn-label-secondary" onclick="clearLog()" title="مسح السجل">
+                <h5 class="mb-0"><i class="ti ti-terminal text-secondary me-2"></i> {{ __('Activity Log') }}</h5>
+                <button type="button" class="btn btn-sm btn-icon btn-label-secondary" onclick="clearLog()" title="{{ __('Clear Log') }}">
                     <i class="ti ti-trash"></i>
                 </button>
             </div>
             <div class="card-body pt-3">
                 <div id="activity-log" class="log-list">
-                    <div class="log-entry info">[جاهز] - بانتظار بدء الاختبار...</div>
+                    <div class="log-entry info">{{ __('[Ready] - Waiting to start test...') }}</div>
                 </div>
             </div>
         </div>
@@ -246,15 +246,41 @@
 @endsection
 
 @section('page-script')
+@php
+    $otpTestLocale = app()->getLocale() === 'ar' ? 'ar-SA' : 'en-US';
+    $otpTestTranslations = [
+        'emptyLog' => __('[Ready] - Log is empty.'),
+        'loading' => __('Loading...'),
+        'notice' => __('Notice'),
+        'ok' => __('OK'),
+        'invalidPhone' => __('Please enter a valid phone number'),
+        'send' => __('Send'),
+        'sendingTo' => __('Sending code to:'),
+        'sent' => __('Sent'),
+        'error' => __('Error'),
+        'networkError' => __('Network error'),
+        'verifyCode' => __('Verify Code'),
+        'verifyingCode' => __('Verifying code:'),
+        'verifiedSuccess' => __('Verified successfully!'),
+        'codeMatched' => __('The entered code is valid and matched.'),
+        'successLog' => __('Success: Code is valid and accepted.'),
+        'successTitle' => __('Successful Operation'),
+        'codeVerifiedMsg' => __('Code verified successfully.'),
+        'failed' => __('Failed'),
+        'verificationId' => __('Verification ID'),
+    ];
+@endphp
 <script>
     let verificationId = null;
     const CSRF = '{{ csrf_token() }}';
     const URL_SEND   = '{{ route("admin.whatsapp-otp-test.send") }}';
     const URL_VERIFY = '{{ route("admin.whatsapp-otp-test.verify") }}';
+    const LOCALE_TAG = @json($otpTestLocale);
+    const T = @json($otpTestTranslations);
 
     function log(msg, type = 'info') {
         const box = document.getElementById('activity-log');
-        const now = new Date().toLocaleTimeString('ar-SA');
+        const now = new Date().toLocaleTimeString(LOCALE_TAG);
         const el  = document.createElement('div');
         el.className = `log-entry ${type}`;
         el.textContent = `[${now}] ${msg}`;
@@ -262,14 +288,14 @@
     }
 
     function clearLog() {
-        document.getElementById('activity-log').innerHTML = '<div class="log-entry info">[جاهز] - السجل فارغ.</div>';
+        document.getElementById('activity-log').innerHTML = `<div class="log-entry info">${T.emptyLog}</div>`;
     }
 
     function setLoading(btnId, loading, defaultText) {
         const btn = document.getElementById(btnId);
         if (loading) {
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> جارٍ...';
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> ${T.loading}`;
         } else {
             btn.disabled = false;
             btn.innerHTML = defaultText;
@@ -307,12 +333,13 @@
     async function sendOtp() {
         const phone = document.getElementById('phone-input').value.trim();
         if (!phone || phone.length < 8) {
-            Swal.fire({ icon: 'warning', title: '{{ __("Notice") }}', text: 'الرجاء إدخال رقم هاتف صحيح', confirmButtonText: '{{ __("OK") }}' });
+            Swal.fire({ icon: 'warning', title: T.notice, text: T.invalidPhone, confirmButtonText: T.ok });
             return;
         }
 
-        setLoading('btn-send', true, '<i class="ti ti-send me-1"></i> إرسال');
-        log(`إرسال الرمز إلى: ${phone}`, 'info');
+        const sendBtnHtml = `<i class="ti ti-send me-1"></i> ${T.send}`;
+        setLoading('btn-send', true, sendBtnHtml);
+        log(`${T.sendingTo} ${phone}`, 'info');
         
         try {
             const res = await fetch(URL_SEND, {
@@ -331,7 +358,7 @@
                         <i class="ti ti-check me-2"></i>
                         <div>
                             ${data.message} 
-                            ${verificationId ? `<br><small>Verification ID: <strong>${verificationId}</strong></small>` : ''}
+                            ${verificationId ? `<br><small>${T.verificationId}: <strong>${verificationId}</strong></small>` : ''}
                         </div>
                     </div>`;
 
@@ -341,18 +368,18 @@
                 step2.style.pointerEvents = 'auto';
                 document.getElementById('d1').focus();
 
-                log(`✅ تم الإرسال (ID: ${verificationId})`, 'success');
+                log(`✅ ${T.sent} (ID: ${verificationId})`, 'success');
             } else {
                 document.getElementById('send-result').innerHTML = `
                     <div class="alert alert-danger d-flex align-items-center mt-3 mb-0" role="alert">
                         <i class="ti ti-alert-circle me-2"></i> ${data.message}
                     </div>`;
-                log(`❌ خطأ: ${data.message}`, 'error');
+                log(`❌ ${T.error}: ${data.message}`, 'error');
             }
         } catch (err) {
-            log(`❌ خطأ في الشبكة: ${err.message}`, 'error');
+            log(`❌ ${T.networkError}: ${err.message}`, 'error');
         } finally {
-            setLoading('btn-send', false, '<i class="ti ti-send me-1"></i> إرسال');
+            setLoading('btn-send', false, sendBtnHtml);
         }
     }
 
@@ -363,8 +390,9 @@
 
         if (code.length < 6) return;
 
-        setLoading('btn-verify', true, '<i class="ti ti-circle-check me-1"></i> التحقق من الرمز');
-        log(`التحقق من الكود: ${code}`, 'info');
+        const verifyBtnHtml = `<i class="ti ti-circle-check me-1"></i> ${T.verifyCode}`;
+        setLoading('btn-verify', true, verifyBtnHtml);
+        log(`${T.verifyingCode} ${code}`, 'info');
 
         try {
             const res = await fetch(URL_VERIFY, {
@@ -384,14 +412,14 @@
             if (data.status === 'approved') {
                 iconEl.innerHTML = '<i class="ti ti-circle-check-filled text-success"></i>';
                 textEl.className = 'text-success mb-1';
-                textEl.textContent = 'تم التحقق بنجاح!';
-                subEl.textContent = 'الرمز المدخل صحيح ومطابق.';
-                log('✅ نجاح: الرمز صحيح ومقبول.', 'success');
+                textEl.textContent = T.verifiedSuccess;
+                subEl.textContent = T.codeMatched;
+                log(`✅ ${T.successLog}`, 'success');
                 
                 Swal.fire({
                     icon: 'success',
-                    title: 'عملية ناجحة',
-                    text: 'تم التحقق من صحة الكود.',
+                    title: T.successTitle,
+                    text: T.codeVerifiedMsg,
                     timer: 2000,
                     showConfirmButton: false
                 });
@@ -403,13 +431,13 @@
                 textEl.className = `${colorClass} mb-1`;
                 textEl.textContent = data.label;
                 subEl.textContent = data.message;
-                log(`❌ فشل: ${data.label}`, 'error');
+                log(`❌ ${T.failed}: ${data.label}`, 'error');
             }
 
         } catch (err) {
-            log(`❌ خطأ في الشبكة: ${err.message}`, 'error');
+            log(`❌ ${T.networkError}: ${err.message}`, 'error');
         } finally {
-            setLoading('btn-verify', false, '<i class="ti ti-circle-check me-1"></i> التحقق من الرمز');
+            setLoading('btn-verify', false, verifyBtnHtml);
         }
     }
 

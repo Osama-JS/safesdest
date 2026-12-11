@@ -447,7 +447,7 @@
                         <i class="tf-icons ti ti-speakerphone me-2 fs-3 text-white bg-primary rounded p-1"></i>
                         {{ __('Tasks Ads') }}
                     </h5>
-                    <p class="text-muted mb-0">Browse and manage all task advertisements in the system</p>
+                    <p class="text-muted mb-0">{{ __('Browse and manage all task advertisements in the system') }}</p>
                 </div>
 
             </div>
@@ -462,28 +462,28 @@
             <div class="row">
                 <div class="col-md-4">
                     <div class="filter-control">
-                        <label class="form-label fw-semibold">Search</label>
-                        <input type="text" id="search-ads" class="form-control" placeholder="Search in ads...">
+                        <label class="form-label fw-semibold">{{ __('Search') }}</label>
+                        <input type="text" id="search-ads" class="form-control" placeholder="{{ __('Search in ads...') }}">
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="filter-control">
-                        <label class="form-label fw-semibold">Status</label>
+                        <label class="form-label fw-semibold">{{ __('Status') }}</label>
                         <select id="filter-status" class="form-select">
-                            <option value="">All Status</option>
-                            <option value="running">Running</option>
-                            <option value="closed">Closed</option>
+                            <option value="">{{ __('All Status') }}</option>
+                            <option value="running">{{ __('Running') }}</option>
+                            <option value="closed">{{ __('Closed') }}</option>
                         </select>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="filter-control">
-                        <label class="form-label fw-semibold">Price Range</label>
+                        <label class="form-label fw-semibold">{{ __('Price Range') }}</label>
                         <select id="filter-price" class="form-select">
-                            <option value="">All Prices</option>
-                            <option value="0-100">0 - 100 SAR</option>
-                            <option value="100-500">100 - 500 SAR</option>
-                            <option value="500+">500+ SAR</option>
+                            <option value="">{{ __('All Prices') }}</option>
+                            <option value="0-100">{{ __('0 - 100 SAR') }}</option>
+                            <option value="100-500">{{ __('100 - 500 SAR') }}</option>
+                            <option value="500+">{{ __('500+ SAR') }}</option>
                         </select>
                     </div>
                 </div>
@@ -493,7 +493,7 @@
                         <div class="d-flex gap-2">
                             <button type="button" id="apply-filters" class="filter-btn flex-fill">
                                 <i class="ti ti-search me-1"></i>
-                                Apply
+                                {{ __('Apply') }}
                             </button>
                             <button type="button" id="clear-filters" class="clear-btn">
                                 <i class="ti ti-x"></i>
@@ -510,7 +510,7 @@
                 <!-- Loading State -->
                 <div class="loading-state">
                     <div class="loading-spinner"></div>
-                    <p>Loading ads...</p>
+                    <p>{{ __('Loading ads...') }}</p>
                 </div>
             </div>
 

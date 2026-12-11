@@ -1,6 +1,6 @@
 @extends('layouts.layoutMaster')
 
-@section('title', 'Profile')
+@section('title', __('Profile'))
 
 <!-- Vendor Styles -->
 @section('vendor-style')
@@ -32,20 +32,20 @@
                             src="{{ $user->image ? asset($user->image) : asset('assets/img/person.png') }}" alt="User Avatar"
                             style="width: 180px;">
                         <h5>{{ $user->name }}</h5>
-                        <span class="badge bg-label-info">{{ $user->role->name ?? 'No Role' }}</span>
+                        <span class="badge bg-label-info">{{ $user->role->name ?? __('No Role') }}</span>
                     </div>
 
                     <hr class="my-4" />
 
                     <ul class="list-unstyled">
-                        <li class="mb-2"><i class="ti ti-phone-call me-2"></i><strong>Phone:</strong>
+                        <li class="mb-2"><i class="ti ti-phone-call me-2"></i><strong>{{ __('Phone') }}:</strong>
                             {{ $user->phone_code }} {{ $user->phone }}</li>
-                        <li class="mb-2"><i class="ti ti-mail me-2"></i><strong>Email:</strong> {{ $user->email }}</li>
-                        <li class="mb-2"><i class="ti ti-circle-check me-2"></i><strong>Status:</strong> <span
-                                class="badge bg-{{ $user->status == 'active' ? 'success' : 'secondary' }}">{{ $user->status }}</span>
+                        <li class="mb-2"><i class="ti ti-mail me-2"></i><strong>{{ __('Email') }}:</strong> {{ $user->email }}</li>
+                        <li class="mb-2"><i class="ti ti-circle-check me-2"></i><strong>{{ __('Status') }}:</strong> <span
+                                class="badge bg-{{ $user->status == 'active' ? 'success' : 'secondary' }}">{{ __(ucfirst($user->status)) }}</span>
                         </li>
-                        <li class="mb-2"><i class="ti ti-login me-2"></i><strong>Last Login:</strong>
-                            {{ $user->last_login ? $user->last_login->format('Y-m-d H:i') : 'Not available' }}</li>
+                        <li class="mb-2"><i class="ti ti-login me-2"></i><strong>{{ __('Last Login') }}:</strong>
+                            {{ $user->last_login ? $user->last_login->format('Y-m-d H:i') : __('Not available') }}</li>
                     </ul>
 
 
@@ -63,8 +63,7 @@
                     </li>
                     <li class="nav-item">
                         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profileEdit" type="button"><i
-                                class="ti ti-edit ti-sm me-1_5"></i>Edit
-                            Profile</button>
+                                class="ti ti-edit ti-sm me-1_5"></i>{{ __('Edit Profile') }}</button>
                     </li>
                 </ul>
 
@@ -99,7 +98,7 @@
                                                             @endif
                                                             @if (isset($field['text']) && $field['text'])
                                                                 <div class="mt-1">
-                                                                    <small class="text-muted">Info:</small>
+                                                                    <small class="text-muted">{{ __('Info') }}:</small>
                                                                     <p class="mb-0">{{ $field['text'] }}</p>
                                                                 </div>
                                                             @endif
@@ -114,7 +113,7 @@
                                                             @endif
                                                             @if (isset($field['expiration']) && $field['expiration'])
                                                                 <div class="mt-1">
-                                                                    <small class="text-muted">Expires:</small>
+                                                                    <small class="text-muted">{{ __('Expires') }}:</small>
                                                                     <p class="mb-0">
                                                                         {{ \Carbon\Carbon::parse($field['expiration'])->format('Y-m-d') }}
                                                                     </p>
@@ -130,7 +129,7 @@
                                     @endforeach
                                 @else
                                     <div class="col-12">
-                                        <div class="alert alert-info">There is no additional data</div>
+                                        <div class="alert alert-info">{{ __('There is no additional data') }}</div>
                                     </div>
                                 @endif
                             </div>
@@ -148,14 +147,14 @@
 
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="form-label">* Name</label>
+                                        <label class="form-label">* {{ __('Name') }}</label>
                                         <input type="text" name="name" value="{{ $user->name }}"
                                             class="form-control" required />
                                         <span class="name-error text-danger text-error"></span>
 
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">* email</label>
+                                        <label class="form-label">* {{ __('Email') }}</label>
                                         <input type="email" name="email" value="{{ $user->email }}"
                                             class="form-control" required />
                                         <span class="email-error text-danger text-error"></span>
@@ -188,13 +187,13 @@
                                     </div>
                                     <div class="col-md-6"></div>
                                     <div class="col-md-6">
-                                        <label class="form-label">* Password (New)</label>
+                                        <label class="form-label">* {{ __('Password') }} ({{ __('New') }})</label>
                                         <input type="password" name="password" class="form-control" />
                                         <span class="password-error text-danger text-error"></span>
 
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">* Confirm Password (New)</label>
+                                        <label class="form-label">* {{ __('Confirm Password') }} ({{ __('New') }})</label>
                                         <input type="password" name="confirm-password" class="form-control" />
                                         <span class="confirm-password-error text-danger text-error"></span>
 
@@ -203,7 +202,7 @@
                                 </div>
 
                                 <div class="mt-4 text-end">
-                                    <button class="btn btn-success">save updates</button>
+                                    <button class="btn btn-success">{{ __('Save Updates') }}</button>
                                 </div>
                             </form>
                         </div>

@@ -76,17 +76,21 @@ class AppServiceProvider extends ServiceProvider
             return [];
         });
 
-        // قراءة ترجمة JSON بدل ملفات PHP
-        $locale = App::currentLocale();
+        // مشاركة ترجمات JSON مع الواجهات بعد ضبط اللغة الفعلية في LocaleMiddleware
+        View::composer('*', function ($view) {
+            static $cached = [];
+            $locale = App::currentLocale();
 
-        $langFile = base_path("lang/{$locale}.json");
-        $translations = [];
+            if (!array_key_exists($locale, $cached)) {
+                $langFile = base_path("lang/{$locale}.json");
+                $translations = File::exists($langFile)
+                    ? (json_decode(File::get($langFile), true) ?: [])
+                    : [];
+                $cached[$locale] = json_encode($translations, JSON_UNESCAPED_UNICODE);
+            }
 
-        if (File::exists($langFile)) {
-            $translations = json_decode(File::get($langFile), true);
-        }
-
-        View::share('jsTranslations', json_encode($translations));
+            $view->with('jsTranslations', $cached[$locale]);
+        });
     }
 
     /**

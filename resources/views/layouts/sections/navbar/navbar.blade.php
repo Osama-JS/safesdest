@@ -79,7 +79,7 @@
                 <li>
                     <a class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}"
                         href="{{ url('lang/en') }}" data-language="en" data-text-direction="ltr">
-                        <span>English</span>
+                        <span>{{ __('English') }}</span>
                     </a>
                 </li>
                 {{-- <li>
@@ -91,7 +91,7 @@
                 <li>
                     <a class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}"
                         href="{{ url('lang/ar') }}" data-language="ar" data-text-direction="rtl">
-                        <span>Arabic</span>
+                        <span>{{ __('Arabic') }}</span>
                     </a>
                 </li>
                 {{-- <li>
@@ -114,18 +114,18 @@
                 <ul class="dropdown-menu dropdown-menu-end dropdown-styles">
                     <li>
                         <a class="dropdown-item" href="javascript:void(0);" data-theme="light">
-                            <span class="align-middle"><i class='ti ti-sun ti-md me-3'></i>Light</span>
+                            <span class="align-middle"><i class='ti ti-sun ti-md me-3'></i>{{ __('Light') }}</span>
                         </a>
                     </li>
                     <li>
                         <a class="dropdown-item" href="javascript:void(0);" data-theme="dark">
-                            <span class="align-middle"><i class="ti ti-moon-stars ti-md me-3"></i>Dark</span>
+                            <span class="align-middle"><i class="ti ti-moon-stars ti-md me-3"></i>{{ __('Dark') }}</span>
                         </a>
                     </li>
                     <li>
                         <a class="dropdown-item" href="javascript:void(0);" data-theme="system">
                             <span class="align-middle"><i
-                                    class="ti ti-device-desktop-analytics ti-md me-3"></i>System</span>
+                                    class="ti ti-device-desktop-analytics ti-md me-3"></i>{{ __('System') }}</span>
                         </a>
                     </li>
                 </ul>
@@ -232,9 +232,9 @@
             <ul class="dropdown-menu dropdown-menu-end p-0">
                 <li class="dropdown-menu-header border-bottom">
                     <div class="dropdown-header d-flex align-items-center py-3">
-                        <h6 class="mb-0 me-auto">Notification</h6>
+                        <h6 class="mb-0 me-auto">{{ __('Notification') }}</h6>
                         <div class="d-flex align-items-center h6 mb-0">
-                            <span class="badge bg-label-primary me-2">0 New</span>
+                            <span class="badge bg-label-primary me-2">0 {{ __('New') }}</span>
                             <a href="javascript:void(0)"
                                 class="btn btn-text-secondary rounded-pill btn-icon dropdown-notifications-sound-toggle me-1"
                                 data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('كتم / تشغيل صوت التنبيه') }}"><i
@@ -251,7 +251,7 @@
                         <!-- Notifications will be loaded here via JS -->
                         <li class="list-group-item text-center p-4">
                             <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
+                                <span class="visually-hidden">{{ __('Loading...') }}</span>
                             </div>
                         </li>
                     </ul>
@@ -273,7 +273,7 @@
         @if (Auth::check() && Auth::guard('web')->check())
             <li class="nav-item me-3 me-xl-2">
                 <a class="nav-link btn btn-text-secondary btn-icon rounded-pill" href="javascript:void(0);"
-                    id="notes-toggle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="My Notes">
+                    id="notes-toggle" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ __('My Notes') }}">
                     <i class="ti ti-notes ti-md"></i>
                 </a>
             </li>
@@ -322,7 +322,7 @@
                 </li>
                 <li>
                     <a class="dropdown-item" href="{{ url('/profile') }}">
-                        <i class="ti ti-user me-3 ti-md"></i><span class="align-middle">My Profile</span>
+                        <i class="ti ti-user me-3 ti-md"></i><span class="align-middle">{{ __('My Profile') }}</span>
                     </a>
                 </li>
 
@@ -337,7 +337,7 @@
                 @if (Auth::check() && Laravel\Jetstream\Jetstream::hasApiFeatures())
                     <li>
                         <a class="dropdown-item" href="{{ route('api-tokens.index') }}">
-                            <i class="ti ti-key ti-md me-3"></i><span class="align-middle">API Tokens</span>
+                            <i class="ti ti-key ti-md me-3"></i><span class="align-middle">{{ __('API Tokens') }}</span>
                         </a>
                     </li>
                 @endif
@@ -357,7 +357,7 @@
                         <div class="dropdown-divider my-1 mx-n2"></div>
                     </li>
                     <li>
-                        <h6 class="dropdown-header">Manage Team</h6>
+                        <h6 class="dropdown-header">{{ __('Manage Team') }}</h6>
                     </li>
                     <li>
                         <div class="dropdown-divider my-1 mx-n2"></div>
@@ -365,13 +365,13 @@
                     <li>
                         <a class="dropdown-item"
                             href="{{ Auth::user() ? route('teams.show', Auth::user()->currentTeam->id) : 'javascript:void(0)' }}">
-                            <i class="ti ti-settings ti-md me-3"></i><span class="align-middle">Team Settings</span>
+                            <i class="ti ti-settings ti-md me-3"></i><span class="align-middle">{{ __('Team Settings') }}</span>
                         </a>
                     </li>
                     @can('create', Laravel\Jetstream\Jetstream::newTeamModel())
                         <li>
                             <a class="dropdown-item" href="{{ route('teams.create') }}">
-                                <i class="ti ti-user ti-md me-3"></i><span class="align-middle">Create New Team</span>
+                                <i class="ti ti-user ti-md me-3"></i><span class="align-middle">{{ __('Create New Team') }}</span>
                             </a>
                         </li>
                     @endcan
@@ -381,7 +381,7 @@
                             <div class="dropdown-divider my-1 mx-n2"></div>
                         </li>
                         <li>
-                            <h6 class="dropdown-header">Switch Teams</h6>
+                            <h6 class="dropdown-header">{{ __('Switch Teams') }}</h6>
                         </li>
                         <li>
                             <div class="dropdown-divider my-1 mx-n2"></div>
@@ -404,7 +404,7 @@
                         <div class="d-grid px-2 pt-2 pb-1">
                             <a class="btn btn-sm btn-danger d-flex" href="{{ route('custom.logout') }}"
                                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                <small class="align-middle">Logout</small>
+                                <small class="align-middle">{{ __('Logout') }}</small>
                                 <i class="ti ti-logout ms-2 ti-14px"></i>
                             </a>
                         </div>
@@ -417,7 +417,7 @@
                         <div class="d-grid px-2 pt-2 pb-1">
                             <a class="btn btn-sm btn-danger d-flex"
                                 href="{{ Route::has('login') ? route('login') : url('auth/login-basic') }}">
-                                <small class="align-middle">Login</small>
+                                <small class="align-middle">{{ __('Login') }}</small>
                                 <i class="ti ti-login ms-2 ti-14px"></i>
                             </a>
                         </div>

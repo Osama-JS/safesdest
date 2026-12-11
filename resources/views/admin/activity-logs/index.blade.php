@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'سجل حركات النظام')
+@section('title', __('System Activity Logs'))
 
 @section('vendor-style')
     @vite([
@@ -25,7 +25,7 @@
 
 @section('content')
 <h4 class="py-3 mb-4">
-  <span class="text-muted fw-light">الإدارة /</span> سجل حركات النظام (Activity Logs)
+  <span class="text-muted fw-light">{{ __('Administration') }} /</span> {{ __('System Activity Logs') }}
 </h4>
 
 <div class="row g-4 mb-4">
@@ -34,11 +34,11 @@
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
           <div class="content-left">
-            <span>إجمالي الحركات</span>
+            <span>{{ __('Total Activities') }}</span>
             <div class="d-flex align-items-center my-2">
               <h3 class="mb-0 me-2">{{ $totalLogs }}</h3>
             </div>
-            <p class="mb-0">في قاعدة البيانات</p>
+            <p class="mb-0">{{ __('In database') }}</p>
           </div>
           <div class="avatar">
             <span class="avatar-initial rounded bg-label-primary">
@@ -54,15 +54,15 @@
 <!-- Filters -->
 <div class="card mb-4">
   <div class="card-header border-bottom">
-    <h5 class="card-title mb-0">فلاتر البحث</h5>
+    <h5 class="card-title mb-0">{{ __('Search Filters') }}</h5>
   </div>
   <div class="card-body py-3">
     <div class="row g-3">
       <!-- User Filter -->
       <div class="col-12 col-md-2">
-        <label class="form-label" for="filter-user">المستخدم</label>
+        <label class="form-label" for="filter-user">{{ __('User') }}</label>
         <select id="filter-user" class="select2 form-select" data-allow-clear="true">
-          <option value="">جميع المستخدمين</option>
+          <option value="">{{ __('All Users') }}</option>
           @foreach(\App\Models\User::all() as $u)
             <option value="{{ $u->id }}">{{ $u->name }}</option>
           @endforeach
@@ -71,22 +71,22 @@
 
       <!-- Action Type Filter -->
       <div class="col-12 col-md-2">
-        <label class="form-label" for="filter-action">نوع الحركة</label>
+        <label class="form-label" for="filter-action">{{ __('Action Type') }}</label>
         <select id="filter-action" class="select2 form-select" data-allow-clear="true">
-          <option value="">جميع الحركات</option>
-          <option value="إنشاء">إنشاء</option>
-          <option value="تحديث">{{ __('Refresh') }}</option>
+          <option value="">{{ __('All Actions') }}</option>
+          <option value="إنشاء">{{ __('Create') }}</option>
+          <option value="تحديث">{{ __('Update') }}</option>
           <option value="حذف">{{ __('Delete') }}</option>
-          <option value="تعديل إجباري">تعديل إجباري</option>
-          <option value="تعديل بالقوة على الفاتورة">تعديل بالقوة على الفاتورة</option>
+          <option value="تعديل إجباري">{{ __('Forced Adjustment') }}</option>
+          <option value="تعديل بالقوة على الفاتورة">{{ __('Force Edit Invoice') }}</option>
         </select>
       </div>
 
       <!-- Table Filter -->
       <div class="col-12 col-md-2">
-        <label class="form-label" for="filter-table">الجدول المتأثر</label>
+        <label class="form-label" for="filter-table">{{ __('Affected Table') }}</label>
         <select id="filter-table" class="select2 form-select" data-allow-clear="true">
-          <option value="">جميع الجداول</option>
+          <option value="">{{ __('All Tables') }}</option>
           <!-- Using distinct table names from ActivityLog -->
           @foreach(\App\Models\ActivityLog::select('table_name')->distinct()->pluck('table_name') as $table)
             <option value="{{ $table }}">{{ $table }}</option>
@@ -97,18 +97,18 @@
       <!-- Date Filter -->
       <div class="col-12 col-md-2">
         <label class="form-label" for="filter-date">{{ __('Date') }}</label>
-        <input type="text" id="filter-date" class="form-control flatpickr-date" placeholder="اختر نطاق التاريخ" />
+        <input type="text" id="filter-date" class="form-control flatpickr-date" placeholder="{{ __('Select date range') }}" />
       </div>
 
       <!-- General Search -->
       <div class="col-12 col-md-3">
-        <label class="form-label" for="filter-search">بحث عام</label>
-        <input type="text" id="filter-search" class="form-control" placeholder="بحث في السجلات..." />
+        <label class="form-label" for="filter-search">{{ __('General Search') }}</label>
+        <input type="text" id="filter-search" class="form-control" placeholder="{{ __('Search in logs...') }}" />
       </div>
 
       <!-- Submit Button -->
       <div class="col-12 col-md-1 d-flex align-items-end">
-        <button id="btn-filter" class="btn btn-primary w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="تصفية النتائج">
+        <button id="btn-filter" class="btn btn-primary w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Filter Results') }}">
           <i class="ti ti-filter"></i>
         </button>
       </div>
@@ -121,14 +121,14 @@
     <table class="datatables-activity-logs table">
       <thead class="border-top">
         <tr>
-          <th>ID</th>
-          <th>المستخدم</th>
+          <th>{{ __('ID') }}</th>
+          <th>{{ __('User') }}</th>
           <th>{{ __('Action') }}</th>
-          <th>الجدول</th>
-          <th>معرف الصف (ID)</th>
-          <th>عنوان IP</th>
-          <th>التاريخ والوقت</th>
-          <th>تفاصيل</th>
+          <th>{{ __('Table') }}</th>
+          <th>{{ __('Record ID') }}</th>
+          <th>{{ __('IP Address') }}</th>
+          <th>{{ __('Date and Time') }}</th>
+          <th>{{ __('Details') }}</th>
         </tr>
       </thead>
     </table>
@@ -141,15 +141,15 @@
     <div class="modal-content">
       <div class="modal-header d-flex justify-content-between align-items-center">
         <h5 class="modal-title d-flex align-items-center flex-wrap gap-2" id="logDetailsTitle">
-          <span>تفاصيل الحركة</span>
+          <span>{{ __('Activity Details') }}</span>
           <span id="logModalRecordBadge" class="badge bg-label-primary font-monospace" style="display: none;"></span>
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
       </div>
       <div class="modal-body" id="logDetailsBody">
         <div class="text-center">
             <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">{{ __('Loading...') }}</span>
             </div>
         </div>
       </div>
@@ -163,8 +163,16 @@
 @endsection
 
 @section('page-script')
+@php
+    $activityLogTranslations = [
+        'loading' => __('Loading...'),
+        'affectedRecordId' => __('Affected Record ID:'),
+        'fetchError' => __('An error occurred while fetching details.'),
+    ];
+@endphp
 <script type="module">
 $(function () {
+  const T = @json($activityLogTranslations);
   // Initialize Select2 & Flatpickr
   if ($('.select2').length) {
     $('.select2').select2();
@@ -230,7 +238,7 @@ $(function () {
       var logId = $(this).data('id');
       $('#logDetailsModal').modal('show');
       $('#logModalRecordBadge').hide().text('');
-      $('#logDetailsBody').html('<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+      $('#logDetailsBody').html('<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">' + T.loading + '</span></div></div>');
       
       $.ajax({
           url: "{{ url('admin/activity-logs/show') }}/" + logId,
@@ -238,13 +246,13 @@ $(function () {
           success: function(response) {
               $('#logDetailsBody').html(response.html);
               if (response.record_id) {
-                  $('#logModalRecordBadge').text('معرف الصف المتأثر: #' + response.record_id).show();
+                  $('#logModalRecordBadge').text(T.affectedRecordId + ' #' + response.record_id).show();
               } else {
                   $('#logModalRecordBadge').hide();
               }
           },
           error: function() {
-              $('#logDetailsBody').html('<div class="alert alert-danger">حدث خطأ أثناء جلب التفاصيل.</div>');
+              $('#logDetailsBody').html('<div class="alert alert-danger">' + T.fetchError + '</div>');
           }
       });
   });

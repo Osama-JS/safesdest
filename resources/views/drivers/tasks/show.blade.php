@@ -1,6 +1,6 @@
 @extends('layouts.layoutMaster')
 
-@section('title', 'تفاصيل المهمة')
+@section('title', __('Task Details'))
 
 @section('page-style')
     <style>
@@ -63,7 +63,7 @@
                                     <small class="text-muted d-block">{{ __('Price') }}</small>
                                     <strong class="text-success">
                                         {{ $task->total_price ? number_format($task->total_price - $task->commission, 2) : '0.00' }}
-                                        SAR
+                                        {{ __('SAR') }}
                                     </strong>
                                 </div>
                             </div>
@@ -73,7 +73,7 @@
                                 <i class="fas fa-info-circle text-primary fs-5"></i>
                                 <div>
                                     <small class="text-muted d-block">{{ __('Status') }}</small>
-                                    <span class="badge bg-primary">{{ ucfirst($task->status) }}</span>
+                                    <span class="badge bg-primary">{{ __(ucfirst($task->status)) }}</span>
                                 </div>
                             </div>
 
@@ -96,7 +96,7 @@
                 <!-- نقطة الاستلام والتسليم -->
                 <div class="card mb-4">
                     <div class="card-header border-bottom text-white">
-                        <h6 class="mb-0">{{ 'Pickup & Delivery Points' }}</h6>
+                        <h6 class="mb-0">{{ __('Pickup & Delivery Points') }}</h6>
                     </div>
                     <div class="card-body mt-4">
                         <div class="row g-4">
@@ -117,13 +117,13 @@
 
 
                                     <ul class="list-unstyled mb-3">
-                                        <li><strong>Address:</strong> {{ optional($task->pickup)->address }}</li>
-                                        <li><strong>Contact Name:</strong> {{ optional($task->pickup)->contact_name }}</li>
-                                        <li><strong>Phone:</strong> {{ optional($task->pickup)->contact_phone }}</li>
-                                        <li><strong>Email:</strong> {{ optional($task->pickup)->email }}</li>
-                                        <li><strong>Notes:</strong> {{ optional($task->pickup)->note }}</li>
+                                        <li><strong>{{ __('Address') }}:</strong> {{ optional($task->pickup)->address }}</li>
+                                        <li><strong>{{ __('Contact Name') }}:</strong> {{ optional($task->pickup)->contact_name }}</li>
+                                        <li><strong>{{ __('Phone') }}:</strong> {{ optional($task->pickup)->contact_phone }}</li>
+                                        <li><strong>{{ __('Email') }}:</strong> {{ optional($task->pickup)->email }}</li>
+                                        <li><strong>{{ __('Notes') }}:</strong> {{ optional($task->pickup)->note }}</li>
                                         @if (optional($task->pickup)->scheduled_time)
-                                            <li><strong>Pickup Before:</strong>
+                                            <li><strong>{{ __('Pickup Before') }}:</strong>
                                                 {{ \Carbon\Carbon::parse($task->pickup->scheduled_time)->format('Y-m-d H:i') }}
                                             </li>
                                         @endif
@@ -131,10 +131,10 @@
 
                                     @if (optional($task->pickup)->image_path)
                                         <div class="mt-3">
-                                            <strong>Image:</strong>
+                                            <strong>{{ __('Image') }}:</strong>
                                             <div class="mt-2 border rounded overflow-hidden" style="max-height: 250px;">
                                                 <img src="{{ asset('storage/' . $task->pickup->image_path) }}"
-                                                    alt="Pickup Image" class="img-fluid rounded">
+                                                    alt="{{ __('Pickup Image') }}" class="img-fluid rounded">
                                             </div>
                                         </div>
                                     @endif
@@ -158,14 +158,14 @@
 
 
                                     <ul class="list-unstyled mb-3">
-                                        <li><strong>Address:</strong> {{ optional($task->delivery)->address }}</li>
-                                        <li><strong>Contact Name:</strong> {{ optional($task->delivery)->contact_name }}
+                                        <li><strong>{{ __('Address') }}:</strong> {{ optional($task->delivery)->address }}</li>
+                                        <li><strong>{{ __('Contact Name') }}:</strong> {{ optional($task->delivery)->contact_name }}
                                         </li>
-                                        <li><strong>Phone:</strong> {{ optional($task->delivery)->contact_phone }}</li>
-                                        <li><strong>Email:</strong> {{ optional($task->delivery)->email }}</li>
-                                        <li><strong>Notes:</strong> {{ optional($task->delivery)->note }}</li>
+                                        <li><strong>{{ __('Phone') }}:</strong> {{ optional($task->delivery)->contact_phone }}</li>
+                                        <li><strong>{{ __('Email') }}:</strong> {{ optional($task->delivery)->email }}</li>
+                                        <li><strong>{{ __('Notes') }}:</strong> {{ optional($task->delivery)->note }}</li>
                                         @if (optional($task->delivery)->scheduled_time)
-                                            <li><strong>Delivery Before:</strong>
+                                            <li><strong>{{ __('Delivery Before') }}:</strong>
                                                 {{ \Carbon\Carbon::parse($task->delivery->scheduled_time)->format('Y-m-d H:i') }}
                                             </li>
                                         @endif
@@ -173,10 +173,10 @@
 
                                     @if (optional($task->delivery)->image_path)
                                         <div class="mt-3">
-                                            <strong>Image:</strong>
+                                            <strong>{{ __('Image') }}:</strong>
                                             <div class="mt-2 border rounded overflow-hidden" style="max-height: 250px;">
                                                 <img src="{{ asset('storage/' . $task->delivery->image_path) }}"
-                                                    alt="Delivery Image" class="img-fluid rounded">
+                                                    alt="{{ __('Delivery Image') }}" class="img-fluid rounded">
                                             </div>
                                         </div>
                                     @endif
@@ -245,7 +245,7 @@
                                                             <i class="{{ $iconClass }} me-2 fs-4 text-primary"></i>
                                                             <span class="text-truncate">{{ basename($field['value']) }}</span>
                                                         </a>
-                                                        <p class="mt-3">expiration date: {{ $field['expiration'] }}</p>
+                                                        <p class="mt-3">{{ __('Expiration Date') }}: {{ $field['expiration'] }}</p>
                                                     @break
 
                                                     @default
@@ -290,14 +290,14 @@
                                             <p class="mb-1">{{ $entry->description }}</p>
                                             @if ($entry->file_path)
                                                 <a href="{{ asset('storage/' . $entry->file_path) }}" target="_blank"
-                                                    class="btn btn-sm btn-outline-primary">عرض المرفق</a>
+                                                    class="btn btn-sm btn-outline-primary">{{ __('View Attachment') }}</a>
                                             @endif
                                         </div>
                                     </li>
                                 @endforeach
                             </ul>
                         @else
-                            <p class="text-muted">لا توجد أحداث مسجلة.</p>
+                            <p class="text-muted">{{ __('No recorded events.') }}</p>
                         @endif
                     </div>
                 </div>

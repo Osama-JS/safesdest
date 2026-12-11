@@ -1,6 +1,6 @@
 @extends('layouts.layoutMaster')
 
-@section('title', 'Profile')
+@section('title', __('Profile'))
 
 <!-- Vendor Styles -->
 @section('vendor-style')
@@ -68,12 +68,12 @@
                     <hr class="my-4" />
 
                     <ul class="list-unstyled">
-                        <li class="mb-2"><i class="ti ti-user me-2"></i><strong>Username:</strong>
+                        <li class="mb-2"><i class="ti ti-user me-2"></i><strong>{{ __('Username') }}:</strong>
                             {{ $data->username }}</li>
-                        <li class="mb-2"><i class="ti ti-phone-call me-2"></i><strong>Phone:</strong>
+                        <li class="mb-2"><i class="ti ti-phone-call me-2"></i><strong>{{ __('Phone') }}:</strong>
                             {{ $data->phone_code }} {{ $data->phone }}</li>
                         <li class="mb-2">
-                            <i class="ti ti-brand-whatsapp text-success me-2"></i><strong>WhatsApp:</strong>
+                            <i class="ti ti-brand-whatsapp text-success me-2"></i><strong>{{ __('WhatsApp') }}:</strong>
                             @if ($data->full_whatsapp_number)
                                 <a href="https://wa.me/{{ str_replace(['+', ' ', '-'], '', $data->full_whatsapp_number) }}"
                                     target="_blank" class="text-success text-decoration-none">
@@ -82,22 +82,22 @@
                                 </a>
                                 @if ($data->phone_is_whatsapp)
                                     <small class="text-muted d-block ms-4">
-                                        <i class="ti ti-info-circle me-1"></i>Same as phone number
+                                        <i class="ti ti-info-circle me-1"></i>{{ __('Same as phone number') }}
                                     </small>
                                 @endif
                             @else
                                 <span class="text-muted">
-                                    <i class="ti ti-minus me-1"></i>Not provided
+                                    <i class="ti ti-minus me-1"></i>{{ __('Not provided') }}
                                 </span>
                             @endif
                         </li>
-                        <li class="mb-2"><i class="ti ti-mail me-2"></i><strong>Email:</strong> {{ $data->email }}</li>
-                        <li class="mb-2"><i class="ti ti-circle-check me-2"></i><strong>Status:</strong> <span
-                                class="badge bg-{{ $data->status == 'active' ? 'success' : 'secondary' }}">{{ $data->status }}</span>
+                        <li class="mb-2"><i class="ti ti-mail me-2"></i><strong>{{ __('Email') }}:</strong> {{ $data->email }}</li>
+                        <li class="mb-2"><i class="ti ti-circle-check me-2"></i><strong>{{ __('Status') }}:</strong> <span
+                                class="badge bg-{{ $data->status == 'active' ? 'success' : 'secondary' }}">{{ __(ucfirst($data->status)) }}</span>
                         </li>
-                        <li class="mb-2"><i class="ti ti-location me-2"></i><strong>Address:</strong>{{ $data->address }}
+                        <li class="mb-2"><i class="ti ti-location me-2"></i><strong>{{ __('Address') }}:</strong> {{ $data->address }}
                         </li>
-                        <li class="mb-2"><i class="ti ti-truck me-2"></i><strong>Vehicle:</strong>
+                        <li class="mb-2"><i class="ti ti-truck me-2"></i><strong>{{ __('Vehicle') }}:</strong>
                             <span style="direction: rtl;"> {{ $data->vehicle_size->type->vehicle->name }},
                                 {{ $data->vehicle_size->type->name }},
                                 {{ $data->vehicle_size->name }}</span>
@@ -116,12 +116,11 @@
                 <ul class="nav nav-pills mb-3" role="tablist">
                     <li class="nav-item">
                         <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#profileOverview"
-                            type="button"><i class="ti ti-details ti-sm me-1_5"></i>More Information</button>
+                            type="button"><i class="ti ti-details ti-sm me-1_5"></i>{{ __('More Information') }}</button>
                     </li>
                     <li class="nav-item">
                         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profileEdit" type="button"><i
-                                class="ti ti-edit ti-sm me-1_5"></i>Edit
-                            Profile</button>
+                                class="ti ti-edit ti-sm me-1_5"></i>{{ __('Edit Profile') }}</button>
                     </li>
                 </ul>
 
@@ -130,7 +129,7 @@
                     <div class="tab-pane fade show active" id="profileOverview">
 
                         <div class="card-body">
-                            <h5 class="mb-3">More Information</h5>
+                            <h5 class="mb-3">{{ __('More Information') }}</h5>
                             <div class="row">
                                 @if ($data->additional_data && count($data->additional_data))
                                     @foreach ($data->additional_data as $field)
@@ -156,7 +155,7 @@
                                                             @endif
                                                             @if (isset($field['text']) && $field['text'])
                                                                 <div class="mt-1">
-                                                                    <small class="text-muted">Info:</small>
+                                                                    <small class="text-muted">{{ __('Info') }}:</small>
                                                                     <p class="mb-0">{{ $field['text'] }}</p>
                                                                 </div>
                                                             @endif
@@ -171,7 +170,7 @@
                                                             @endif
                                                             @if (isset($field['expiration']) && $field['expiration'])
                                                                 <div class="mt-1">
-                                                                    <small class="text-muted">Expires:</small>
+                                                                    <small class="text-muted">{{ __('Expires') }}:</small>
                                                                     <p class="mb-0">
                                                                         {{ \Carbon\Carbon::parse($field['expiration'])->format('Y-m-d') }}
                                                                     </p>
@@ -187,7 +186,7 @@
                                     @endforeach
                                 @else
                                     <div class="col-12">
-                                        <div class="alert alert-info">There is no additional data</div>
+                                        <div class="alert alert-info">{{ __('There is no additional data') }}</div>
                                     </div>
                                 @endif
                             </div>
@@ -295,7 +294,7 @@
                                                     <div class="col-md-6">
                                                         <div class="mb-6">
                                                             <label class="form-label" for="driver-password">*
-                                                                {{ __('Password') }} (New)</label>
+                                                                {{ __('Password') }} ({{ __('New') }})</label>
                                                             <input type="password" id="driver-password"
                                                                 class="form-control" name="password" />
                                                             <span class="password-error text-danger text-error"></span>
@@ -305,7 +304,7 @@
                                                     <div class="col-md-6">
                                                         <div class="mb-6">
                                                             <label class="form-label" for="driver-re-password">*
-                                                                {{ __('Confirm Password') }} (New)</label>
+                                                                {{ __('Confirm Password') }} ({{ __('New') }})</label>
                                                             <input type="password" id="driver-re-password"
                                                                 class="form-control" name="confirm-password" />
                                                             <span
@@ -326,7 +325,7 @@
                                 </div>
 
                                 <div class="mt-4 text-end">
-                                    <button class="btn btn-success">save updates</button>
+                                    <button class="btn btn-success">{{ __('Save Updates') }}</button>
                                 </div>
                             </form>
                         </div>

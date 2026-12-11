@@ -221,10 +221,10 @@
     @if($totalDocsCount > 0)
       <table class="toc" style="width:100%; border-collapse:collapse;">
         @foreach($images as $idx => $img)
-          <tr><td style="width:40px;">{{ $idx + 1 }}</td><td>{{ $img['label'] }} <span style="color:#15803d;">(صورة)</span></td><td style="text-align:left;">صفحة {{ $idx + 2 }}</td></tr>
+          <tr><td style="width:40px;">{{ $idx + 1 }}</td><td>{{ $img['label'] }}</td><td style="text-align:left; color:#15803d;">صورة — صفحة {{ $idx + 2 }}</td></tr>
         @endforeach
         @foreach($pdfFilesList as $pIdx => $pdfItem)
-          <tr><td style="width:40px;">{{ count($images) + $pIdx + 1 }}</td><td>{{ $pdfItem['label'] }} <span style="color:#0369a1;">[PDF]</span></td><td style="text-align:left;">مدمج في الملف</td></tr>
+          <tr><td style="width:40px;">{{ count($images) + $pIdx + 1 }}</td><td>{{ $pdfItem['label'] }}</td><td style="text-align:left; color:#0369a1;">ملف PDF — مدمج في الملف</td></tr>
         @endforeach
       </table>
     @else

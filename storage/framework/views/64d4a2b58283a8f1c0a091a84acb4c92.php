@@ -221,10 +221,10 @@
     <?php if($totalDocsCount > 0): ?>
       <table class="toc" style="width:100%; border-collapse:collapse;">
         <?php $__currentLoopData = $images; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $idx => $img): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-          <tr><td style="width:40px;"><?php echo e($idx + 1); ?></td><td><?php echo e($img['label']); ?> <span style="color:#15803d;">(صورة)</span></td><td style="text-align:left;">صفحة <?php echo e($idx + 2); ?></td></tr>
+          <tr><td style="width:40px;"><?php echo e($idx + 1); ?></td><td><?php echo e($img['label']); ?></td><td style="text-align:left; color:#15803d;">صورة — صفحة <?php echo e($idx + 2); ?></td></tr>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         <?php $__currentLoopData = $pdfFilesList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pIdx => $pdfItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-          <tr><td style="width:40px;"><?php echo e(count($images) + $pIdx + 1); ?></td><td><?php echo e($pdfItem['label']); ?> <span style="color:#0369a1;">[PDF]</span></td><td style="text-align:left;">مدمج في الملف</td></tr>
+          <tr><td style="width:40px;"><?php echo e(count($images) + $pIdx + 1); ?></td><td><?php echo e($pdfItem['label']); ?></td><td style="text-align:left; color:#0369a1;">ملف PDF — مدمج في الملف</td></tr>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
       </table>
     <?php else: ?>

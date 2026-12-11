@@ -243,11 +243,30 @@ class PdfService
                     try {
                         $totalPages = count($pageImages);
                         foreach ($pageImages as $idx => $imgPath) {
-                            $this->addImagePageToMpdf($mpdf, $imgPath, $labelText, $idx + 1, $totalPages);
+                            $this->addImagePageToMpdf($mpdf, $imgPath, $labelText, $idx + 1, $totalPages, 'png');
                         }
                         $merged = true;
                     } catch (\Throwable $e) {
                         Log::warning('Rasterized PDF embedding failed: ' . $e->getMessage(), ['path' => $path]);
+                    }
+                }
+            }
+
+            // 4. Fallback C: Pure-PHP embedded image extraction from PDF 1.5+ (no gs/imagick needed)
+            if (!$merged) {
+                $extractedImages = $this->extractImagesFromPdfPurePhp($path);
+                if (!empty($extractedImages)) {
+                    foreach ($extractedImages as $extItem) {
+                        $tempFilesToClean[] = $extItem['path'];
+                    }
+                    try {
+                        $totalPages = count($extractedImages);
+                        foreach ($extractedImages as $idx => $extItem) {
+                            $this->addImagePageToMpdf($mpdf, $extItem['path'], $labelText, $idx + 1, $totalPages, $extItem['ext']);
+                        }
+                        $merged = true;
+                    } catch (\Throwable $e) {
+                        Log::warning('Pure-PHP PDF image embedding failed: ' . $e->getMessage(), ['path' => $path]);
                     }
                 }
             }
@@ -308,7 +327,7 @@ class PdfService
         }
     }
 
-    protected function addImagePageToMpdf(Mpdf $mpdf, string $imgPath, string $labelText, int $pageNum, int $totalPages): void
+    protected function addImagePageToMpdf(Mpdf $mpdf, string $imgPath, string $labelText, int $pageNum, int $totalPages, string $ext = 'png'): void
     {
         $info = @getimagesize($imgPath);
         $wPx = $info[0] ?? 1240;
@@ -336,7 +355,134 @@ class PdfService
 
         $label = htmlspecialchars($labelText, ENT_QUOTES, 'UTF-8');
         $mpdf->WriteHTML("<div style=\"text-align:center; font-family:tajawal; font-size:11px; color:#334155; border-bottom:1px solid #cbd5e1; padding-bottom:3px;\"><strong>{$label}</strong> — صفحة {$pageNum} من {$totalPages}</div>");
-        $mpdf->Image($imgPath, $posX, $posY, $renderW, $renderH, 'png', '', true, false);
+        $mpdf->Image($imgPath, $posX, $posY, $renderW, $renderH, $ext, '', true, false);
+    }
+
+    /**
+     * استخراج الصور المدمجة داخل ملفات PDF 1.5+ بلغة PHP خالصة (بدون الحاجة لأدوات خارجية).
+     *
+     * @return array<int, array{path: string, ext: string}>
+     */
+    protected function extractImagesFromPdfPurePhp(string $path): array
+    {
+        $raw = @file_get_contents($path);
+        if ($raw === false || $raw === '') {
+            return [];
+        }
+
+        $tempDir = storage_path('app/mpdf-temp');
+        if (!is_dir($tempDir)) {
+            @mkdir($tempDir, 0775, true);
+        }
+
+        // Collect SMask object IDs to skip alpha-only masks
+        $smaskIds = [];
+        if (preg_match_all('/\/SMask\s+(\d+)\s+\d+\s+R/', $raw, $smMatches)) {
+            $smaskIds = array_flip($smMatches[1]);
+        }
+
+        $results = [];
+        $pattern = '/(\d+)\s+\d+\s+obj\b(.*?)stream\r?\n(.*?)endstream/s';
+        if (!preg_match_all($pattern, $raw, $matches, PREG_SET_ORDER)) {
+            return [];
+        }
+
+        $prefix = $tempDir . DIRECTORY_SEPARATOR . 'pdf_ext_' . uniqid('', true);
+        $idx = 0;
+
+        foreach ($matches as $m) {
+            $objId = $m[1];
+            $dict  = $m[2];
+            $data  = $m[3];
+
+            if (isset($smaskIds[$objId])) {
+                continue;
+            }
+            if (!preg_match('/\/Subtype\s*\/Image\b/', $dict)) {
+                continue;
+            }
+
+            // Trim trailing newline before endstream
+            if (str_ends_with($data, "\r\n")) {
+                $data = substr($data, 0, -2);
+            } elseif (str_ends_with($data, "\n") || str_ends_with($data, "\r")) {
+                $data = substr($data, 0, -1);
+            }
+
+            // Case 1: Direct JPEG (/DCTDecode)
+            if (preg_match('/\/DCTDecode\b/', $dict) && !preg_match('/\/FlateDecode\b/', $dict)) {
+                $info = @getimagesizefromstring($data);
+                if ($info !== false && ($info[0] ?? 0) > 20 && ($info[1] ?? 0) > 20) {
+                    $outFile = "{$prefix}_{$idx}.jpg";
+                    if (@file_put_contents($outFile, $data) !== false) {
+                        $results[] = ['path' => $outFile, 'ext' => 'jpg'];
+                        $idx++;
+                    }
+                }
+                continue;
+            }
+
+            // Case 2: FlateDecode raw RGB/Grayscale image -> convert to PNG via GD
+            if (preg_match('/\/FlateDecode\b/', $dict) && function_exists('imagecreatetruecolor')) {
+                $w = preg_match('/\/Width\s+(\d+)/', $dict, $wm) ? (int) $wm[1] : 0;
+                $h = preg_match('/\/Height\s+(\d+)/', $dict, $hm) ? (int) $hm[1] : 0;
+                $bpc = preg_match('/\/BitsPerComponent\s+(\d+)/', $dict, $bm) ? (int) $bm[1] : 8;
+                if ($w < 20 || $h < 20 || $bpc !== 8) {
+                    continue;
+                }
+
+                $uncompressed = @gzuncompress($data);
+                if ($uncompressed === false) {
+                    $uncompressed = @gzinflate($data);
+                }
+                if ($uncompressed === false) {
+                    continue;
+                }
+
+                $isRgb  = preg_match('/\/DeviceRGB\b/', $dict) || strlen($uncompressed) === $w * $h * 3;
+                $isGray = !$isRgb && (preg_match('/\/DeviceGray\b/', $dict) || strlen($uncompressed) === $w * $h);
+
+                if (!$isRgb && !$isGray) {
+                    continue;
+                }
+
+                $channels = $isRgb ? 3 : 1;
+                if (strlen($uncompressed) < $w * $h * $channels) {
+                    continue;
+                }
+
+                $gd = @imagecreatetruecolor($w, $h);
+                if (!$gd) {
+                    continue;
+                }
+
+                $pos = 0;
+                for ($y = 0; $y < $h; $y++) {
+                    for ($x = 0; $x < $w; $x++) {
+                        if ($isRgb) {
+                            $r = ord($uncompressed[$pos++]);
+                            $g = ord($uncompressed[$pos++]);
+                            $b = ord($uncompressed[$pos++]);
+                        } else {
+                            $v = ord($uncompressed[$pos++]);
+                            $r = $g = $b = $v;
+                        }
+                        imagesetpixel($gd, $x, $y, ($r << 16) | ($g << 8) | $b);
+                    }
+                }
+
+                $outFile = "{$prefix}_{$idx}.png";
+                $saved = @imagepng($gd, $outFile);
+                imagedestroy($gd);
+
+                if ($saved && is_file($outFile)) {
+                    $results[] = ['path' => $outFile, 'ext' => 'png'];
+                    $idx++;
+                }
+            }
+        }
+
+        return $results;
     }
 
     protected function normalizePdfForFpdi(string $path): ?string

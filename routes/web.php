@@ -340,6 +340,7 @@ Route::middleware('rate.limit')->group(function () {
                 // WhatsApp Chat & Logs
                 Route::get('whatsapp-chat', [App\Http\Controllers\admin\WhatsappChatController::class, 'index'])->name('admin.whatsapp-chat.index');
                 Route::get('whatsapp-chat/widget-summary', [App\Http\Controllers\admin\WhatsappChatController::class, 'widgetSummary'])->name('admin.whatsapp-chat.widget-summary');
+                Route::get('whatsapp-chat/media/{messageId}', [App\Http\Controllers\admin\WhatsappChatController::class, 'streamMedia'])->name('admin.whatsapp-chat.media');
                 Route::get('whatsapp-chat/{id}/messages', [App\Http\Controllers\admin\WhatsappChatController::class, 'getMessages'])->name('admin.whatsapp-chat.messages');
                 Route::get('whatsapp-chat/{id}/poll', [App\Http\Controllers\admin\WhatsappChatController::class, 'pollMessages'])->name('admin.whatsapp-chat.poll');
                 Route::post('whatsapp-chat/{id}/send', [App\Http\Controllers\admin\WhatsappChatController::class, 'sendMessage'])->name('admin.whatsapp-chat.send');
@@ -591,6 +592,15 @@ Route::middleware('rate.limit')->group(function () {
                     Route::post('/support/update', [SettingsController::class, 'updateSupportSettings'])->name('settings.support.update');
                     Route::post('/gotech/update', [SettingsController::class, 'updateGoTechSettings'])->name('settings.gotech.update');
                     Route::post('/gotech/test-connection', [SettingsController::class, 'testGoTechConnection'])->name('settings.gotech.test-connection');
+
+                    // Clearance & Permit recipients (مستلمو ملفات الفسح والتصاريح)
+                    Route::get('/clearance-recipients', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'index'])->name('settings.clearance-recipients.index');
+                    Route::get('/clearance-recipients/data', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'getData'])->name('settings.clearance-recipients.data');
+                    Route::get('/clearance-recipients/logs', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'logs'])->name('settings.clearance-recipients.logs');
+                    Route::post('/clearance-recipients', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'store'])->name('settings.clearance-recipients.store');
+                    Route::post('/clearance-recipients/{id}/update', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'update'])->name('settings.clearance-recipients.update');
+                    Route::post('/clearance-recipients/{id}/toggle', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'toggle'])->name('settings.clearance-recipients.toggle');
+                    Route::delete('/clearance-recipients/{id}', [App\Http\Controllers\admin\ClearancePermitRecipientsController::class, 'destroy'])->name('settings.clearance-recipients.destroy');
 
                     Route::get('statistics/', [SystemStatisticsController::class, 'index'])->name('settings.statistics');
                     Route::get('statistics/data', [SystemStatisticsController::class, 'getData'])->name('settings.statistics.data');
@@ -948,6 +958,11 @@ Route::middleware('rate.limit')->group(function () {
                 Route::get('tasks/order-share-data/{orderId}', [TasksController::class, 'getOrderShareData'])->name('tasks.order_share_data');
                 Route::post('tasks/bulk-share-data', [TasksController::class, 'getBulkShareData'])->name('tasks.bulk_share_data');
                 Route::get('tasks/{id}/eligible-drivers-whatsapp', [TasksController::class, 'getEligibleDriversForWhatsApp'])->name('tasks.eligible_drivers_whatsapp');
+
+                // Driver clearance / permit documents (ملف الفسح والتصريح للسائق)
+                Route::get('tasks/{id}/driver-document/recipients', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'recipients'])->name('tasks.driver_document.recipients');
+                Route::get('tasks/{id}/driver-document/preview', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'preview'])->name('tasks.driver_document.preview');
+                Route::post('tasks/{id}/driver-document/send', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'send'])->name('tasks.driver_document.send');
                 Route::post('tasks/{id}/broadcast-whatsapp', [TasksController::class, 'broadcastTaskToDriversWhatsApp'])->name('tasks.broadcast_whatsapp');
                 Route::post('tasks/{id}/gotech-submit', [TasksController::class, 'submitTaskToGoTech'])->name('tasks.gotech.submit');
                 Route::get('tasks/{id}/gotech-status', [TasksController::class, 'checkGoTechTaskStatus'])->name('tasks.gotech.status');

@@ -220,13 +220,38 @@ $(function () {
           targets: 8,
           responsivePriority: 7,
           render: function (data, type, full, meta) {
-            return full.driver === '-'
-              ? `<span>-</span>`
-              : `
+            if (full.driver === '-') {
+              return `<span>-</span>`;
+            }
+            const clearanceBadge = full.clearance_last_sent
+              ? `<span class="badge bg-label-primary py-0 px-1" style="font-size:0.68rem;" title="${ddEsc(full.clearance_last_sent.date || '')}"><i class="ti ti-check me-1"></i>فسح: ${ddEsc(full.clearance_last_sent.recipient)}</span>`
+              : '';
+            const permitBadge = full.permit_last_sent
+              ? `<span class="badge bg-label-success py-0 px-1" style="font-size:0.68rem;" title="${ddEsc(full.permit_last_sent.date || '')}"><i class="ti ti-check me-1"></i>تصريح: ${ddEsc(full.permit_last_sent.recipient)}</span>`
+              : '';
+            const sentHistoryBadges =
+              clearanceBadge || permitBadge
+                ? `<div class="d-flex gap-1 flex-wrap mt-1">${clearanceBadge}${permitBadge}</div>`
+                : '';
+
+            const docButtons =
+              typeof canSendClearancePermit !== 'undefined' && canSendClearancePermit
+                ? `
+              <div class="d-flex gap-1 flex-wrap mt-2">
+                <button type="button" class="btn btn-xs btn-label-primary btn-driver-doc" data-type="clearance" data-task-id="${full.id}" data-driver-name="${String(full.driver.name || '').replace(/"/g, '&quot;')}" title="إرسال ملف الفسح">
+                  <i class="ti ti-file-certificate me-1"></i>ملف الفسح
+                </button>
+                <button type="button" class="btn btn-xs btn-label-success btn-driver-doc" data-type="permit" data-task-id="${full.id}" data-driver-name="${String(full.driver.name || '').replace(/"/g, '&quot;')}" title="إرسال ملف التصريح">
+                  <i class="ti ti-id-badge-2 me-1"></i>ملف التصريح
+                </button>
+              </div>${sentHistoryBadges}`
+                : sentHistoryBadges;
+            return `
             <p class="p-0 m-0">ID: ${full.driver.id}</p>
             <p class="p-0 m-0">Name: ${full.driver.name}</p>
             <p class="p-0 m-0">Email: ${full.driver.email}</p>
             <p class="p-0 m-0">Username: ${full.driver.username}</p>
+            ${docButtons}
             `;
           }
         },
@@ -2380,6 +2405,230 @@ $(function () {
             });
           });
       }
+    });
+  });
+
+  // ===================================================================
+  // Driver Clearance / Permit documents (ملف الفسح / ملف التصريح)
+  // ===================================================================
+  let ddTaskId = null;
+  let ddType = null;
+  let ddRecipients = [];
+
+  function ddEsc(str) {
+    return $('<div>').text(str == null ? '' : String(str)).html();
+  }
+
+  function ddUpdateSendButton() {
+    const selected = $('.dd-recipient-check:checked').length;
+    let valid = 0;
+    $('.dd-recipient-check:checked').each(function () {
+      const card = $(this).closest('.dd-recipient-card');
+      const emailChannelOn = card.find('.dd-channel-email:checked').length > 0;
+      const chosenEmails = card.find('.dd-specific-email:checked').length > 0;
+      if (emailChannelOn && chosenEmails) valid++;
+    });
+    $('#dd_selected_count').text(selected);
+    $('#btnSendDriverDocument').prop('disabled', selected === 0 || valid !== selected);
+  }
+
+  $(document).on('click', '.btn-driver-doc', function () {
+    ddTaskId = $(this).data('task-id');
+    ddType = $(this).data('type');
+    const driverName = $(this).data('driver-name');
+    const typeLabel = ddType === 'clearance' ? 'ملف الفسح' : 'ملف التصريح';
+
+    $('#dd_modal_title').text(`إرسال ${typeLabel}`);
+    $('#dd_modal_subtitle').text(`السائق: ${driverName} — المهمة #${ddTaskId}`);
+    $('#dd_loader').show();
+    $('#dd_content').hide();
+    $('#dd_recipients_list').empty();
+    $('#dd_images_info').empty();
+    $('#dd_history_box').addClass('d-none');
+    $('#dd_history_list').empty();
+    $('#dd_selected_count').text('0');
+    $('#btnSendDriverDocument').prop('disabled', true);
+
+    $('#driverDocumentModal').modal('show');
+
+    fetch(`${baseUrl}admin/tasks/${ddTaskId}/driver-document/recipients?type=${ddType}`, {
+      headers: { Accept: 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+    })
+      .then(r => r.json().then(j => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        $('#dd_loader').hide();
+        if (!ok || j.status !== 1) {
+          showAlert('danger', j.message || 'تعذر جلب قائمة الأشخاص.');
+          $('#driverDocumentModal').modal('hide');
+          return;
+        }
+        ddRecipients = j.recipients || [];
+
+        const pdfBadge = (j.pdfs_count && j.pdfs_count > 0)
+          ? ` <span class="badge bg-label-info ms-1"><i class="ti ti-file-type-pdf me-1"></i>${j.pdfs_count} ملف PDF مدمج</span>`
+          : '';
+        $('#dd_images_info').html(
+          (j.images_count > 0
+            ? `<span class="badge bg-label-success"><i class="ti ti-photo me-1"></i>سيتضمن الملف ${j.images_count} صورة من بيانات السائق (كل صورة في صفحة)</span>`
+            : `<span class="badge bg-label-warning"><i class="ti ti-alert-triangle me-1"></i>لا توجد صور في البيانات الإضافية للسائق</span>`)
+          + pdfBadge
+        );
+
+        const history = j.history || [];
+        if (history.length > 0) {
+          const histHtml = history.map(h => {
+            const stBadge = h.status === 'sent'
+              ? '<span class="badge bg-label-success py-0">تم</span>'
+              : '<span class="badge bg-label-danger py-0">فشل</span>';
+            const emailsStr = (h.emails || []).length ? ` <span dir="ltr">(${h.emails.map(ddEsc).join(', ')})</span>` : '';
+            return `<div class="mb-1">${stBadge} إلى <strong>${ddEsc(h.recipient)}</strong>${emailsStr} — <span class="text-muted">${ddEsc(h.date)} (${ddEsc(h.sender)})</span></div>`;
+          }).join('');
+          $('#dd_history_list').html(histHtml);
+          $('#dd_history_box').removeClass('d-none');
+        }
+
+        if (!ddRecipients.length) {
+          $('#dd_recipients_list').html(
+            `<div class="alert alert-warning mb-0">لا يوجد أشخاص مفعّلون لاستلام ${ddEsc(j.type_label)}. أضفهم من الإعدادات ← مستلمو الفسح والتصاريح.</div>`
+          );
+        } else {
+          ddRecipients.forEach(r => {
+            const emails = r.emails || [];
+            const hasEmail = emails.length > 0;
+            const waNumbers = r.whatsapp_numbers || [];
+            const emailChoicesHtml = hasEmail
+              ? emails.map((em, idx) => `
+                  <div class="form-check form-check-inline mb-1">
+                    <input class="form-check-input dd-specific-email" type="checkbox" id="dd_em_${r.id}_${idx}" value="${ddEsc(em)}" checked>
+                    <label class="form-check-label small" dir="ltr" for="dd_em_${r.id}_${idx}">${ddEsc(em)}</label>
+                  </div>`).join('')
+              : '<small class="text-muted">(لا يوجد بريد مسجل)</small>';
+
+            const waListHtml = waNumbers.length
+              ? `<small class="text-muted d-block ps-4" dir="ltr">${waNumbers.map(ddEsc).join(', ')}</small>`
+              : '';
+
+            $('#dd_recipients_list').append(`
+              <div class="card border mb-2 dd-recipient-card" data-id="${r.id}">
+                <div class="card-body p-3">
+                  <div class="form-check">
+                    <input class="form-check-input dd-recipient-check" type="checkbox" id="dd_r_${r.id}" value="${r.id}">
+                    <label class="form-check-label fw-bold" for="dd_r_${r.id}">${ddEsc(r.name)}
+                      ${r.title ? `<small class="text-muted fw-normal">— ${ddEsc(r.title)}</small>` : ''}
+                    </label>
+                  </div>
+                  <div class="dd-channels mt-2 ps-4 d-none">
+                    <div class="mb-2">
+                      <div class="form-check mb-1">
+                        <input class="form-check-input dd-channel-email" type="checkbox" id="dd_e_${r.id}" ${hasEmail ? 'checked' : 'disabled'}>
+                        <label class="form-check-label fw-semibold" for="dd_e_${r.id}"><i class="ti ti-mail me-1 text-primary"></i>البريد الإلكتروني</label>
+                      </div>
+                      <div class="ps-4 dd-email-choices">${emailChoicesHtml}</div>
+                    </div>
+                    <div class="mt-2" title="يتطلب تفعيل رسالة قالب واتساب أولاً">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" disabled>
+                        <label class="form-check-label text-muted"><i class="ti ti-brand-whatsapp me-1"></i>واتساب
+                          <span class="badge bg-label-secondary">قريباً (يتطلب قالب)</span>
+                        </label>
+                      </div>
+                      ${waListHtml}
+                    </div>
+                  </div>
+                </div>
+              </div>`);
+          });
+        }
+        $('#dd_content').fadeIn(120);
+        ddUpdateSendButton();
+      })
+      .catch(err => {
+        console.error(err);
+        $('#dd_loader').hide();
+        showAlert('danger', 'خطأ في الاتصال بالخادم.');
+      });
+  });
+
+  $(document).on('change', '.dd-recipient-check', function () {
+    $(this).closest('.dd-recipient-card').find('.dd-channels').toggleClass('d-none', !this.checked);
+    ddUpdateSendButton();
+  });
+  $(document).on('change', '.dd-channel-email', function () {
+    $(this).closest('.dd-recipient-card').find('.dd-specific-email').prop('disabled', !this.checked);
+    ddUpdateSendButton();
+  });
+  $(document).on('change', '.dd-specific-email', ddUpdateSendButton);
+
+  $(document).on('click', '#btnPreviewDriverDocument', function () {
+    if (!ddTaskId || !ddType) return;
+    window.open(`${baseUrl}admin/tasks/${ddTaskId}/driver-document/preview?type=${ddType}`, '_blank');
+  });
+
+  $(document).on('click', '#btnSendDriverDocument', function () {
+    const selections = [];
+    $('.dd-recipient-check:checked').each(function () {
+      const card = $(this).closest('.dd-recipient-card');
+      const channels = [];
+      const emails = [];
+      if (card.find('.dd-channel-email:checked').length) {
+        channels.push('email');
+        card.find('.dd-specific-email:checked').each(function () {
+          emails.push($(this).val());
+        });
+      }
+      if (channels.length && emails.length) {
+        selections.push({ recipient_id: parseInt($(this).val(), 10), channels, emails });
+      }
+    });
+    if (!selections.length) {
+      showAlert('warning', 'يرجى اختيار شخص وبريد إلكتروني واحد على الأقل.');
+      return;
+    }
+    const typeLabel = ddType === 'clearance' ? 'ملف الفسح' : 'ملف التصريح';
+
+    Swal.fire({
+      title: 'تأكيد الإرسال',
+      text: `سيتم إنشاء ${typeLabel} وإرساله إلى ${selections.length} شخص عبر البريد الإلكتروني.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'نعم، إرسال',
+      cancelButtonText: 'إلغاء',
+      confirmButtonColor: '#198754'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+      Swal.fire({ title: 'جاري إنشاء الملف وإرساله...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      fetch(`${baseUrl}admin/tasks/${ddTaskId}/driver-document/send`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        body: JSON.stringify({ type: ddType, selections })
+      })
+        .then(r => r.json().then(j => ({ ok: r.ok, j })))
+        .then(({ ok, j }) => {
+          Swal.close();
+          const failed = (j.results || []).filter(x => !x.success).map(x => x.message);
+          Swal.fire({
+            title: ok ? 'تمت العملية' : 'تعذر الإرسال',
+            html: `${ddEsc(j.message || '')}${failed.length ? '<hr><div class="text-danger small text-start">' + failed.map(ddEsc).join('<br>') + '</div>' : ''}`,
+            icon: ok ? (failed.length ? 'warning' : 'success') : 'error',
+            confirmButtonText: 'حسناً'
+          });
+          if (ok) {
+            $('#driverDocumentModal').modal('hide');
+            if (typeof dt_data !== 'undefined' && dt_data) {
+              dt_data.ajax.reload(null, false);
+            }
+          }
+        })
+        .catch(err => {
+          Swal.close();
+          console.error(err);
+          Swal.fire({ title: 'خطأ', text: 'حدث خطأ أثناء الاتصال بالخادم.', icon: 'error' });
+        });
     });
   });
 

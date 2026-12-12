@@ -131,13 +131,16 @@ class WhatsAppWebhookController extends Controller
                             $content = '📄 مستند' . ($mediaFilename ? ": {$mediaFilename}" : ($caption ? ": {$caption}" : ''));
                             $mediaUrl = $msg['document']['link'] ?? ($msg['document']['url'] ?? null);
                             $mediaMimeType = $msg['document']['mime_type'] ?? null;
-                        } elseif ($type === 'audio' || $type === 'voice') {
+                        } elseif ($type === 'audio' || $type === 'voice' || $type === 'ptt') {
                             $content = '🎤 رسالة صوتية';
-                            $mediaUrl = $msg['audio']['link'] ?? ($msg['audio']['url'] ?? null);
+                            $mediaObj = $msg[$type] ?? ($msg['audio'] ?? []);
+                            $mediaUrl = $mediaObj['link'] ?? ($mediaObj['url'] ?? null);
+                            $mediaMimeType = $mediaObj['mime_type'] ?? null;
                         } elseif ($type === 'video') {
                             $caption = $msg['video']['caption'] ?? '';
                             $content = '🎥 مقطع فيديو' . ($caption ? ": {$caption}" : '');
                             $mediaUrl = $msg['video']['link'] ?? ($msg['video']['url'] ?? null);
+                            $mediaMimeType = $msg['video']['mime_type'] ?? null;
                         } elseif ($type === 'location') {
                             $locName = $msg['location']['name'] ?? ($msg['location']['address'] ?? '');
                             $content = '📍 موقع جغرافي' . ($locName ? ": {$locName}" : '');
@@ -369,24 +372,30 @@ class WhatsAppWebhookController extends Controller
             $mediaMimeType = null;
             $content = '';
 
+            $mediaMimeType = null;
             if ($type === 'text') {
                 $content = $messageData['text']['body'] ?? '';
             } elseif ($type === 'image') {
                 $caption = $messageData['image']['caption'] ?? '';
                 $content = '📷 صورة' . ($caption ? ": {$caption}" : '');
                 $mediaUrl = $messageData['image']['link'] ?? ($messageData['image']['url'] ?? null);
+                $mediaMimeType = $messageData['image']['mime_type'] ?? null;
             } elseif ($type === 'document') {
                 $mediaFilename = $messageData['document']['filename'] ?? null;
                 $caption = $messageData['document']['caption'] ?? '';
                 $content = '📄 مستند' . ($mediaFilename ? ": {$mediaFilename}" : ($caption ? ": {$caption}" : ''));
                 $mediaUrl = $messageData['document']['link'] ?? ($messageData['document']['url'] ?? null);
-            } elseif ($type === 'audio') {
+                $mediaMimeType = $messageData['document']['mime_type'] ?? null;
+            } elseif (in_array($type, ['audio', 'voice', 'ptt'], true)) {
                 $content = '🎤 رسالة صوتية';
-                $mediaUrl = $messageData['audio']['link'] ?? null;
+                $mediaObj = $messageData[$type] ?? ($messageData['audio'] ?? []);
+                $mediaUrl = $mediaObj['link'] ?? ($mediaObj['url'] ?? null);
+                $mediaMimeType = $mediaObj['mime_type'] ?? null;
             } elseif ($type === 'video') {
                 $caption = $messageData['video']['caption'] ?? '';
                 $content = '🎥 مقطع فيديو' . ($caption ? ": {$caption}" : '');
-                $mediaUrl = $messageData['video']['link'] ?? null;
+                $mediaUrl = $messageData['video']['link'] ?? ($messageData['video']['url'] ?? null);
+                $mediaMimeType = $messageData['video']['mime_type'] ?? null;
             } elseif ($type === 'interactive') {
                 $content = $messageData['interactive']['reply']['title'] ?? 'رد تفاعلي';
             } elseif ($type === 'reaction') {
@@ -438,6 +447,7 @@ class WhatsAppWebhookController extends Controller
                     'content'             => $content,
                     'media_url'           => $mediaUrl,
                     'media_filename'      => $mediaFilename,
+                    'media_mime_type'     => $mediaMimeType,
                     'status'              => 'delivered',
                     'delivered_at'        => now(),
                 ]);

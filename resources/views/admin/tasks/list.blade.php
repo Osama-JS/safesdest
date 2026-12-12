@@ -57,6 +57,7 @@
         const VBB_T = @json($vbbTranslations);
         const canViewCommissions = {{ auth()->user()->can('view_task_commissions') ? 'true' : 'false' }};
         const canViewTotalPrice = {{ auth()->user()->can('view_task_total_price') ? 'true' : 'false' }};
+        const canSendClearancePermit = {{ auth()->user()->can('send_task_clearance_permit') ? 'true' : 'false' }};
         const canSubmitGoTech = {{ (auth()->user()->can('submit_tasks_gotech') || auth()->user()->can('edit_tasks')) ? 'true' : 'false' }};
         const canCancelGoTech = {{ (auth()->user()->can('cancel_tasks_gotech') || auth()->user()->can('edit_tasks')) ? 'true' : 'false' }};
     </script>
@@ -1308,6 +1309,55 @@
                     <button type="button" class="btn btn-success" id="btnConfirmBroadcastTaskWhatsapp" style="background-color: #198754;" disabled>
                         <i class="ti ti-brand-whatsapp me-1 fs-5"></i>
                         {{ __('إرسال الإشعار عبر واتساب') }} (<span id="bt_btn_count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Send Driver Clearance / Permit Document -->
+    <div class="modal fade" id="driverDocumentModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="ti ti-file-certificate fs-2 text-primary"></i>
+                        <div>
+                            <h5 class="modal-title text-heading mb-0 fw-bold" id="dd_modal_title">{{ __('إرسال ملف الفسح / التصريح') }}</h5>
+                            <small class="text-muted" id="dd_modal_subtitle">-</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="dd_loader" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted mb-0">{{ __('جاري تحميل بيانات السائق والمستلمين...') }}</p>
+                    </div>
+                    <div id="dd_content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div id="dd_images_info"></div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnPreviewDriverDocument">
+                                <i class="ti ti-file-search me-1"></i> {{ __('معاينة ملف PDF') }}
+                            </button>
+                        </div>
+
+                        <div id="dd_history_box" class="mb-3 d-none">
+                            <div class="alert alert-secondary py-2 px-3 mb-0">
+                                <div class="fw-bold small mb-1"><i class="ti ti-history me-1"></i>{{ __('سجل الإرسال السابق لهذه المهمة:') }}</div>
+                                <div id="dd_history_list" class="small"></div>
+                            </div>
+                        </div>
+
+                        <label class="form-label fw-bold mb-2">{{ __('اختر الشخص المستلم ووسيلة الإرسال:') }}</label>
+                        <div id="dd_recipients_list"></div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2 bg-white border-top d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="button" class="btn btn-success" id="btnSendDriverDocument" disabled>
+                        <i class="ti ti-send me-1"></i>
+                        {{ __('إنشاء وإرسال الملف') }} (<span id="dd_selected_count">0</span>)
                     </button>
                 </div>
             </div>

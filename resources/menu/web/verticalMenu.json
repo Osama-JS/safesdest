@@ -296,6 +296,13 @@
                     "permission": "templates_settings"
                 },
                 {
+                    "url": "admin/settings/clearance-recipients",
+                    "name": "Clearance & Permit Recipients",
+                    "icon": "menu-icon tf-icons ti ti-file-certificate",
+                    "slug": "settings.clearance-recipients.index",
+                    "permission": "view_clearance_recipients"
+                },
+                {
                     "url": "admin/banks",
                     "name": "Banks Management",
                     "icon": "menu-icon tf-icons ti ti-building-bank",

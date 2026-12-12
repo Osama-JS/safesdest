@@ -525,32 +525,48 @@ $(function () {
 
     let mediaHtml = '';
     if (m.media_url) {
-      const isImg = m.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)$/i.test(m.media_url);
-      const isVid = m.message_type === 'video' || /\.(mp4|mov|webm)$/i.test(m.media_url);
-      const isAud = m.message_type === 'audio' || /\.(mp3|ogg|wav|m4a)$/i.test(m.media_url);
+      const viewUrl = m.media_proxy_url || m.media_url;
+      const dlUrl   = m.media_download_url || m.media_url;
+      const mime    = (m.media_mime_type || '').toLowerCase();
+      const mType   = (m.message_type || '').toLowerCase();
+
+      const isImg = mType === 'image' || mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(m.media_url);
+      const isVid = mType === 'video' || mime.startsWith('video/') || /\.(mp4|mov|webm|3gp|mkv)(\?|$)/i.test(m.media_url);
+      const isAud = ['audio', 'voice', 'ptt'].includes(mType) || mime.startsWith('audio/') || /\.(mp3|ogg|opus|wav|m4a|aac|amr)(\?|$)/i.test(m.media_url);
+
+      const safeViewUrl = escapeHtml(viewUrl);
+      const safeDlUrl   = escapeHtml(dlUrl);
+      const dlBtnHtml   = `<div class="whatsapp-media-actions"><a href="${safeDlUrl}" download class="whatsapp-media-dl-btn"><i class="ti ti-download"></i> تحميل</a></div>`;
 
       if (isImg) {
         mediaHtml = `
           <div class="whatsapp-media-preview mb-1">
-            <img src="${m.media_url}" alt="صورة مرفقة" onclick="window.open('${m.media_url}', '_blank')">
+            <img src="${safeViewUrl}" alt="صورة مرفقة" loading="lazy"
+                 onclick="window.open('${safeViewUrl}', '_blank')"
+                 onerror="this.outerHTML='<div class=\\'whatsapp-media-fallback\\'><i class=\\'ti ti-photo-off\\'></i><span>تعذر عرض الصورة</span></div>'">
+            ${dlBtnHtml}
           </div>
         `;
       } else if (isVid) {
         mediaHtml = `
           <div class="whatsapp-media-preview mb-1">
-            <video src="${m.media_url}" controls class="w-100 rounded" style="max-height: 180px;"></video>
+            <video src="${safeViewUrl}" controls playsinline preload="metadata"
+                   onerror="this.outerHTML='<div class=\\'whatsapp-media-fallback\\'><i class=\\'ti ti-video-off\\'></i><span>تعذر تشغيل الفيديو</span></div>'"></video>
+            ${dlBtnHtml}
           </div>
         `;
       } else if (isAud) {
         mediaHtml = `
-          <div class="mb-1">
-            <audio src="${m.media_url}" controls class="w-100" style="height: 36px;"></audio>
+          <div class="whatsapp-audio-wrap mb-1">
+            <audio src="${safeViewUrl}" controls preload="metadata"
+                   onerror="this.outerHTML='<div class=\\'whatsapp-media-fallback\\'><i class=\\'ti ti-volume-off\\'></i><span>تعذر تشغيل الصوت</span></div>'"></audio>
+            ${dlBtnHtml}
           </div>
         `;
       } else {
         const fname = m.media_filename || 'مستند مرفق';
         mediaHtml = `
-          <a href="${m.media_url}" target="_blank" class="whatsapp-doc-card">
+          <a href="${safeDlUrl}" download class="whatsapp-doc-card">
             <i class="ti ti-file-text fs-4 text-primary"></i>
             <span class="text-truncate small flex-grow-1" style="max-width: 140px;">${escapeHtml(fname)}</span>
             <i class="ti ti-download text-muted"></i>
@@ -680,10 +696,13 @@ $(function () {
       success: function (res) {
         if (res.status === 'success') {
           $(`#${tempId}`).replaceWith(buildMessageBubble({
-            id: Date.now(),
+            id: res.id || Date.now(),
             direction: 'outbound',
             message_type: res.media_type || 'document',
             media_url: res.media_url,
+            media_proxy_url: res.media_proxy_url,
+            media_download_url: res.media_download_url,
+            media_mime_type: res.media_mime_type,
             media_filename: res.media_filename,
             content: res.caption || res.media_filename,
             status: 'sent',

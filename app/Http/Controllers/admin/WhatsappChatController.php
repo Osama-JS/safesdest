@@ -11,8 +11,10 @@ use App\Models\Customer;
 use App\Models\Driver;
 use App\Models\Notification;
 use App\Models\Notification_Users;
+use App\Models\Settings;
 use App\Services\Interfaces\WhatsAppServiceInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,7 +22,7 @@ class WhatsappChatController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:view_whatsapp_chat')->only(['index', 'getMessages', 'pollMessages', 'widgetSummary', 'markRead']);
+        $this->middleware('permission:view_whatsapp_chat')->only(['index', 'getMessages', 'pollMessages', 'widgetSummary', 'markRead', 'streamMedia']);
         $this->middleware('permission:send_whatsapp_chat')->only(['sendMessage', 'sendMedia', 'sendTemplate', 'sendOpenChatTemplate', 'startNewChat']);
     }
 
@@ -195,8 +197,11 @@ class WhatsappChatController extends Controller
                     'direction'      => $msg->direction,
                     'message_type'   => $msg->message_type,
                     'content'        => $msg->content,
-                    'media_url'      => $msg->media_url,
-                    'media_filename' => $msg->media_filename,
+                    'media_url'          => $msg->media_url,
+                    'media_proxy_url'    => $msg->media_url ? route('admin.whatsapp-chat.media', ['messageId' => $msg->id]) : null,
+                    'media_download_url' => $msg->media_url ? route('admin.whatsapp-chat.media', ['messageId' => $msg->id, 'download' => 1]) : null,
+                    'media_filename'     => $msg->media_filename,
+                    'media_mime_type'    => $msg->media_mime_type,
                     'status'         => $msg->status,
                     'error_code'     => $msg->error_code,
                     'time'           => $msg->created_at ? $msg->created_at->format('h:i A') : '',
@@ -236,8 +241,11 @@ class WhatsappChatController extends Controller
                     'direction'      => $msg->direction,
                     'message_type'   => $msg->message_type,
                     'content'        => $msg->content,
-                    'media_url'      => $msg->media_url,
-                    'media_filename' => $msg->media_filename,
+                    'media_url'          => $msg->media_url,
+                    'media_proxy_url'    => $msg->media_url ? route('admin.whatsapp-chat.media', ['messageId' => $msg->id]) : null,
+                    'media_download_url' => $msg->media_url ? route('admin.whatsapp-chat.media', ['messageId' => $msg->id, 'download' => 1]) : null,
+                    'media_filename'     => $msg->media_filename,
+                    'media_mime_type'    => $msg->media_mime_type,
                     'status'         => $msg->status,
                     'error_code'     => $msg->error_code,
                     'time'           => $msg->created_at ? $msg->created_at->format('h:i A') : '',
@@ -338,15 +346,132 @@ class WhatsappChatController extends Controller
             ]);
         }
 
+        $sentMsg = is_array($result) ? ($result['message'] ?? null) : null;
+
         return response()->json([
-            'status'         => 'success',
-            'message'        => 'تم إرسال الملف بنجاح.',
-            'media_url'      => $mediaUrl,
-            'media_filename' => $originalFilename,
-            'media_type'     => $mediaType,
-            'caption'        => $caption,
-            'time'           => now()->format('h:i A'),
+            'status'             => 'success',
+            'message'            => 'تم إرسال الملف بنجاح.',
+            'id'                 => $sentMsg?->id,
+            'media_url'          => $mediaUrl,
+            'media_proxy_url'    => $sentMsg ? route('admin.whatsapp-chat.media', ['messageId' => $sentMsg->id]) : $mediaUrl,
+            'media_download_url' => $sentMsg ? route('admin.whatsapp-chat.media', ['messageId' => $sentMsg->id, 'download' => 1]) : $mediaUrl,
+            'media_filename'     => $originalFilename,
+            'media_type'         => $mediaType,
+            'media_mime_type'    => $mime,
+            'caption'            => $caption,
+            'time'               => now()->format('h:i A'),
         ]);
+    }
+
+    /**
+     * Stream or download WhatsApp media directly from its URL without storing inbound files on disk.
+     */
+    public function streamMedia(Request $request, $messageId)
+    {
+        $msg = WhatsappMessage::findOrFail($messageId);
+        if (empty($msg->media_url)) {
+            abort(404, 'لا يوجد رابط وسائط لهذه الرسالة');
+        }
+
+        $url = $msg->media_url;
+        $isDownload = $request->boolean('download');
+        $mime = $msg->media_mime_type ?: 'application/octet-stream';
+
+        // Determine clean download filename
+        $filename = $msg->media_filename;
+        if (empty($filename)) {
+            $ext = match (true) {
+                str_contains($mime, 'jpeg') || str_contains($mime, 'jpg') => 'jpg',
+                str_contains($mime, 'png')  => 'png',
+                str_contains($mime, 'webp') => 'webp',
+                str_contains($mime, 'gif')  => 'gif',
+                str_contains($mime, 'mp4')  => 'mp4',
+                str_contains($mime, 'webm') => 'webm',
+                str_contains($mime, 'ogg') || str_contains($mime, 'opus') => 'ogg',
+                str_contains($mime, 'mpeg') || str_contains($mime, 'mp3')  => 'mp3',
+                str_contains($mime, 'wav')  => 'wav',
+                str_contains($mime, 'pdf')  => 'pdf',
+                default => pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION) ?: match ($msg->message_type) {
+                    'image' => 'jpg',
+                    'video' => 'mp4',
+                    'audio', 'voice', 'ptt' => 'ogg',
+                    default => 'bin',
+                },
+            };
+            $filename = ($msg->message_type ?: 'media') . "_{$msg->id}.{$ext}";
+        }
+
+        // If local public storage file, serve/download directly
+        $storagePrefix = rtrim(url('storage'), '/') . '/';
+        if (str_starts_with($url, $storagePrefix)) {
+            $relative = ltrim(substr($url, strlen($storagePrefix)), '/');
+            $localPath = storage_path('app/public/' . $relative);
+            if (is_file($localPath)) {
+                return $isDownload
+                    ? response()->download($localPath, $filename)
+                    : response()->file($localPath);
+            }
+        }
+
+        // Remote URL (e.g., lookaside.fbsbx.com) — stream in memory with auth token, never saved to disk
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $isMetaHost = str_contains($host, 'fbsbx.com') || str_contains($host, 'facebook.com');
+
+        $tokens = [];
+        if ($isMetaHost) {
+            $cloudToken = trim((string) Settings::getValue('whatsapp_cloud_token', env('WHATSAPP_CLOUD_TOKEN', '')));
+            $saeiKey    = trim((string) Settings::getValue('saei_api_key', env('SAEI_API_KEY', '')));
+            if ($cloudToken !== '') $tokens[] = $cloudToken;
+            if ($saeiKey !== '' && $saeiKey !== $cloudToken) $tokens[] = $saeiKey;
+        }
+        $tokens[] = null; // fallback unauthenticated
+
+        $forwardHeaders = [];
+        if ($request->hasHeader('Range')) {
+            $forwardHeaders['Range'] = $request->header('Range');
+        }
+
+        $upstream = null;
+        foreach ($tokens as $token) {
+            try {
+                $client = Http::timeout(25)->withHeaders($forwardHeaders);
+                if (!app()->isProduction()) {
+                    $client = $client->withoutVerifying();
+                }
+                if ($token) {
+                    $client = $client->withToken($token);
+                }
+                $res = $client->get($url);
+                if ($res->successful() || $res->status() === 206) {
+                    $upstream = $res;
+                    break;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('WhatsApp media proxy fetch failed', ['msg_id' => $msg->id, 'error' => $e->getMessage()]);
+            }
+        }
+
+        if (!$upstream) {
+            return response()->json(['message' => 'تعذر تحميل الوسائط أو انتهت صلاحية الرابط'], 410);
+        }
+
+        $respMime = $upstream->header('Content-Type') ?: $mime;
+        $headers = [
+            'Content-Type'  => $respMime,
+            'Accept-Ranges' => $upstream->header('Accept-Ranges') ?: 'bytes',
+            'Cache-Control' => 'private, max-age=3600',
+        ];
+        if ($contentRange = $upstream->header('Content-Range')) {
+            $headers['Content-Range'] = $contentRange;
+        }
+        if ($isDownload) {
+            $safeName = str_replace(['"', "\r", "\n"], '_', $filename);
+            $headers['Content-Disposition'] = 'attachment; filename="' . $safeName . '"';
+        } else {
+            $headers['Content-Disposition'] = 'inline';
+        }
+
+        return response($upstream->body(), $upstream->status(), $headers);
     }
 
     public function markRead(Request $request, $id, WhatsAppServiceInterface $waService)

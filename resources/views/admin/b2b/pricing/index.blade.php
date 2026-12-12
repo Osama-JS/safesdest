@@ -101,15 +101,15 @@ $(function () {
                         });
                         Swal.fire({
                             icon: 'error',
-                            title: 'Validation Error',
-                            text: 'Please check the highlighted fields.',
+                            title: '{{ __('Validation Error') }}',
+                            text: '{{ __('Please check the highlighted fields.') }}',
                             customClass: { confirmButton: 'btn btn-primary' }
                         });
                     } else {
-                        Swal.fire('خطأ', res.error, 'error');
+                        Swal.fire('{{ __('Error') }}', res.error, 'error');
                     }
                 } else {
-                    Swal.fire('خطأ', res.error || 'Something went wrong', 'error');
+                    Swal.fire('{{ __('Error') }}', res.error || '{{ __('Something went wrong') }}', 'error');
                 }
             });
         });

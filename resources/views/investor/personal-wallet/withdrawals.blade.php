@@ -8,12 +8,12 @@
     {{-- رأس الصفحة --}}
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h4 class="fw-bold mb-1"><i class="ti ti-cash-banknote me-2 text-warning"></i>طلبات سحب العمولات</h4>
+            <h4 class="fw-bold mb-1"><i class="ti ti-cash-banknote me-2 text-warning"></i>{{ __('Commission Withdrawal Requests') }}</h4>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb breadcrumb-style1 mb-0">
                     <li class="breadcrumb-item"><a href="{{ route('investor.dashboard') }}">{{ __('Home') }}</a></li>
                     <li class="breadcrumb-item"><a href="{{ route('investor.personal-wallet') }}">{{ __('Commission Wallet') }}</a></li>
-                    <li class="breadcrumb-item active">طلبات سحب العمولات</li>
+                    <li class="breadcrumb-item active">{{ __('Commission Withdrawal Requests') }}</li>
                 </ol>
             </nav>
         </div>
@@ -65,7 +65,7 @@
                         </div>
                         <h4 class="ms-1 mb-0">{{ $withdrawals->total() }}</h4>
                     </div>
-                    <p class="mb-0 fw-medium text-muted">إجمالي طلبات السحب</p>
+                    <p class="mb-0 fw-medium text-muted">{{ __('Total Withdrawal Requests') }}</p>
                 </div>
             </div>
         </div>
@@ -78,7 +78,7 @@
                         </div>
                         <h4 class="ms-1 mb-0 text-warning">{{ $withdrawals->where('status', 'pending')->count() }}</h4>
                     </div>
-                    <p class="mb-0 fw-medium text-muted">قيد المراجعة والتدقيق</p>
+                    <p class="mb-0 fw-medium text-muted">{{ __('Pending Review and Verification') }}</p>
                 </div>
             </div>
         </div>
@@ -91,7 +91,7 @@
                         </div>
                         <h4 class="ms-1 mb-0 text-success">{{ $withdrawals->where('status', 'approved')->count() }}</h4>
                     </div>
-                    <p class="mb-0 fw-medium text-muted">الطلبات المقبولة والمصروفة</p>
+                    <p class="mb-0 fw-medium text-muted">{{ __('Approved and Disbursed Requests') }}</p>
                 </div>
             </div>
         </div>
@@ -104,7 +104,7 @@
                         </div>
                         <h4 class="ms-1 mb-0 text-danger">{{ $withdrawals->where('status', 'rejected')->count() }}</h4>
                     </div>
-                    <p class="mb-0 fw-medium text-muted">الطلبات المرفوضة</p>
+                    <p class="mb-0 fw-medium text-muted">{{ __('Rejected Requests') }}</p>
                 </div>
             </div>
         </div>
@@ -114,13 +114,13 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header border-bottom py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="card-title mb-0 d-flex align-items-center">
-                <i class="ti ti-list me-2 text-primary"></i> سجل طلبات السحب
+                <i class="ti ti-list me-2 text-primary"></i> {{ __('Withdrawal Requests History') }}
             </h5>
             <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('investor.commission-withdrawals') }}" class="btn btn-sm {{ !request('status') ? 'btn-primary' : 'btn-label-primary' }}">الكل</a>
-                <a href="{{ route('investor.commission-withdrawals', ['status' => 'pending']) }}" class="btn btn-sm {{ request('status') === 'pending' ? 'btn-warning' : 'btn-label-warning' }}">قيد المراجعة</a>
-                <a href="{{ route('investor.commission-withdrawals', ['status' => 'approved']) }}" class="btn btn-sm {{ request('status') === 'approved' ? 'btn-success' : 'btn-label-success' }}">مقبولة</a>
-                <a href="{{ route('investor.commission-withdrawals', ['status' => 'rejected']) }}" class="btn btn-sm {{ request('status') === 'rejected' ? 'btn-danger' : 'btn-label-danger' }}">مرفوضة</a>
+                <a href="{{ route('investor.commission-withdrawals') }}" class="btn btn-sm {{ !request('status') ? 'btn-primary' : 'btn-label-primary' }}">{{ __('All') }}</a>
+                <a href="{{ route('investor.commission-withdrawals', ['status' => 'pending']) }}" class="btn btn-sm {{ request('status') === 'pending' ? 'btn-warning' : 'btn-label-warning' }}">{{ __('Under Review') }}</a>
+                <a href="{{ route('investor.commission-withdrawals', ['status' => 'approved']) }}" class="btn btn-sm {{ request('status') === 'approved' ? 'btn-success' : 'btn-label-success' }}">{{ __('Approved') }}</a>
+                <a href="{{ route('investor.commission-withdrawals', ['status' => 'rejected']) }}" class="btn btn-sm {{ request('status') === 'rejected' ? 'btn-danger' : 'btn-label-danger' }}">{{ __('Rejected') }}</a>
             </div>
         </div>
 
@@ -128,13 +128,13 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="py-3">رقم الطلب</th>
-                        <th class="py-3">تاريخ الطلب</th>
-                        <th class="py-3">المبلغ المطلوب</th>
-                        <th class="py-3">بيانات التحويل</th>
-                        <th class="py-3 text-center">الحالة</th>
-                        <th class="py-3">الإيصال / تفاصيل الصرف</th>
-                        <th class="py-3">ملاحظات / سبب الرفض</th>
+                        <th class="py-3">{{ __('Request #') }}</th>
+                        <th class="py-3">{{ __('Request Date') }}</th>
+                        <th class="py-3">{{ __('Requested Amount') }}</th>
+                        <th class="py-3">{{ __('Transfer Details') }}</th>
+                        <th class="py-3 text-center">{{ __('Status') }}</th>
+                        <th class="py-3">{{ __('Receipt / Disbursement Details') }}</th>
+                        <th class="py-3">{{ __('Notes / Rejection Reason') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -147,11 +147,11 @@
                         </td>
                         <td>
                             <strong class="text-primary fs-6">{{ number_format($withdrawal->amount, 2) }}</strong>
-                            <small class="text-muted">ر.س</small>
+                            <small class="text-muted">{{ __('SAR') }}</small>
                         </td>
                         <td>
                             @if($withdrawal->bank_name || $withdrawal->iban_number)
-                                <div class="fw-medium small">{{ $withdrawal->bank_name ?: 'غير محدد' }}</div>
+                                <div class="fw-medium small">{{ $withdrawal->bank_name ?: __('Not specified') }}</div>
                                 <div class="text-muted font-monospace small" style="font-size: 0.78rem;">{{ $withdrawal->iban_number ?: $withdrawal->account_number }}</div>
                                 @if($withdrawal->account_holder)
                                     <small class="text-muted">{{ $withdrawal->account_holder }}</small>
@@ -163,19 +163,19 @@
                         <td class="text-center">
                             @if($withdrawal->status === 'pending')
                                 <span class="badge bg-label-warning px-3 py-2">
-                                    <i class="ti ti-clock me-1"></i> قيد المراجعة
+                                    <i class="ti ti-clock me-1"></i> {{ __('Under Review') }}
                                 </span>
                             @elseif($withdrawal->status === 'processing')
                                 <span class="badge bg-label-info px-3 py-2">
-                                    <i class="ti ti-refresh me-1"></i> قيد التحويل البنكي
+                                    <i class="ti ti-refresh me-1"></i> {{ __('Bank Transfer in Progress') }}
                                 </span>
                             @elseif($withdrawal->status === 'approved')
                                 <span class="badge bg-label-success px-3 py-2">
-                                    <i class="ti ti-check me-1"></i> مقبول ومصروف
+                                    <i class="ti ti-check me-1"></i> {{ __('Approved and Disbursed') }}
                                 </span>
                             @elseif($withdrawal->status === 'rejected')
                                 <span class="badge bg-label-danger px-3 py-2">
-                                    <i class="ti ti-x me-1"></i> مرفوض
+                                    <i class="ti ti-x me-1"></i> {{ __('Rejected') }}
                                 </span>
                             @else
                                 <span class="badge bg-label-secondary px-3 py-2">{{ $withdrawal->status }}</span>
@@ -184,13 +184,13 @@
                         <td>
                             @if($withdrawal->receipt_image)
                                 <button type="button" class="btn btn-sm btn-label-info" onclick="viewReceipt('{{ $withdrawal->receipt_url }}')">
-                                    <i class="ti ti-file-certificate me-1"></i> عرض الإيصال
+                                    <i class="ti ti-file-certificate me-1"></i> {{ __('View Receipt') }}
                                 </button>
                                 @if($withdrawal->processed_at)
-                                    <div class="small text-muted mt-1">تاريخ الصرف: {{ $withdrawal->processed_at->format('Y-m-d') }}</div>
+                                    <div class="small text-muted mt-1">{{ __('Disbursement Date:') }} {{ $withdrawal->processed_at->format('Y-m-d') }}</div>
                                 @endif
                             @elseif($withdrawal->status === 'approved')
-                                <span class="badge bg-label-success">تم الصرف</span>
+                                <span class="badge bg-label-success">{{ __('Disbursed') }}</span>
                             @else
                                 <span class="text-muted small">—</span>
                             @endif
@@ -198,13 +198,13 @@
                         <td>
                             @if($withdrawal->status === 'rejected' && $withdrawal->rejection_reason)
                                 <div class="alert alert-danger py-1 px-2 mb-0 small" style="border-radius: 6px;">
-                                    <strong><i class="ti ti-alert-triangle me-1"></i>سبب الرفض:</strong>
+                                    <strong><i class="ti ti-alert-triangle me-1"></i>{{ __('Rejection Reason:') }}</strong>
                                     <div>{{ $withdrawal->rejection_reason }}</div>
                                 </div>
                             @elseif($withdrawal->admin_notes)
                                 <span class="small text-muted">{{ $withdrawal->admin_notes }}</span>
                             @elseif($withdrawal->investor_notes)
-                                <span class="small text-muted">ملاحظتك: {{ $withdrawal->investor_notes }}</span>
+                                <span class="small text-muted">{{ __('Your Note:') }} {{ $withdrawal->investor_notes }}</span>
                             @else
                                 <span class="text-muted small">—</span>
                             @endif
@@ -215,10 +215,10 @@
                         <td colspan="7" class="text-center py-5">
                             <div class="text-muted">
                                 <i class="ti ti-files-off display-3 text-light mb-3"></i>
-                                <h5>لا توجد طلبات سحب عمولات مسجلة حالياً</h5>
-                                <p class="mb-3">يمكنك تقديم طلب لسحب مبالغ من عمولاتك المتاحة مباشرة من صفحة محفظة العمولات.</p>
+                                <h5>{{ __('No commission withdrawal requests recorded currently') }}</h5>
+                                <p class="mb-3">{{ __('You can submit a request to withdraw amounts from your available commissions directly from the Commission Wallet page.') }}</p>
                                 <a href="{{ route('investor.personal-wallet') }}" class="btn btn-primary btn-sm">
-                                    <i class="ti ti-wallet me-1"></i> الذهاب لمحفظة العمولات
+                                    <i class="ti ti-wallet me-1"></i> {{ __('Go to Commission Wallet') }}
                                 </a>
                             </div>
                         </td>
@@ -242,7 +242,7 @@
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title d-flex align-items-center">
                         <i class="ti ti-file-certificate text-success me-2 ti-md"></i>
-                        إيصال تحويل السحب
+                        {{ __('Withdrawal Transfer Receipt') }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -251,9 +251,9 @@
                 </div>
                 <div class="modal-footer border-top">
                     <a href="#" id="downloadReceiptBtn" class="btn btn-primary" download>
-                        <i class="ti ti-download me-1"></i> تحميل الإيصال
+                        <i class="ti ti-download me-1"></i> {{ __('Download Receipt') }}
                     </a>
-                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
                 </div>
             </div>
         </div>
@@ -264,7 +264,7 @@
         $availWithdrawable = (float) ($personalWallet?->withdrawable_balance ?? 0);
         $investorIban = trim($investor->iban_number ?: ($investor->account_number ?: ''));
         $saudiBankInfo = $investorIban ? \App\Services\HyperPayPayoutService::getSaudiBankInfoFromIban($investorIban) : null;
-        $investorBankName = $investor->bank_name ?: ($saudiBankInfo['name'] ?? 'غير محدد');
+        $investorBankName = $investor->bank_name ?: ($saudiBankInfo['name'] ?? __('Not specified'));
         $investorBeneficiary = $investor->beneficiary_name ?: $investor->name;
         $hasBankDetails = !empty($investorIban);
     @endphp
@@ -274,7 +274,7 @@
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title d-flex align-items-center">
                         <i class="ti ti-cash-banknote text-warning me-2 ti-md"></i>
-                        طلب سحب من محفظة العمولات
+                        {{ __('Commission Wallet Withdrawal Request') }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -385,7 +385,14 @@
 @endsection
 
 @section('page-script')
+@php
+    $investorWithdrawalsTranslations = [
+        'previewNotAvailable' => __('File preview not available'),
+        'downloadToView' => __('Please download the file to view it.'),
+    ];
+@endphp
 <script>
+    const T = @json($investorWithdrawalsTranslations);
     function viewReceipt(url) {
         const modalBody = document.getElementById('receiptPreviewBody');
         const downloadBtn = document.getElementById('downloadReceiptBtn');
@@ -402,8 +409,8 @@
             modalBody.innerHTML = `
                 <div class="py-5">
                     <i class="ti ti-file-text display-1 text-muted mb-3"></i>
-                    <h5>المعاينة غير متاحة لهذا الملف</h5>
-                    <p class="text-muted">يرجى تحميل الملف للاطلاع عليه.</p>
+                    <h5>${T.previewNotAvailable}</h5>
+                    <p class="text-muted">${T.downloadToView}</p>
                 </div>`;
         }
 

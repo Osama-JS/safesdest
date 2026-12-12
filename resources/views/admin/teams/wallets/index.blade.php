@@ -418,34 +418,34 @@
                                                         input.name = '';
                                                     }
                                                 ">
-                                                        <optgroup label="رموز البنك الأهلي السعودي المعتمدة (SNB Purpose Codes - الموصى بها)">
-                                                            <option value="BA" selected>BA - رواتب ومستحقات عاملين (Payroll - المعتمد للرواتب)</option>
-                                                            <option value="BC">BC - مصاريف تشغيلية (Operating Expenses)</option>
-                                                            <option value="BD">BD - حوافز وبدلات (Incentives and Allowances)</option>
-                                                            <option value="BB">BB - شراء بضائع وخدمات (Buying Goods)</option>
-                                                            <option value="BF">BF - تسوية مطالبات (Claims)</option>
-                                                            <option value="BE">BE - توزيع أرباح (Dividends)</option>
+                                                        <optgroup label="{{ __('Approved SNB Purpose Codes (Recommended)') }}">
+                                                            <option value="BA" selected>{{ __('BA - Payroll & Employee Dues (Approved for Salaries)') }}</option>
+                                                            <option value="BC">{{ __('BC - Operating Expenses') }}</option>
+                                                            <option value="BD">{{ __('BD - Incentives and Allowances') }}</option>
+                                                            <option value="BB">{{ __('BB - Buying Goods and Services') }}</option>
+                                                            <option value="BF">{{ __('BF - Claims Settlement') }}</option>
+                                                            <option value="BE">{{ __('BE - Dividends Distribution') }}</option>
                                                         </optgroup>
-                                                        <optgroup label="رموز مؤسسة النقد القياسية (SAMA / ISO 20022)">
-                                                            <option value="SALA">SALA - رواتب ومسيرات (Salary / Payroll)</option>
-                                                            <option value="COMM">COMM - عمولات وأتعاب (Commission)</option>
-                                                            <option value="OTHR">OTHR - مدفوعات أخرى (Other Payments)</option>
-                                                            <option value="GDSV">GDSV - سلع وخدمات (Goods & Services)</option>
-                                                            <option value="SUPP">SUPP - مستحقات موردين وشركاء (Supplier Payment)</option>
-                                                            <option value="BONU">BONU - مكافآت وبدلات (Bonus)</option>
-                                                            <option value="DIVI">DIVI - توزيعات أرباح (Dividends)</option>
-                                                            <option value="INVS">INVS - عوائد استثمارية (Investment)</option>
+                                                        <optgroup label="{{ __('SAMA / ISO 20022 Standard Codes') }}">
+                                                            <option value="SALA">{{ __('SALA - Salary / Payroll') }}</option>
+                                                            <option value="COMM">{{ __('COMM - Commission & Fees') }}</option>
+                                                            <option value="OTHR">{{ __('OTHR - Other Payments') }}</option>
+                                                            <option value="GDSV">{{ __('GDSV - Goods & Services') }}</option>
+                                                            <option value="SUPP">{{ __('SUPP - Supplier & Partner Payments') }}</option>
+                                                            <option value="BONU">{{ __('BONU - Bonuses & Allowances') }}</option>
+                                                            <option value="DIVI">{{ __('DIVI - Dividends') }}</option>
+                                                            <option value="INVS">{{ __('INVS - Investment Returns') }}</option>
                                                         </optgroup>
-                                                        <optgroup label="الرموز الرقمية (HyperSplits Sandbox)">
-                                                            <option value="10">10 - تحويل رواتب ومستحقات (Salary Transfer)</option>
-                                                            <option value="11">11 - تسوية عامة (Settlement / Payout)</option>
+                                                        <optgroup label="{{ __('Numeric Codes (HyperSplits Sandbox)') }}">
+                                                            <option value="10">{{ __('10 - Salary Transfer') }}</option>
+                                                            <option value="11">{{ __('11 - General Settlement / Payout') }}</option>
                                                         </optgroup>
-                                                        <option value="custom">✏️ إدخال رمز مخصص يدوي (Custom Code)...</option>
+                                                        <option value="custom">✏️ {{ __('Enter Custom Code...') }}</option>
                                                     </select>
                                                     <div class="custom-purpose-box mt-2" style="display: none;">
-                                                        <input type="text" class="form-control custom-purpose-text" placeholder="اكتب رمز الغرض المطلوب من البنك (مثال: BA أو SALA أو BC)">
+                                                        <input type="text" class="form-control custom-purpose-text" placeholder="{{ __('Enter bank purpose code (e.g., BA, SALA, or BC)') }}">
                                                     </div>
-                                                <small class="text-muted d-block mt-1">اختر الرمز المعتمد في بوابة هايبرباي الخاصة بحسابكم (الافتراضي: 11 أو SALA أو 10)</small>
+                                                <small class="text-muted d-block mt-1">{{ __('Choose the approved code in your HyperPay portal (default: 11, SALA, or 10)') }}</small>
                                             </div>
                                         </div>
 
@@ -594,23 +594,18 @@
 
                                                     <select name="bank_name" id="teamBankName" class="form-select">
                                                         <option value="">{{ __('Select Bank') }}</option>
-                                                        <option value="البنك الأهلي السعودي">البنك الأهلي السعودي
-                                                        </option>
-                                                        <option value="بنك الراجحي">بنك الراجحي</option>
-                                                        <option value="بنك الرياض">بنك الرياض</option>
-                                                        <option value="البنك السعودي للاستثمار">البنك السعودي
-                                                            للاستثمار</option>
-                                                        <option value="البنك السعودي الفرنسي">البنك السعودي
-                                                            الفرنسي</option>
-                                                        <option value="البنك السعودي البريطاني">البنك السعودي
-                                                            البريطاني (ساب)</option>
-                                                        <option value="بنك العربي الوطني">بنك العربي الوطني
-                                                        </option>
-                                                        <option value="بنك سامبا">بنك سامبا</option>
-                                                        <option value="البنك الأول">البنك الأول</option>
-                                                        <option value="بنك الجزيرة">بنك الجزيرة</option>
-                                                        <option value="بنك الإنماء">بنك الإنماء</option>
-                                                        <option value="البنك العربي">البنك العربي</option>
+                                                        <option value="البنك الأهلي السعودي">{{ __('Saudi National Bank') }}</option>
+                                                        <option value="بنك الراجحي">{{ __('Al Rajhi Bank') }}</option>
+                                                        <option value="بنك الرياض">{{ __('Riyad Bank') }}</option>
+                                                        <option value="البنك السعودي للاستثمار">{{ __('Saudi Investment Bank') }}</option>
+                                                        <option value="البنك السعودي الفرنسي">{{ __('Banque Saudi Fransi') }}</option>
+                                                        <option value="البنك السعودي البريطاني">{{ __('Saudi British Bank (SABB)') }}</option>
+                                                        <option value="بنك العربي الوطني">{{ __('Arab National Bank') }}</option>
+                                                        <option value="بنك سامبا">{{ __('Samba Bank') }}</option>
+                                                        <option value="البنك الأول">{{ __('Alawwal Bank') }}</option>
+                                                        <option value="بنك الجزيرة">{{ __('Bank AlJazira') }}</option>
+                                                        <option value="بنك الإنماء">{{ __('Alinma Bank') }}</option>
+                                                        <option value="البنك العربي">{{ __('Arab Bank') }}</option>
                                                         <option value="other">{{ __('Other') }}</option>
                                                     </select>
                                                     <input type="text" class="form-control mt-2" id="teamCustomBankName"
@@ -685,7 +680,7 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label" for="teamNotes">{{ __('Notes') }}</label>
-                                                <textarea type="text" class="form-control" id="teamNotes" name="notes" placeholder="Notes" maxlength="1000"></textarea>
+                                                <textarea type="text" class="form-control" id="teamNotes" name="notes" placeholder="{{ __('Notes') }}" maxlength="1000"></textarea>
                                                 <span class="notes-error text-danger text-error"></span>
                                             </div>
 

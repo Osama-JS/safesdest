@@ -359,7 +359,43 @@
 @endsection
 
 @section('page-script')
+@php
+    $mtahdLogsTranslations = [
+        'rangeSeparator' => __('to'),
+        'dealCopied' => __('Deal number copied'),
+        'noRequestPayload' => __('No request payload (Null)'),
+        'noResponsePayload' => __('No response payload (Null)'),
+        'responseCopied' => __('API response copied'),
+        'queryingTitle' => __('Querying...'),
+        'queryingDeal' => __('Querying deal :deal from Amnn platform'),
+        'queryResult' => __('Query Result'),
+        'queryFailed' => __('Query Failed'),
+        'unableToQueryDeal' => __('Unable to query deal'),
+        'mtahdConnectionFailed' => __('Failed to connect to Mtahd platform'),
+        'confirmReleaseTitle' => __('Are you sure you want to release the escrow?'),
+        'confirmReleaseText' => __('The reserved funds for deal :deal will be released and disbursed immediately to the seller/carrier!'),
+        'confirmReleaseBtn' => __('Yes, release the escrow'),
+        'releasingTitle' => __('Releasing escrow...'),
+        'releasedSuccessTitle' => __('Released Successfully'),
+        'releasedSuccessText' => __('Financial escrow released on Amnn platform'),
+        'releaseFailedTitle' => __('Release Failed'),
+        'unableToRelease' => __('Unable to release escrow'),
+        'connectionError' => __('An error occurred while connecting'),
+        'cancelDealTitle' => __('Cancel Deal & Refund Escrow'),
+        'cancelDealText' => __('Enter reason for cancelling deal :deal:'),
+        'cancelReasonPlaceholder' => __('Write the cancellation reason here...'),
+        'confirmCancelBtn' => __('Confirm Cancellation'),
+        'cancelBackBtn' => __('Back'),
+        'reasonRequired' => __('Please enter a cancellation reason!'),
+        'cancellingTitle' => __('Cancelling...'),
+        'cancelledSuccessTitle' => __('Cancelled Successfully'),
+        'cancelledSuccessText' => __('Deal cancelled and escrow refunded'),
+        'cancelFailedTitle' => __('Cancellation Failed'),
+        'unableToCancel' => __('Unable to cancel deal'),
+    ];
+@endphp
 <script>
+    const T = @json($mtahdLogsTranslations);
     document.addEventListener('DOMContentLoaded', function () {
         // Flatpickr Date Range Picker
         let fromDate = '', toDate = '';
@@ -367,7 +403,7 @@
             mode: 'range',
             dateFormat: 'Y-m-d',
             locale: {
-                rangeSeparator: ' إلى '
+                rangeSeparator: ' ' + T.rangeSeparator + ' '
             },
             onClose: function (selectedDates, dateStr, instance) {
                 if (selectedDates.length === 2) {
@@ -408,7 +444,7 @@
                     name: 'deal_number',
                     render: function (data) {
                         if (!data || data === '-') return '<span class="text-muted">-</span>';
-                        return `<span class="badge bg-label-dark font-monospace copy-btn" title="{{ __('انقر للنسخ') }}" onclick="navigator.clipboard.writeText('${data}'); Swal.fire({toast: true, position: 'top-end', icon: 'success', title: 'تم نسخ رقم الصفقة', showConfirmButton: false, timer: 1500});"><i class="ti ti-copy ti-xs me-1"></i>${data}</span>`;
+                        return `<span class="badge bg-label-dark font-monospace copy-btn" title="{{ __('انقر للنسخ') }}" onclick="navigator.clipboard.writeText('${data}'); Swal.fire({toast: true, position: 'top-end', icon: 'success', title: ${JSON.stringify(T.dealCopied)}, showConfirmButton: false, timer: 1500});"><i class="ti ti-copy ti-xs me-1"></i>${data}</span>`;
                     }
                 },
                 {
@@ -529,8 +565,8 @@
                         $('#modal_error_box').addClass('d-none');
                     }
 
-                    $('#modal_request_payload').text(log.request_payload ? JSON.stringify(log.request_payload, null, 2) : 'لا توجد بيانات مرسلة (Null)');
-                    $('#modal_response_payload').text(log.response_payload ? JSON.stringify(log.response_payload, null, 2) : 'لا توجد استجابة (Null)');
+                    $('#modal_request_payload').text(log.request_payload ? JSON.stringify(log.request_payload, null, 2) : T.noRequestPayload);
+                    $('#modal_response_payload').text(log.response_payload ? JSON.stringify(log.response_payload, null, 2) : T.noResponsePayload);
 
                     $('#logDetailsModal').modal('show');
                 } else {
@@ -551,7 +587,7 @@
         $('#btn_copy_response').on('click', function () {
             const text = $('#modal_response_payload').text();
             navigator.clipboard.writeText(text);
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم نسخ استجابة الـ API', showConfirmButton: false, timer: 1500 });
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: T.responseCopied, showConfirmButton: false, timer: 1500 });
         });
 
         // Live Check Deal Status from Amnn API
@@ -559,8 +595,8 @@
             const dealNumber = $(this).data('deal');
 
             Swal.fire({
-                title: 'جاري الاستعلام...',
-                text: `الاستعلام عن الصفقة ${dealNumber} من منصة أمن`,
+                title: T.queryingTitle,
+                text: T.queryingDeal.replace(':deal', dealNumber),
                 allowOutsideClick: false,
                 didOpen: () => { Swal.showLoading(); }
             });
@@ -569,15 +605,15 @@
                 if (res.status) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'نتيجة الاستعلام',
+                        title: T.queryResult,
                         html: `<div class="text-start"><pre class="json-viewer">${JSON.stringify(res.data, null, 2)}</pre></div>`,
                         customClass: { confirmButton: 'btn btn-primary' }
                     });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'فشل الاستعلام', text: res.error || 'تعذر الاستعلام عن الصفقة' });
+                    Swal.fire({ icon: 'error', title: T.queryFailed, text: res.error || T.unableToQueryDeal });
                 }
             }).fail(function () {
-                Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: 'فشل الاتصال بمنصة متعهد' });
+                Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: T.mtahdConnectionFailed });
             });
         });
 
@@ -586,27 +622,27 @@
             const dealNumber = $(this).data('deal');
 
             Swal.fire({
-                title: 'هل أنت متأكد من تحرير الضمان؟',
-                text: `سيتم تحرير وصرف المبالغ المحجوزة للصفقة ${dealNumber} فوراً للبائع/الناقل!`,
+                title: T.confirmReleaseTitle,
+                text: T.confirmReleaseText.replace(':deal', dealNumber),
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'نعم، قم بتحرير الضمان',
+                confirmButtonText: T.confirmReleaseBtn,
                 cancelButtonText: '{{ __('Cancel') }}',
                 customClass: { confirmButton: 'btn btn-success me-2', cancelButton: 'btn btn-label-secondary' },
                 buttonsStyling: false
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({ title: 'جاري تنفيذ التحرير...', didOpen: () => { Swal.showLoading(); } });
+                    Swal.fire({ title: T.releasingTitle, didOpen: () => { Swal.showLoading(); } });
 
                     $.post(`{{ url('admin/mtahd-deals') }}/${dealNumber}/release`, { _token: '{{ csrf_token() }}' }, function (res) {
                         if (res.status) {
-                            Swal.fire({ icon: 'success', title: 'تم التحرير بنجاح', text: res.message || 'تم تحرير الضمان المالي في منصة أمن' });
+                            Swal.fire({ icon: 'success', title: T.releasedSuccessTitle, text: res.message || T.releasedSuccessText });
                             table.ajax.reload(null, false);
                         } else {
-                            Swal.fire({ icon: 'error', title: 'فشل التحرير', text: res.error || 'تعذر تحرير الضمان' });
+                            Swal.fire({ icon: 'error', title: T.releaseFailedTitle, text: res.error || T.unableToRelease });
                         }
                     }).fail(function () {
-                        Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: 'حدث خطأ أثناء الاتصال' });
+                        Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: T.connectionError });
                     });
                 }
             });
@@ -617,33 +653,33 @@
             const dealNumber = $(this).data('deal');
 
             Swal.fire({
-                title: 'إلغاء الصفقة واسترداد الضمان',
-                text: `أدخل سبب إلغاء الصفقة ${dealNumber}:`,
+                title: T.cancelDealTitle,
+                text: T.cancelDealText.replace(':deal', dealNumber),
                 input: 'textarea',
-                inputPlaceholder: 'اكتب سبب الإلغاء هنا...',
+                inputPlaceholder: T.cancelReasonPlaceholder,
                 showCancelButton: true,
-                confirmButtonText: 'تأكيد الإلغاء',
-                cancelButtonText: 'تراجع',
+                confirmButtonText: T.confirmCancelBtn,
+                cancelButtonText: T.cancelBackBtn,
                 customClass: { confirmButton: 'btn btn-danger me-2', cancelButton: 'btn btn-label-secondary' },
                 buttonsStyling: false,
                 inputValidator: (value) => {
                     if (!value) {
-                        return 'يرجى كتابة سبب الإلغاء!';
+                        return T.reasonRequired;
                     }
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({ title: 'جاري الإلغاء...', didOpen: () => { Swal.showLoading(); } });
+                    Swal.fire({ title: T.cancellingTitle, didOpen: () => { Swal.showLoading(); } });
 
                     $.post(`{{ url('admin/mtahd-deals') }}/${dealNumber}/cancel`, { _token: '{{ csrf_token() }}', reason: result.value }, function (res) {
                         if (res.status) {
-                            Swal.fire({ icon: 'success', title: 'تم الإلغاء بنجاح', text: res.message || 'تم إلغاء الصفقة واسترداد الضمان' });
+                            Swal.fire({ icon: 'success', title: T.cancelledSuccessTitle, text: res.message || T.cancelledSuccessText });
                             table.ajax.reload(null, false);
                         } else {
-                            Swal.fire({ icon: 'error', title: 'فشل الإلغاء', text: res.error || 'تعذر إلغاء الصفقة' });
+                            Swal.fire({ icon: 'error', title: T.cancelFailedTitle, text: res.error || T.unableToCancel });
                         }
                     }).fail(function () {
-                        Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: 'حدث خطأ أثناء الاتصال' });
+                        Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: T.connectionError });
                     });
                 }
             });

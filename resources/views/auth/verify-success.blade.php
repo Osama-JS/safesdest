@@ -8,7 +8,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Verify Email')
+@section('title', __('Verify Email'))
 
 @section('page-style')
     <!-- Page -->
@@ -31,13 +31,12 @@
                     </div>
                     <!-- /Logo -->
                     <div class="container py-5 text-center">
-                        <h2 class="text-success mb-3">Email Verified Successfully 🎉</h2>
-                        <p class="lead">Thank you! Your email has been successfully verified. You can now log in and start
-                            using your account.</p>
+                        <h2 class="text-success mb-3">{{ __('Email Verified Successfully') }} 🎉</h2>
+                        <p class="lead">{{ __('Thank you! Your email has been successfully verified. You can now log in and start using your account.') }}</p>
                     </div>
 
                     <a class="btn btn-primary w-100 my-6" href="{{ url('/login') }}">
-                        Go to Login Page
+                        {{ __('Go to Login Page') }}
                     </a>
                     @if (session('status'))
                         <div class="alert alert-success">

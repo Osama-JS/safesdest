@@ -171,7 +171,7 @@
         window.driverExtraColumns = {};
         @if(isset($driverExtraFields) && count($driverExtraFields) > 0)
             @foreach($driverExtraFields as $field)
-                window.driverExtraColumns['driver_extra:{{ $field->id }}'] = { name: '{{ $field->label }} (سائق)', required: false };
+                window.driverExtraColumns['driver_extra:{{ $field->id }}'] = { name: '{{ $field->label }} ({{ __('Driver') }})', required: false };
             @endforeach
         @endif
 

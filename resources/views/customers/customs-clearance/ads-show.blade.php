@@ -709,14 +709,14 @@
                 <div>
                     <h2 class="mb-2">
                         <i class="ti ti-speakerphone me-2"></i>
-                        Customs Clearance Advertisement Details
+                        {{ __('Customs Clearance Advertisement Details') }}
                     </h2>
-                    <p class="mb-0 opacity-75">View Customs Clearance details and submit your offer</p>
+                    <p class="mb-0 opacity-75">{{ __('View Customs Clearance details and submit your offer') }}</p>
                 </div>
                 <div class="d-flex gap-2">
                     <a href="" class="btn btn-outline-secondary">
                         <i class="ti ti-arrow-left me-1"></i>
-                        Back to Ads
+                        {{ __('Back to Ads') }}
                     </a>
 
                 </div>
@@ -748,10 +748,10 @@
                                                 <small class="text-muted d-block">{{ __('Price') }}</small>
                                                 <div class="fw-bold text-success fs-5">
                                                   @if ($ad->total_price > 0)
-                                                    {{ number_format($ad->total_price, 0) }} <small>SAR</small>
+                                                    {{ number_format($ad->total_price, 0) }} <small>{{ __('SAR') }}</small>
 
                                                     @else
-                                                    <span class="text-muted">Not specified</span>
+                                                    <span class="text-muted">{{ __('Not specified') }}</span>
                                                   @endif
 
                                                 </div>
@@ -958,7 +958,7 @@
                     <div class="card-body p-0" id="offers-container">
                         <div class="text-center text-muted p-5">
                             <i class="ti ti-loader-2 fs-2 mb-3 text-primary"></i>
-                            <p class="mb-0">Loading offers...</p>
+                            <p class="mb-0">{{ __('Loading offers...') }}</p>
                         </div>
                     </div>
                 </div>

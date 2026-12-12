@@ -206,7 +206,7 @@
             </div>
             <span class="logo-name">
                 @if(in_array($payment->payment_method ?? '', ['mtahd', 'mtahd_escrow']))
-                    SafeDest · متعهد (ضمان مالي)
+                    {{ __('SafeDest · Contractor (Escrow)') }}
                 @else
                     SafeDest Pay
                 @endif

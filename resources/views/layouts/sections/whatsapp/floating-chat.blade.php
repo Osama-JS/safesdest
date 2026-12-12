@@ -7,15 +7,15 @@
         <div class="d-flex align-items-center gap-2">
             <span class="whatsapp-toast-avatar" id="whatsapp-toast-avatar">💬</span>
             <div class="whatsapp-toast-content">
-                <strong id="whatsapp-toast-title">رسالة جديدة</strong>
+                <strong id="whatsapp-toast-title">{{ __('New Message') }}</strong>
                 <p id="whatsapp-toast-body" class="mb-0 text-truncate"></p>
             </div>
-            <button type="button" class="btn-close btn-close-white btn-sm ms-auto" id="whatsapp-toast-close" aria-label="Close"></button>
+            <button type="button" class="btn-close btn-close-white btn-sm ms-auto" id="whatsapp-toast-close" aria-label="{{ __('Close') }}"></button>
         </div>
     </div>
 
     <!-- Draggable Floating Action Button (FAB) -->
-    <div id="whatsapp-floating-fab" class="whatsapp-floating-fab" title="محادثات واتساب الفورية (اضغط للفتح أو اسحب للتحريك)">
+    <div id="whatsapp-floating-fab" class="whatsapp-floating-fab" title="{{ __('Instant WhatsApp Chats (Click to open or drag to move)') }}">
         <div class="whatsapp-fab-pulse" id="whatsapp-fab-pulse"></div>
         <div class="whatsapp-fab-inner">
             <svg class="whatsapp-fab-icon" viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
@@ -33,24 +33,24 @@
                 <i class="ti ti-grip-vertical text-white opacity-75 whatsapp-drag-icon"></i>
                 <div class="whatsapp-header-brand d-flex align-items-center gap-2">
                     <span class="whatsapp-header-dot"></span>
-                    <h6 class="mb-0 text-white fw-bold">محادثات واتساب الفورية</h6>
+                    <h6 class="mb-0 text-white fw-bold">{{ __('Instant WhatsApp Chats') }}</h6>
                     <span class="badge bg-white text-success rounded-pill fw-bold ms-1" id="whatsapp-window-unread-badge">0</span>
                 </div>
             </div>
             <div class="whatsapp-header-actions d-flex align-items-center gap-1">
-                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-refresh" title="تحديث المحادثات">
+                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-refresh" title="{{ __('Refresh Chats') }}">
                     <i class="ti ti-refresh ti-xs"></i>
                 </button>
-                <a href="{{ route('admin.whatsapp-chat.index') }}" target="_blank" class="btn btn-sm btn-icon text-white rounded-circle" title="فتح في صفحة كاملة">
+                <a href="{{ route('admin.whatsapp-chat.index') }}" target="_blank" class="btn btn-sm btn-icon text-white rounded-circle" title="{{ __('Open in full page') }}">
                     <i class="ti ti-external-link ti-xs"></i>
                 </a>
-                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-compact" title="تصغير النافذة (وضع شاشات الجوال/العرض المصغر)">
+                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-compact" title="{{ __('Minimize window (Mobile/Compact mode)') }}">
                     <i class="ti ti-device-mobile ti-xs"></i>
                 </button>
-                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-maximize" title="تكبير / استعادة">
+                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-maximize" title="{{ __('Maximize / Restore') }}">
                     <i class="ti ti-arrows-maximize ti-xs"></i>
                 </button>
-                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-close" title="إغلاق">
+                <button type="button" class="btn btn-sm btn-icon text-white rounded-circle" id="whatsapp-window-close" title="{{ __('Close') }}">
                     <i class="ti ti-x ti-xs"></i>
                 </button>
             </div>
@@ -64,16 +64,16 @@
                 <div class="p-2 border-bottom bg-white">
                     <div class="input-group input-group-merge input-group-sm mb-2">
                         <span class="input-group-text"><i class="ti ti-search ti-xs"></i></span>
-                        <input type="text" class="form-control" id="whatsapp-widget-search" placeholder="بحث بالاسم أو الرقم...">
+                        <input type="text" class="form-control" id="whatsapp-widget-search" placeholder="{{ __('Search by name or number...') }}">
                         <button class="btn btn-outline-secondary btn-sm d-none" type="button" id="whatsapp-widget-search-clear">
                             <i class="ti ti-x ti-xs"></i>
                         </button>
                     </div>
                     <div class="d-flex gap-1 overflow-auto whatsapp-filters-bar pb-1">
-                        <button type="button" class="btn btn-xs btn-primary rounded-pill flex-shrink-0 active filter-btn" data-filter="all">الكل</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill flex-shrink-0 filter-btn" data-filter="unread">غير المقروء</button>
+                        <button type="button" class="btn btn-xs btn-primary rounded-pill flex-shrink-0 active filter-btn" data-filter="all">{{ __('All') }}</button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill flex-shrink-0 filter-btn" data-filter="unread">{{ __('Unread') }}</button>
                         <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill flex-shrink-0 filter-btn" data-filter="customers">{{ __('Customers') }}</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill flex-shrink-0 filter-btn" data-filter="drivers">السائقين</button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill flex-shrink-0 filter-btn" data-filter="drivers">{{ __('Drivers') }}</button>
                     </div>
                 </div>
 
@@ -81,7 +81,7 @@
                 <div class="whatsapp-conversations-list" id="whatsapp-widget-conversations-list">
                     <div class="text-center py-4 text-muted" id="whatsapp-conversations-loading">
                         <div class="spinner-border spinner-border-sm text-success" role="status"></div>
-                        <p class="mt-2 mb-0 small">جاري تحميل المحادثات...</p>
+                        <p class="mt-2 mb-0 small">{{ __('Loading conversations...') }}</p>
                     </div>
                 </div>
             </div>
@@ -93,8 +93,8 @@
                     <div class="whatsapp-empty-icon mb-3">
                         <i class="ti ti-brand-whatsapp text-success" style="font-size: 3.5rem;"></i>
                     </div>
-                    <h6 class="fw-bold mb-1">حدد محادثة للبدء</h6>
-                    <p class="text-muted small mb-0">اختر من قائمة المحادثات على اليمين للمراسلة الفورية وقراءة الردود.</p>
+                    <h6 class="fw-bold mb-1">{{ __('Select a conversation to start') }}</h6>
+                    <p class="text-muted small mb-0">{{ __('Choose from the conversations list to message instantly and read replies.') }}</p>
                 </div>
 
                 <!-- Active Chat Container (Hidden until conversation clicked) -->
@@ -103,26 +103,26 @@
                     <div class="whatsapp-chat-header p-2 border-bottom bg-white d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2">
                             <!-- Back Button for Mobile view / Compact Mode -->
-                            <button type="button" class="btn btn-sm btn-icon btn-text-secondary rounded-circle whatsapp-back-btn" id="whatsapp-mobile-back" title="الرجوع لقائمة المحادثات">
+                            <button type="button" class="btn btn-sm btn-icon btn-text-secondary rounded-circle whatsapp-back-btn" id="whatsapp-mobile-back" title="{{ __('Back to conversations list') }}">
                                 <i class="ti ti-arrow-right"></i>
                             </button>
                             <div class="whatsapp-user-avatar" id="whatsapp-active-avatar">
                                 <span class="avatar-initials bg-label-success rounded-circle">👤</span>
                             </div>
                             <div>
-                                <h6 class="mb-0 fw-bold small text-truncate" id="whatsapp-active-name" style="max-width: 170px;">اسم العميل</h6>
+                                <h6 class="mb-0 fw-bold small text-truncate" id="whatsapp-active-name" style="max-width: 170px;">{{ __('Customer Name') }}</h6>
                                 <div class="d-flex align-items-center gap-1">
                                     <span class="text-muted small" id="whatsapp-active-phone">0500000000</span>
-                                    <span class="badge bg-label-primary rounded-pill px-1" id="whatsapp-active-badge">عميل</span>
+                                    <span class="badge bg-label-primary rounded-pill px-1" id="whatsapp-active-badge">{{ __('Customer') }}</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- 24H Window Badge -->
                         <div class="text-end">
-                            <span class="badge bg-label-success rounded-pill" id="whatsapp-window-status-badge" title="نافذة الـ 24 ساعة للمراسلة الحرة">
+                            <span class="badge bg-label-success rounded-pill" id="whatsapp-window-status-badge" title="{{ __('24-hour free messaging window') }}">
                                 <i class="ti ti-clock-check ti-xs me-1"></i>
-                                <span>نافذة مفتوحة</span>
+                                <span>{{ __('Window Open') }}</span>
                             </span>
                         </div>
                     </div>
@@ -139,26 +139,26 @@
                         <form id="whatsapp-widget-reply-form" class="d-flex align-items-center gap-2">
                             <!-- Quick Template Dropdown Button -->
                             <div class="dropdown">
-                                <button type="button" class="btn btn-sm btn-icon btn-outline-secondary rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" title="إرسال قالب واتساب معتمد">
+                                <button type="button" class="btn btn-sm btn-icon btn-outline-secondary rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('Send approved WhatsApp template') }}">
                                     <i class="ti ti-template ti-xs"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm" id="whatsapp-templates-dropdown" style="max-height: 250px; overflow-y: auto;">
-                                    <li class="dropdown-header text-uppercase small">القوالب المعتمدة</li>
-                                    <li><span class="dropdown-item text-muted small">لا توجد قوالب</span></li>
+                                    <li class="dropdown-header text-uppercase small">{{ __('Approved Templates') }}</li>
+                                    <li><span class="dropdown-item text-muted small">{{ __('No templates available') }}</span></li>
                                 </ul>
                             </div>
 
                             <!-- Attach File Button -->
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary rounded-circle" id="whatsapp-widget-attach-btn" title="إرفاق ملف أو صورة">
+                            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary rounded-circle" id="whatsapp-widget-attach-btn" title="{{ __('Attach file or image') }}">
                                 <i class="ti ti-paperclip ti-xs"></i>
                             </button>
                             <input type="file" id="whatsapp-widget-file-input" class="d-none" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
 
                             <!-- Text Input -->
-                            <input type="text" class="form-control form-control-sm rounded-pill" id="whatsapp-widget-message-input" placeholder="اكتب ردك هنا..." autocomplete="off" required>
+                            <input type="text" class="form-control form-control-sm rounded-pill" id="whatsapp-widget-message-input" placeholder="{{ __('Write your reply here...') }}" autocomplete="off" required>
 
                             <!-- Send Button -->
-                            <button type="submit" class="btn btn-sm btn-success rounded-circle btn-icon flex-shrink-0" id="whatsapp-widget-send-btn" title="إرسال">
+                            <button type="submit" class="btn btn-sm btn-success rounded-circle btn-icon flex-shrink-0" id="whatsapp-widget-send-btn" title="{{ __('Send') }}">
                                 <i class="ti ti-send ti-xs"></i>
                             </button>
                         </form>
@@ -172,16 +172,16 @@
                 <div class="modal-header border-bottom py-2 px-3 bg-light">
                     <h6 class="modal-title fw-bold mb-0 d-flex align-items-center text-primary">
                         <i class="ti ti-brand-whatsapp text-success me-2 fs-5"></i>
-                        <span>إرسال قالب رسمي (WhatsApp Template)</span>
+                        <span>{{ __('Send Official Template (WhatsApp Template)') }}</span>
                     </h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body p-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <span class="fw-bold text-dark" id="wa-modal-tpl-name">-</span>
                         <span class="badge bg-label-info text-uppercase" id="wa-modal-tpl-lang">AR</span>
                     </div>
-                    <div class="text-muted small mb-1">معاينة نص القالب الذي سيتم إرساله:</div>
+                    <div class="text-muted small mb-1">{{ __('Preview of the template text to be sent:') }}</div>
                     <div class="p-2 rounded bg-light border text-dark small" id="wa-modal-tpl-body" style="white-space: pre-wrap; font-size: 12px; max-height: 150px; overflow-y: auto;">
                         -
                     </div>
@@ -189,7 +189,7 @@
                     <div class="mt-3 d-none" id="wa-modal-tpl-vars-section">
                         <label class="form-label fw-bold text-dark small mb-1 d-flex align-items-center">
                             <i class="ti ti-variable text-warning me-1"></i>
-                            <span>تعبئة متغيرات القالب (مطلوبة):</span>
+                            <span>{{ __('Fill template variables (required):') }}</span>
                         </label>
                         <div class="p-2 bg-light rounded border" id="wa-modal-tpl-vars-container"></div>
                     </div>
@@ -198,7 +198,7 @@
                 <div class="modal-footer border-top py-2 px-3 bg-light d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-sm btn-label-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <button type="button" class="btn btn-sm btn-success d-flex align-items-center" id="wa-modal-tpl-send-btn">
-                        <i class="ti ti-send me-1"></i> إرسال القالب الآن
+                        <i class="ti ti-send me-1"></i> {{ __('Send Template Now') }}
                     </button>
                 </div>
             </div>

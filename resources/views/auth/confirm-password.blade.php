@@ -8,7 +8,7 @@ $configData = Helper::appClasses();
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Confirm Password')
+@section('title', __('Confirm Password'))
 
 @section('page-style')
 <!-- Page -->
@@ -38,12 +38,12 @@ $configData = Helper::appClasses();
     <!-- password confirm -->
     <div class="d-flex col-12 col-lg-4 align-items-center authentication-bg p-sm-12 p-6">
       <div class="w-px-400 mx-auto mt-12 mt-5">
-        <h4 class="mb-1">Confirm Password</h4>
-        <p class="mb-6">Please confirm your password before continuing.</p>
+        <h4 class="mb-1">{{ __('Confirm Password') }}</h4>
+        <p class="mb-6">{{ __('Please confirm your password before continuing.') }}</p>
         <form id="twoStepsForm" class="mb-6" action="{{ route('password.confirm') }}" method="POST">
           @csrf
           <div class="mb-6 form-password-toggle">
-            <label class="form-label" for="password">Enter Password</label>
+            <label class="form-label" for="password">{{ __('Enter Password') }}</label>
             <div class="input-group input-group-merge @error('password') is-invalid @enderror">
               <input type="password" id="password" class="form-control @error('password') is-invalid @enderror" name="password" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" />
               <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
@@ -54,7 +54,7 @@ $configData = Helper::appClasses();
             </span>
             @enderror
           </div>
-          <button type="submit" class="btn btn-primary d-grid w-100">Confirm Password</button>
+          <button type="submit" class="btn btn-primary d-grid w-100">{{ __('Confirm Password') }}</button>
         </form>
       </div>
     </div>

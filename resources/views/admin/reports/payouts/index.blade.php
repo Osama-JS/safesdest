@@ -282,8 +282,8 @@
                     </div>
                     <div>
                         <span class="text-muted small fw-semibold d-block">{{ __('إجمالي المبالغ والعمليات') }}</span>
-                        <h4 class="mb-0 fw-bold text-primary" id="kpiTotalAmount">0.00 SAR</h4>
-                        <small class="text-muted" id="kpiTotalCount">0 عملية</small>
+                        <h4 class="mb-0 fw-bold text-primary" id="kpiTotalAmount">0.00 {{ __('SAR') }}</h4>
+                        <small class="text-muted" id="kpiTotalCount">0 {{ __('transactions') }}</small>
                     </div>
                 </div>
             </div>
@@ -298,8 +298,8 @@
                     </div>
                     <div>
                         <span class="text-muted small fw-semibold d-block">{{ __('العمليات الناجحة') }}</span>
-                        <h4 class="mb-0 fw-bold text-success" id="kpiCompletedAmount">0.00 SAR</h4>
-                        <small class="text-muted" id="kpiCompletedCount">0 عملية ناجحة</small>
+                        <h4 class="mb-0 fw-bold text-success" id="kpiCompletedAmount">0.00 {{ __('SAR') }}</h4>
+                        <small class="text-muted" id="kpiCompletedCount">0 {{ __('successful transactions') }}</small>
                     </div>
                 </div>
             </div>
@@ -314,8 +314,8 @@
                     </div>
                     <div>
                         <span class="text-muted small fw-semibold d-block">{{ __('العمليات الفاشلة والمرفوضة') }}</span>
-                        <h4 class="mb-0 fw-bold text-danger" id="kpiFailedAmount">0.00 SAR</h4>
-                        <small class="text-muted" id="kpiFailedCount">0 عملية فاشلة/مرفوضة</small>
+                        <h4 class="mb-0 fw-bold text-danger" id="kpiFailedAmount">0.00 {{ __('SAR') }}</h4>
+                        <small class="text-muted" id="kpiFailedCount">0 {{ __('failed/rejected transactions') }}</small>
                     </div>
                 </div>
             </div>
@@ -330,8 +330,8 @@
                     </div>
                     <div>
                         <span class="text-muted small fw-semibold d-block">{{ __('قيد المعالجة والانتظار') }}</span>
-                        <h4 class="mb-0 fw-bold text-warning" id="kpiPendingAmount">0.00 SAR</h4>
-                        <small class="text-muted" id="kpiPendingCount">0 عملية قيد التنفيذ</small>
+                        <h4 class="mb-0 fw-bold text-warning" id="kpiPendingAmount">0.00 {{ __('SAR') }}</h4>
+                        <small class="text-muted" id="kpiPendingCount">0 {{ __('pending transactions') }}</small>
                     </div>
                 </div>
             </div>

@@ -381,9 +381,9 @@
                                         <span class="badge bg-success">{{ __('ساعي هو المزود الافتراضي والموصى به') }}</span>
                                     </div>
                                     <select name="whatsapp_provider" id="setting_whatsapp_provider" class="form-select border-success fw-bold">
-                                        <option value="saei" {{ $waProvider === 'saei' ? 'selected' : '' }}>🟢 ساعي (Saei WhatsApp API / Automize - موصى به لكافة الرسائل والشات)</option>
-                                        <option value="cloud" {{ $waProvider === 'cloud' ? 'selected' : '' }}>واتساب كلاود المباشر (Meta Cloud API)</option>
-                                        <option value="green" {{ $waProvider === 'green' ? 'selected' : '' }}>جرين إيه بي آي (Green API)</option>
+                                        <option value="saei" {{ $waProvider === 'saei' ? 'selected' : '' }}>🟢 {{ __('Saei (Saei WhatsApp API / Automize - Recommended for all messages and chat)') }}</option>
+                                        <option value="cloud" {{ $waProvider === 'cloud' ? 'selected' : '' }}>{{ __('Direct WhatsApp Cloud (Meta Cloud API)') }}</option>
+                                        <option value="green" {{ $waProvider === 'green' ? 'selected' : '' }}>{{ __('Green API') }}</option>
                                     </select>
                                     <small class="text-muted d-block mt-2">
                                         {{ __('يحدد هذا الخيار المزود الذي تعتمده المنصة لإرسال واستقبال رسائل المحادثات والشات والقوالب في الوقت الفعلي.') }}
@@ -464,11 +464,11 @@
                                 <input type="text" id="saei_from_phone_id" name="saei_from_phone_id" class="form-control font-monospace"
                                     value="{{ $saeiFromPhoneId }}" placeholder="1289603500892080" list="saei_numbers_list">
                                 <datalist id="saei_numbers_list">
-                                    <option value="1289603500892080">+966 55 572 3838 (المعرّف الافتراضي في ساعي)</option>
-                                    <option value="+966557507505">شركة الوجهة الآمنة (+966557507505)</option>
-                                    <option value="+966555723838">شركة Fly vio (+966555723838)</option>
-                                    <option value="num_25">معرّف ساعي (num_25)</option>
-                                    <option value="num_26">معرّف ساعي (num_26)</option>
+                                    <option value="1289603500892080">+966 55 572 3838 ({{ __('Default Saei ID') }})</option>
+                                    <option value="+966557507505">{{ __('Safe Destination Company (+966557507505)') }}</option>
+                                    <option value="+966555723838">{{ __('Fly vio Company (+966555723838)') }}</option>
+                                    <option value="num_25">{{ __('Saei ID (num_25)') }}</option>
+                                    <option value="num_26">{{ __('Saei ID (num_26)') }}</option>
                                 </datalist>
                                 <small class="text-muted">{{ __('معرّف الرقم الظاهر في ساعي.') }}</small>
                             </div>
@@ -485,7 +485,7 @@
                             <div class="col-md-3">
                                 <label class="form-label fw-bold text-success">{{ __('قالب مشاركة المهمة عبر واتساب') }}</label>
                                 <input type="text" id="saei_task_broadcast_template_id" name="saei_task_broadcast_template_id" class="form-control font-monospace border-success"
-                                    value="{{ $saeiTaskBroadcastTemplateId }}" placeholder="مثال: task_broadcast أو 78">
+                                    value="{{ $saeiTaskBroadcastTemplateId }}" placeholder="{{ __('Example: task_broadcast or 78') }}">
                                 <small class="text-muted">{{ __('معرّف أو اسم القالب لإشعار السائقين بالمهمة.') }}</small>
                             </div>
 
@@ -1056,7 +1056,7 @@
                                                 <div class="col-md-6">
                                                     <label class="form-label small fw-bold">{{ __('تسمية الزر في التطبيق') }}</label>
                                                     <input type="text" class="form-control" name="support_whatsapp_primary_label" id="support_whatsapp_primary_label"
-                                                        value="{{ $settings['support_whatsapp_primary_label']['value'] ?? 'خدمة العملاء والدعم الفني' }}" placeholder="مثال: خدمة العملاء والدعم الفني">
+                                                        value="{{ $settings['support_whatsapp_primary_label']['value'] ?? 'خدمة العملاء والدعم الفني' }}" placeholder="{{ __('Example: Customer Service & Technical Support') }}">
                                                 </div>
                                             </div>
                                         </div>
@@ -1083,7 +1083,7 @@
                                                 <div class="col-md-6">
                                                     <label class="form-label small fw-bold">{{ __('تسمية الزر في التطبيق') }}</label>
                                                     <input type="text" class="form-control" name="support_whatsapp_secondary_label" id="support_whatsapp_secondary_label"
-                                                        value="{{ $settings['support_whatsapp_secondary_label']['value'] ?? 'الاستفسارات والعمليات' }}" placeholder="مثال: الاستفسارات والعمليات">
+                                                        value="{{ $settings['support_whatsapp_secondary_label']['value'] ?? 'الاستفسارات والعمليات' }}" placeholder="{{ __('Example: Inquiries & Operations') }}">
                                                 </div>
                                             </div>
                                         </div>
@@ -1159,7 +1159,7 @@
                                                         </div>
                                                     </div>
                                                     <input type="text" class="form-control" name="support_working_hours" id="support_working_hours"
-                                                        value="{{ $settings['support_working_hours']['value'] ?? 'متاح على مدار الساعة 24/7' }}" placeholder="مثال: متاح على مدار الساعة 24/7">
+                                                        value="{{ $settings['support_working_hours']['value'] ?? 'متاح على مدار الساعة 24/7' }}" placeholder="{{ __('Example: Available 24/7') }}">
                                                 </div>
                                             </div>
                                         </div>
@@ -1251,8 +1251,8 @@
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold" for="setting_gotech_environment">{{ __('بيئة العمل (Environment)') }} <span class="text-danger">*</span></label>
                                         <select class="form-select border-primary fw-semibold" id="setting_gotech_environment" name="gotech_environment">
-                                            <option value="test" {{ $goTechEnv === 'test' ? 'selected' : '' }}>🧪 بيئة تجريبية (Test / Sandbox)</option>
-                                            <option value="live" {{ $goTechEnv === 'live' ? 'selected' : '' }}>🚀 بيئة الإنتاج المباشرة (Live / Production)</option>
+                                            <option value="test" {{ $goTechEnv === 'test' ? 'selected' : '' }}>🧪 {{ __('Test Environment (Test / Sandbox)') }}</option>
+                                            <option value="live" {{ $goTechEnv === 'live' ? 'selected' : '' }}>🚀 {{ __('Live Production Environment (Live / Production)') }}</option>
                                         </select>
                                         <small class="text-muted">{{ __('المفاتيح التجريبية تبدأ بـ gotech_test_ والإنتاجية بـ gotech_live_.') }}</small>
                                     </div>
@@ -1284,7 +1284,7 @@
                                         <label class="form-label fw-bold" for="setting_gotech_api_key">{{ __('مفتاح الـ API الخاص بشركتنا (Company API Key)') }} <span class="text-danger">*</span></label>
                                         <div class="input-group">
                                             <input type="password" class="form-control font-monospace" id="setting_gotech_api_key" name="gotech_api_key"
-                                                value="{{ $goTechApiKey }}" placeholder="gotech_test_... أو gotech_live_...">
+                                                value="{{ $goTechApiKey }}" placeholder="{{ __('gotech_test_... or gotech_live_...') }}">
                                             <button class="btn btn-outline-secondary" type="button" id="btn_toggle_gotech_key">
                                                 <i class="ti ti-eye"></i>
                                             </button>
@@ -1331,19 +1331,19 @@
                                 <i class="ti ti-info-circle text-primary me-2 fs-4"></i> {{ __('كيف يعمل ربط التمويل مع Go-Tech؟') }}
                             </h6>
                             <ul class="text-muted small ps-3 mb-0" style="line-height: 1.8;">
-                                <li class="mb-2"><strong>طرح المهمة:</strong> تقوم SafeDests بإرسال المهام عبر الـ API إلى سوق الاستثمار في Go-Tech.</li>
-                                <li class="mb-2"><strong>تمويل المستثمر:</strong> يقوم المستثمرون بتمويل تكلفة المهمة مسبقاً من محافظهم، وتقيّد أرباح العمولة لهم.</li>
-                                <li class="mb-2"><strong>الإشعار الفوري:</strong> يُرسل نظام Go-Tech إشعاراً مشفراً (Webhook) إلى منصتنا يغير حالة المهمة إلى <code>funded</code> فوراً.</li>
-                                <li class="mb-2"><strong>التنفيذ والتسليم:</strong> ينفذ السائق المهمة، وعند إغلاقها في SafeDests يتم إشعار Go-Tech باكتمالها تلقائياً.</li>
-                                <li><strong>سحب الرصيد:</strong> رصيد التمويل يصبح متاحاً في محفظة شركتنا في Go-Tech لسحبه ومطالبته.</li>
+                                <li class="mb-2"><strong>{{ __('Submit Task:') }}</strong> {{ __('SafeDests submits tasks via API to the Go-Tech investment marketplace.') }}</li>
+                                <li class="mb-2"><strong>{{ __('Investor Funding:') }}</strong> {{ __('Investors pre-fund the task cost from their wallets and commission profits are credited to them.') }}</li>
+                                <li class="mb-2"><strong>{{ __('Instant Notification:') }}</strong> {!! __('Go-Tech sends an encrypted Webhook to our platform that immediately updates the task status to :status.', ['status' => '<code>funded</code>']) !!}</li>
+                                <li class="mb-2"><strong>{{ __('Execution & Delivery:') }}</strong> {{ __('The driver executes the task, and upon closing it in SafeDests, Go-Tech is notified of completion automatically.') }}</li>
+                                <li><strong>{{ __('Balance Withdrawal:') }}</strong> {{ __('The funding balance becomes available in our company wallet on Go-Tech to withdraw and claim.') }}</li>
                             </ul>
                         </div>
                     </div>
 
                     <div class="card border-0 shadow-sm border-start border-primary border-4">
                         <div class="card-body p-3">
-                            <h6 class="fw-bold text-dark mb-1"><i class="ti ti-shield-lock text-success me-1"></i> حماية وتشفير متقدم</h6>
-                            <p class="text-muted small mb-0">جميع مفاتيح الربط مخزنة بصورة مشفرة وآمنة، والاتصال بين النظامين يتم عبر ترويسات مشفرة وتوقيعات HMAC-SHA256.</p>
+                            <h6 class="fw-bold text-dark mb-1"><i class="ti ti-shield-lock text-success me-1"></i> {{ __('Advanced Security & Encryption') }}</h6>
+                            <p class="text-muted small mb-0">{{ __('All integration keys are stored encrypted and securely, and communication between both systems uses encrypted headers and HMAC-SHA256 signatures.') }}</p>
                         </div>
                     </div>
                 </div>
@@ -1390,7 +1390,14 @@
         </div>
     </div>
 
+@php
+    $settingsTranslations = [
+        'saving' => __('Saving...'),
+        'testingAndSending' => __('Testing and sending...'),
+    ];
+@endphp
 <script>
+    const SETTINGS_T = @json($settingsTranslations);
     document.addEventListener('DOMContentLoaded', function () {
         // Activate Tab from URL Hash on page load (e.g., #mail_settings_card or #saei_settings_card)
         const hash = window.location.hash;
@@ -1441,7 +1448,7 @@
                 const btn = this;
                 const originalHtml = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ' + SETTINGS_T.saving;
 
                 const payload = {
                     _token: '{{ csrf_token() }}',
@@ -1522,7 +1529,7 @@
                 const btn = this;
                 const originalHtml = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري الفحص والإرسال...';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ' + SETTINGS_T.testingAndSending;
 
                 const payload = {
                     _token: '{{ csrf_token() }}',

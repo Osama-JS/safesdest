@@ -4,18 +4,18 @@
 
 @extends('layouts/layoutMaster')
 
-@section('title', 'Content navbar - Layouts')
+@section('title', __('Choose Payment Method'))
 
 @section('content')
 
     <div class="container">
-        <h2>اختيار طريقة الدفع</h2>
+        <h2>{{ __('Choose Payment Method') }}</h2>
         <form action="{{ route('payment.initiate') }}" method="POST">
             @csrf
-            <label for="amount">المبلغ:</label>
+            <label for="amount">{{ __('Amount:') }}</label>
             <input type="number" name="amount" required>
 
-            <button type="submit">إتمام الدفع</button>
+            <button type="submit">{{ __('Complete Payment') }}</button>
         </form>
     </div>
 @endsection

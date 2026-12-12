@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'محادثات الواتساب — لوحة التحكم')
+@section('title', __('WhatsApp Chat — Dashboard'))
 
 @section('vendor-style')
 @vite([
@@ -360,19 +360,19 @@
 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
     <div>
         <h4 class="mb-1 text-heading fw-bold">
-            <i class="ti ti-brand-whatsapp text-success me-2 fs-2 align-middle"></i> مركز محادثات الواتساب الموحد
+            <i class="ti ti-brand-whatsapp text-success me-2 fs-2 align-middle"></i> {{ __('Unified WhatsApp Chat Center') }}
         </h4>
-        <p class="text-muted mb-0">مراسلة العملاء والسائقين عبر رقم المنصة المعتمد لدى ميتا (SAEI / Meta Cloud)</p>
+        <p class="text-muted mb-0">{{ __('Message customers and drivers via the platform Meta-verified number (SAEI / Meta Cloud)') }}</p>
     </div>
     <div class="d-flex gap-2">
         <button type="button" class="btn btn-outline-success d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#newChatModal">
-            <i class="ti ti-message-plus me-1"></i> محادثة جديدة
+            <i class="ti ti-message-plus me-1"></i> {{ __('New Conversation') }}
         </button>
         <a href="{{ route('admin.whatsapp-templates.index') }}" class="btn btn-outline-secondary d-flex align-items-center">
-            <i class="ti ti-template me-1"></i> إدارة القوالب
+            <i class="ti ti-template me-1"></i> {{ __('Manage Templates') }}
         </a>
         <a href="{{ route('admin.whatsapp-otp-test.index') }}" class="btn btn-outline-info d-flex align-items-center">
-            <i class="ti ti-shield-check me-1"></i> اختبار OTP (ساعي)
+            <i class="ti ti-shield-check me-1"></i> {{ __('OTP Test (Saei)') }}
         </a>
     </div>
 </div>
@@ -383,7 +383,7 @@
         <div class="card h-100 shadow-sm border-0">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted d-block mb-1">إجمالي المحادثات</span>
+                    <span class="text-muted d-block mb-1">{{ __('Total Conversations') }}</span>
                     <h3 class="mb-0 fw-bold text-heading">{{ number_format($stats['total_conversations']) }}</h3>
                 </div>
                 <div class="avatar avatar-md bg-label-primary rounded-circle p-2">
@@ -393,13 +393,13 @@
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="card h-100 shadow-sm border-0 wa-kpi-clickable" id="kpi-unread-card" title="انقر لعرض المحادثات غير المقروءة">
+        <div class="card h-100 shadow-sm border-0 wa-kpi-clickable" id="kpi-unread-card" title="{{ __('Click to view unread conversations') }}">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted d-block mb-1">رسائل غير مقروءة</span>
+                    <span class="text-muted d-block mb-1">{{ __('Unread Messages') }}</span>
                     <h3 class="mb-0 fw-bold text-danger" id="kpi-unread-count">{{ number_format($stats['unread_messages']) }}</h3>
                     <small class="text-muted">
-                        <span id="kpi-unread-convs-count">{{ number_format($stats['unread_conversations'] ?? 0) }}</span> محادثة • <span class="text-danger">انقر للتصفية</span>
+                        <span id="kpi-unread-convs-count">{{ number_format($stats['unread_conversations'] ?? 0) }}</span> {{ __('conversations') }} • <span class="text-danger">{{ __('Click to filter') }}</span>
                     </small>
                 </div>
                 <div class="avatar avatar-md bg-label-danger rounded-circle p-2">
@@ -412,7 +412,7 @@
         <div class="card h-100 shadow-sm border-0">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted d-block mb-1">رسائل واردة (اليوم)</span>
+                    <span class="text-muted d-block mb-1">{{ __('Inbound Messages (Today)') }}</span>
                     <h3 class="mb-0 fw-bold text-success">{{ number_format($stats['messages_received_today']) }}</h3>
                 </div>
                 <div class="avatar avatar-md bg-label-success rounded-circle p-2">
@@ -425,7 +425,7 @@
         <div class="card h-100 shadow-sm border-0">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted d-block mb-1">رسائل صادرة (اليوم)</span>
+                    <span class="text-muted d-block mb-1">{{ __('Outbound Messages (Today)') }}</span>
                     <h3 class="mb-0 fw-bold text-info">{{ number_format($stats['messages_sent_today']) }}</h3>
                 </div>
                 <div class="avatar avatar-md bg-label-info rounded-circle p-2">
@@ -444,32 +444,32 @@
             <div class="wa-sidebar-header">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="mb-0 fw-bold text-heading">
-                        <i class="ti ti-messages text-success me-1"></i> المحادثات
+                        <i class="ti ti-messages text-success me-1"></i> {{ __('Conversations') }}
                     </h5>
                     <span class="badge bg-label-success d-flex align-items-center">
-                        <span class="pulse-green me-1"></span> متصل
+                        <span class="pulse-green me-1"></span> {{ __('Online') }}
                     </span>
                 </div>
                 <!-- Search Box -->
                 <div class="wa-search-box">
                     <i class="ti ti-search search-icon"></i>
-                    <input type="text" id="conversation-search" class="form-control" placeholder="بحث بالاسم أو رقم الهاتف..." value="{{ $search }}">
+                    <input type="text" id="conversation-search" class="form-control" placeholder="{{ __('Search by name or phone number...') }}" value="{{ $search }}">
                 </div>
             </div>
 
             <!-- Filter Pills -->
             <div class="wa-filter-tabs">
-                <div class="wa-filter-pill {{ $filter === 'all' ? 'active' : '' }}" data-filter="all">الكل</div>
+                <div class="wa-filter-pill {{ $filter === 'all' ? 'active' : '' }}" data-filter="all">{{ __('All') }}</div>
                 <div class="wa-filter-pill {{ $filter === 'unread' ? 'active' : '' }}" data-filter="unread">
-                    <i class="ti ti-mail-opened ti-xs me-1"></i>غير مقروءة
+                    <i class="ti ti-mail-opened ti-xs me-1"></i>{{ __('Unread') }}
                     <span id="pill-unread-badge" class="badge bg-danger rounded-pill ms-1 {{ $stats['unread_messages'] > 0 ? '' : 'd-none' }}">{{ $stats['unread_messages'] }}</span>
                 </div>
-                <div class="wa-filter-pill {{ $filter === 'needs_reply' ? 'active' : '' }}" data-filter="needs_reply" title="المحادثات التي آخر رسالة فيها واردة من العميل أو السائق ولم يتم الرد عليها">
-                    <i class="ti ti-clock-hour-4 ti-xs me-1"></i>بانتظار الرد
+                <div class="wa-filter-pill {{ $filter === 'needs_reply' ? 'active' : '' }}" data-filter="needs_reply" title="{{ __('Conversations where the last message is inbound from customer or driver and has not been replied to yet') }}">
+                    <i class="ti ti-clock-hour-4 ti-xs me-1"></i>{{ __('Awaiting Reply') }}
                     <span id="pill-needs-reply-badge" class="badge bg-warning text-dark rounded-pill ms-1 {{ ($stats['needs_reply_count'] ?? 0) > 0 ? '' : 'd-none' }}">{{ $stats['needs_reply_count'] ?? 0 }}</span>
                 </div>
                 <div class="wa-filter-pill {{ $filter === 'customers' ? 'active' : '' }}" data-filter="customers">{{ __('Customers') }}</div>
-                <div class="wa-filter-pill {{ $filter === 'drivers' ? 'active' : '' }}" data-filter="drivers">السائقين</div>
+                <div class="wa-filter-pill {{ $filter === 'drivers' ? 'active' : '' }}" data-filter="drivers">{{ __('Drivers') }}</div>
             </div>
 
             <!-- List -->
@@ -483,9 +483,9 @@
                         default => 'unregistered'
                     };
                     $roleLabel = match($uType) {
-                        'customer' => 'عميل',
-                        'driver' => 'سائق',
-                        default => 'غير مسجل'
+                        'customer' => __('Customer'),
+                        'driver' => __('Driver'),
+                        default => __('Unregistered')
                     };
                     $initials = mb_substr($conv->user_name, 0, 1);
                     $isNeedsReply = ($conv->lastMessage?->direction === 'inbound');
@@ -512,7 +512,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center wa-preview-row">
                             <p class="mb-0 text-truncate text-muted text-preview" style="font-size: 0.82rem; max-width: 80%;">
-                                {{ $conv->last_message_preview ?: 'بدء المحادثة...' }}
+                                {{ $conv->last_message_preview ?: __('Start conversation...') }}
                             </p>
                             @if($conv->unread_count > 0)
                                 <span class="badge bg-danger rounded-pill badge-unread">{{ $conv->unread_count }}</span>
@@ -523,7 +523,7 @@
                                 {{ $roleLabel }}
                             </span>
                             @if($isNeedsReply)
-                                <span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">بانتظار الرد</span>
+                                <span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">{{ __('Awaiting Reply') }}</span>
                             @endif
                             <span class="text-muted" style="font-size: 0.72rem; direction: ltr;">
                                 +{{ ltrim($conv->phone_number, '+') }}
@@ -534,16 +534,16 @@
                 @empty
                 <li class="p-5 text-center text-muted wa-empty-initial">
                     <i class="ti ti-messages-off mb-3" style="font-size: 3rem; opacity: 0.4;"></i>
-                    <p class="mb-0">لا توجد محادثات مسجلة حتى الآن</p>
-                    <small>ستظهر المحادثات هنا فور تلقي أو بدء أي رسالة واتساب</small>
+                    <p class="mb-0">{{ __('No conversations recorded yet') }}</p>
+                    <small>{{ __('Conversations will appear here as soon as any WhatsApp message is received or started') }}</small>
                 </li>
                 @endforelse
                 <li class="p-5 text-center text-muted d-none" id="wa-filter-empty-state">
                     <i class="ti ti-filter-off mb-2 d-block" style="font-size: 2.5rem; opacity: 0.45;"></i>
-                    <p class="mb-1 fw-semibold" id="wa-filter-empty-title">لا توجد محادثات مطابقة للفلتر</p>
-                    <small class="d-block mb-3" id="wa-filter-empty-subtitle">جميع الرسائل الحالية مقروءة</small>
+                    <p class="mb-1 fw-semibold" id="wa-filter-empty-title">{{ __('No conversations match the filter') }}</p>
+                    <small class="d-block mb-3" id="wa-filter-empty-subtitle">{{ __('All current messages are read') }}</small>
                     <button type="button" class="btn btn-sm btn-label-primary" id="wa-reset-filter-btn">
-                        <i class="ti ti-rotate me-1"></i> عرض جميع المحادثات
+                        <i class="ti ti-rotate me-1"></i> {{ __('Show All Conversations') }}
                     </button>
                 </li>
             </ul>
@@ -565,7 +565,7 @@
                             </div>
                             <div class="d-flex align-items-center gap-2 mt-1">
                                 <span class="text-muted small" id="active-chat-phone" style="direction: ltr;">-</span>
-                                <button type="button" class="btn btn-xs btn-outline-secondary p-0 px-1" id="copy-phone-btn" title="نسخ الرقم">
+                                <button type="button" class="btn btn-xs btn-outline-secondary p-0 px-1" id="copy-phone-btn" title="{{ __('Copy Number') }}">
                                     <i class="ti ti-copy" style="font-size: 0.75rem;"></i>
                                 </button>
                             </div>
@@ -575,16 +575,16 @@
                     <div class="d-flex align-items-center gap-2">
                         <!-- 24h Window Badge -->
                         <span id="window-status-badge" class="wa-window-badge bg-label-secondary">
-                            <i class="ti ti-clock"></i> جاري التحقق...
+                            <i class="ti ti-clock"></i> {{ __('Checking...') }}
                         </span>
                         
-                        <button type="button" class="btn btn-sm btn-icon btn-outline-primary" id="open-template-btn" title="إرسال قالب رسمي">
+                        <button type="button" class="btn btn-sm btn-icon btn-outline-primary" id="open-template-btn" title="{{ __('Send Official Template') }}">
                             <i class="ti ti-template"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" id="refresh-chat-btn" title="تحديث المحادثة">
+                        <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" id="refresh-chat-btn" title="{{ __('Refresh Conversation') }}">
                             <i class="ti ti-refresh"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-icon btn-outline-info" id="toggle-profile-btn" title="معلومات الملف الشخصي">
+                        <button type="button" class="btn btn-sm btn-icon btn-outline-info" id="toggle-profile-btn" title="{{ __('Profile Information') }}">
                             <i class="ti ti-id"></i>
                         </button>
                     </div>
@@ -597,12 +597,12 @@
                         <div class="avatar avatar-xl bg-label-success rounded-circle mx-auto mb-3 p-3" style="width: 80px; height: 80px;">
                             <i class="ti ti-brand-whatsapp" style="font-size: 2.8rem;"></i>
                         </div>
-                        <h4 class="fw-bold text-heading">محادثات الواتساب عبر ساعي (SAEI)</h4>
+                        <h4 class="fw-bold text-heading">{{ __('WhatsApp Conversations via SAEI') }}</h4>
                         <p class="text-muted mb-3" style="max-width: 420px; margin: 0 auto;">
-                            اختر إحدى المحادثات من القائمة الجانبية للتواصل الفوري مع العميل أو السائق عبر رقم المنصة المعتمد
+                            {{ __('Select a conversation from the sidebar to communicate instantly with the customer or driver via the verified platform number') }}
                         </p>
                         <button type="button" class="btn btn-success d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#newChatModal">
-                            <i class="ti ti-plus me-1"></i> بدء محادثة جديدة برقم هاتف
+                            <i class="ti ti-plus me-1"></i> {{ __('Start a new conversation by phone number') }}
                         </button>
                     </div>
                 </div>
@@ -613,12 +613,12 @@
                         <div class="d-flex align-items-center">
                             <i class="ti ti-alert-triangle text-warning fs-3 me-2"></i>
                             <div>
-                                <strong class="text-warning-dark d-block">نافذة الـ 24 ساعة مغلقة</strong>
-                                <small class="text-muted">مرت أكثر من 24 ساعة منذ آخر رسالة واردة من الطرف الآخر. سياسات ميتا تمنع النص الحر وتتطلب إرسال قالب رسمي أولاً لإعادة فتح النافذة.</small>
+                                <strong class="text-warning-dark d-block">{{ __('24-Hour Window Closed') }}</strong>
+                                <small class="text-muted">{{ __('More than 24 hours have passed since the last inbound message. Meta policies restrict free-form text and require sending an official template first to reopen the window.') }}</small>
                             </div>
                         </div>
                         <button type="button" class="btn btn-sm btn-warning d-flex align-items-center text-nowrap ms-2" data-bs-toggle="modal" data-bs-target="#sendTemplateModal">
-                            <i class="ti ti-template me-1"></i> إرسال قالب لإعادة التفعيل
+                            <i class="ti ti-template me-1"></i> {{ __('Send Template to Reactivate') }}
                         </button>
                     </div>
                 </div>
@@ -628,15 +628,15 @@
                     <form id="chat-form">
                         @csrf
                         <div class="wa-input-box">
-                            <button type="button" class="btn btn-icon btn-light rounded-circle" data-bs-toggle="modal" data-bs-target="#sendTemplateModal" title="إرسال قالب رسمي">
+                            <button type="button" class="btn btn-icon btn-light rounded-circle" data-bs-toggle="modal" data-bs-target="#sendTemplateModal" title="{{ __('Send Official Template') }}">
                                 <i class="ti ti-template text-muted"></i>
                             </button>
-                            <button type="button" class="btn btn-icon btn-light rounded-circle" id="chat-attach-btn" title="إرفاق ملف أو صورة">
+                            <button type="button" class="btn btn-icon btn-light rounded-circle" id="chat-attach-btn" title="{{ __('Attach file or image') }}">
                                 <i class="ti ti-paperclip text-muted"></i>
                             </button>
                             <input type="file" id="chat-file-input" class="d-none" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
-                            <input type="text" class="form-control wa-message-input" id="chat-input" placeholder="اكتب رسالتك هنا... (اضغط Enter للإرسال)" autocomplete="off">
-                            <button type="submit" class="wa-send-btn" id="send-btn" title="إرسال الرسالة">
+                            <input type="text" class="form-control wa-message-input" id="chat-input" placeholder="{{ __('Write your message here... (Press Enter to send)') }}" autocomplete="off">
+                            <button type="submit" class="wa-send-btn" id="send-btn" title="{{ __('Send Message') }}">
                                 <i class="ti ti-send"></i>
                             </button>
                         </div>
@@ -647,7 +647,7 @@
             <!-- Profile Info Drawer -->
             <div class="wa-profile-drawer" id="profile-drawer">
                 <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
-                    <h6 class="mb-0 fw-bold text-heading">بيانات الحساب بالمنصة</h6>
+                    <h6 class="mb-0 fw-bold text-heading">{{ __('Platform Account Details') }}</h6>
                     <button type="button" class="btn-close" id="close-profile-btn"></button>
                 </div>
                 <div class="text-center mb-4">
@@ -663,15 +663,15 @@
                 <div class="card bg-light border-0 mb-3">
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small">رصيد المحفظة:</span>
-                            <span class="fw-bold text-success" id="drawer-wallet">0.00 ر.س</span>
+                            <span class="text-muted small">{{ __('Wallet Balance:') }}</span>
+                            <span class="fw-bold text-success" id="drawer-wallet">0.00 {{ __('SAR') }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small">إجمالي الطلبات / المهام:</span>
+                            <span class="text-muted small">{{ __('Total Orders / Tasks:') }}</span>
                             <span class="fw-bold text-primary" id="drawer-tasks">0</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="text-muted small">تاريخ الانضمام:</span>
+                            <span class="text-muted small">{{ __('Joined Date:') }}</span>
                             <span class="text-muted small" id="drawer-registered">-</span>
                         </div>
                     </div>
@@ -679,7 +679,7 @@
 
                 <div class="mt-auto d-grid gap-2">
                     <a href="#" target="_blank" class="btn btn-outline-primary d-flex align-items-center justify-content-center" id="drawer-profile-link">
-                        <i class="ti ti-external-link me-1"></i> فتح الملف في لوحة التحكم
+                        <i class="ti ti-external-link me-1"></i> {{ __('Open Profile in Dashboard') }}
                     </a>
                 </div>
             </div>
@@ -693,35 +693,35 @@
         <div class="modal-content">
             <div class="modal-header border-bottom">
                 <h5 class="modal-title fw-bold">
-                    <i class="ti ti-message-plus text-success me-2"></i> بدء محادثة جديدة عبر واتساب
+                    <i class="ti ti-message-plus text-success me-2"></i> {{ __('Start a New WhatsApp Conversation') }}
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <form id="new-chat-form">
                 <div class="modal-body py-4">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">رقم الهاتف (مع رمز الدولة الدولي) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold">{{ __('Phone Number (with international country code)') }} <span class="text-danger">*</span></label>
                         <div class="input-group" style="direction: ltr;">
                             <span class="input-group-text"><i class="ti ti-phone"></i></span>
                             <input type="text" class="form-control text-start" id="new-chat-phone" placeholder="9665xxxxxxxx" required>
                         </div>
-                        <small class="text-muted">مثال: 966501234567 (أرقام فقط بدون رمز +)</small>
+                        <small class="text-muted">{{ __('Example: 966501234567 (digits only without +)') }}</small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">القالب المبدئي المعتمد لبدء المحادثة <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold">{{ __('Approved Initial Template to Start Conversation') }} <span class="text-danger">*</span></label>
                         <select class="form-select" id="new-chat-template" required>
                             @foreach($approvedTemplates as $tpl)
                                 <option value="{{ $tpl->template_name }}">{{ $tpl->template_name }} ({{ $tpl->language }})</option>
                             @endforeach
                         </select>
-                        <small class="text-muted">تتطلب سياسة ميتا إرسال قالب رسمي لبدء أي محادثة لأول مرة مع مستخدم جديد.</small>
+                        <small class="text-muted">{{ __('Meta policy requires sending an official template to start any first-time conversation with a new user.') }}</small>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <button type="submit" class="btn btn-success d-flex align-items-center" id="new-chat-submit-btn">
-                        <i class="ti ti-send me-1"></i> إرسال وبدء المحادثة
+                        <i class="ti ti-send me-1"></i> {{ __('Send & Start Conversation') }}
                     </button>
                 </div>
             </form>
@@ -735,14 +735,14 @@
         <div class="modal-content">
             <div class="modal-header border-bottom">
                 <h5 class="modal-title fw-bold">
-                    <i class="ti ti-template text-primary me-2"></i> إرسال قالب رسمي معتمد (Meta Approved)
+                    <i class="ti ti-template text-primary me-2"></i> {{ __('Send Approved Official Template (Meta Approved)') }}
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <form id="template-send-form">
                 <div class="modal-body py-4">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">اختر القالب</label>
+                        <label class="form-label fw-bold">{{ __('Choose Template') }}</label>
                         <select class="form-select" id="selected-template-name" required>
                             @foreach($approvedTemplates as $tpl)
                                 <option value="{{ $tpl->template_name }}" data-id="{{ $tpl->id }}" data-lang="{{ $tpl->language }}" data-body="{{ $tpl->body_text }}">
@@ -756,13 +756,13 @@
                     <div class="mb-3 d-none" id="template-variables-section">
                         <label class="form-label fw-bold d-flex align-items-center">
                             <i class="ti ti-variable text-warning me-1"></i>
-                            <span>تعبئة متغيرات القالب (مطلوبة):</span>
+                            <span>{{ __('Fill template variables (required):') }}</span>
                         </label>
                         <div class="p-3 bg-light rounded border" id="template-variables-container"></div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label text-muted small">معاينة نص القالب:</label>
+                        <label class="form-label text-muted small">{{ __('Template Text Preview:') }}</label>
                         <div class="p-3 bg-light rounded border text-muted small" id="template-preview-box" style="white-space: pre-wrap;">
                             -
                         </div>
@@ -771,7 +771,7 @@
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <button type="submit" class="btn btn-primary d-flex align-items-center" id="submit-template-btn">
-                        <i class="ti ti-send me-1"></i> إرسال القالب الآن
+                        <i class="ti ti-send me-1"></i> {{ __('Send Template Now') }}
                     </button>
                 </div>
             </form>
@@ -788,8 +788,63 @@
 @endsection
 
 @section('page-script')
+@php
+    $waChatTranslations = [
+        'noUnreadConvs' => __('No unread conversations'),
+        'allInboundRead' => __('All incoming messages have already been read.'),
+        'noNeedsReplyConvs' => __('No conversations awaiting reply'),
+        'allInboundReplied' => __('All incoming messages have been replied to.'),
+        'noMatchingSearchConvs' => __('No conversations matching search'),
+        'tryChangingSearchOrFilter' => __('Try changing search keywords or removing the filter.'),
+        'loadingConversation' => __('Loading conversation...'),
+        'errorLoadingMessages' => __('An error occurred while loading messages'),
+        'windowOpenPrefix' => __('Window open (remaining'),
+        'hourShort' => __('h'),
+        'writeMsgPlaceholder' => __('Write your message here... (Press Enter to send)'),
+        'windowClosedBadge' => __('Window closed (template required)'),
+        'windowClosedPlaceholder' => __('Window closed - Choose an official template to reopen'),
+        'sendFailedTitle' => __('Send Failed'),
+        'officialTemplate' => __('Official Template'),
+        'attachmentAlt' => __('Attachment'),
+        'attachedDoc' => __('Attached Document'),
+        'noPrevMessages' => __('No previous messages in this conversation'),
+        'startMessagingBelow' => __('You can start messaging using the box below'),
+        'today' => __('Today'),
+        'customer' => __('Customer'),
+        'driver' => __('Driver'),
+        'unregistered' => __('Unregistered'),
+        'startConversation' => __('Start conversation...'),
+        'awaitingReply' => __('Awaiting Reply'),
+        'now' => __('Now'),
+        'noEmailRegistered' => __('No email registered'),
+        'sarUnit' => __('SAR'),
+        'numberCopied' => __('Number copied'),
+        'windowClosedTitle' => __('24-Hour Window Closed'),
+        'sendApprovedTemplate' => __('Send Approved Template'),
+        'cancel' => __('Cancel'),
+        'failedToSendMsg' => __('Failed to send message'),
+        'serverConnError' => __('Server connection error'),
+        'sendingFile' => __('Sending'),
+        'attachedFile' => __('Attached File'),
+        'sendFailed' => __('Send failed'),
+        'fileUploadFailed' => __('File upload failed'),
+        'otpCodeLabel' => __('Verification Code (OTP Code):'),
+        'varValueLabel' => __('Variable value'),
+        'otpExamplePlaceholder' => __('Example: 123456'),
+        'enterVarPlaceholder' => __('Enter variable value'),
+        'fillAllVarsError' => __('Please fill all template variables before sending.'),
+        'sending' => __('Sending...'),
+        'sendTemplateNow' => __('Send Template Now'),
+        'failedToSendTemplate' => __('Failed to send template'),
+        'errorSendingTemplate' => __('An error occurred while sending the template'),
+        'enterPhoneError' => __('Please enter a phone number'),
+        'sendAndStartChat' => __('Send & Start Conversation'),
+        'failedToStartChat' => __('Failed to start conversation'),
+    ];
+@endphp
 <script type="module">
 $(document).ready(function() {
+    const T = @json($waChatTranslations);
     let currentConversationId = null;
     let pollInterval = null;
     let highestMessageId = 0;
@@ -881,14 +936,14 @@ $(document).ready(function() {
         let emptyEl = $('#wa-filter-empty-state');
         if ($('.wa-conversation-item').length > 0 && visibleCount === 0) {
             if (filter === 'unread') {
-                $('#wa-filter-empty-title').text('لا توجد محادثات غير مقروءة');
-                $('#wa-filter-empty-subtitle').text('جميع الرسائل الواردة تمت قراءتها بالفعل.');
+                $('#wa-filter-empty-title').text(T.noUnreadConvs);
+                $('#wa-filter-empty-subtitle').text(T.allInboundRead);
             } else if (filter === 'needs_reply') {
-                $('#wa-filter-empty-title').text('لا توجد محادثات بانتظار الرد');
-                $('#wa-filter-empty-subtitle').text('تم الرد على جميع الرسائل الواردة.');
+                $('#wa-filter-empty-title').text(T.noNeedsReplyConvs);
+                $('#wa-filter-empty-subtitle').text(T.allInboundReplied);
             } else {
-                $('#wa-filter-empty-title').text('لا توجد محادثات مطابقة للبحث');
-                $('#wa-filter-empty-subtitle').text('جرّب تغيير كلمات البحث أو إزالة الفلتر.');
+                $('#wa-filter-empty-title').text(T.noMatchingSearchConvs);
+                $('#wa-filter-empty-subtitle').text(T.tryChangingSearchOrFilter);
             }
             emptyEl.removeClass('d-none');
         } else {
@@ -944,7 +999,7 @@ $(document).ready(function() {
         $('#chat-header').removeClass('d-none');
         $('#chat-footer').removeClass('d-none');
         let chatArea = $('#chat-messages');
-        chatArea.html('<div class="m-auto text-center py-5"><div class="spinner-border text-success" role="status"></div><p class="mt-2 text-muted small">جاري تحميل المحادثة...</p></div>');
+        chatArea.html('<div class="m-auto text-center py-5"><div class="spinner-border text-success" role="status"></div><p class="mt-2 text-muted small">' + T.loadingConversation + '</p></div>');
 
         $.ajax({
             url: "{{ url('admin/whatsapp-chat') }}/" + id + "/messages",
@@ -1006,7 +1061,7 @@ $(document).ready(function() {
                 });
             },
             error: function() {
-                chatArea.html('<div class="m-auto text-center text-danger"><p class="bg-white p-3 rounded shadow-sm">حدث خطأ أثناء تحميل الرسائل</p></div>');
+                chatArea.html('<div class="m-auto text-center text-danger"><p class="bg-white p-3 rounded shadow-sm">' + T.errorLoadingMessages + '</p></div>');
             }
         });
     }
@@ -1018,16 +1073,16 @@ $(document).ready(function() {
         if (isOpen) {
             badge.removeClass('bg-label-secondary bg-label-warning')
                 .addClass('bg-label-success')
-                .html(`<i class="ti ti-circle-check text-success me-1"></i> النافذة مفتوحة (متبقي ${remainingHours} س)`);
+                .html(`<i class="ti ti-circle-check text-success me-1"></i> ${T.windowOpenPrefix} ${remainingHours} ${T.hourShort})`);
             banner.addClass('d-none');
-            $('#chat-input').prop('disabled', false).attr('placeholder', 'اكتب رسالتك هنا... (اضغط Enter للإرسال)');
+            $('#chat-input').prop('disabled', false).attr('placeholder', T.writeMsgPlaceholder);
             $('#send-btn').prop('disabled', false);
         } else {
             badge.removeClass('bg-label-secondary bg-label-success')
                 .addClass('bg-label-warning')
-                .html(`<i class="ti ti-alert-triangle text-warning me-1"></i> النافذة مغلقة (يلزم قالب)`);
+                .html(`<i class="ti ti-alert-triangle text-warning me-1"></i> ${T.windowClosedBadge}`);
             banner.removeClass('d-none');
-            $('#chat-input').prop('disabled', true).attr('placeholder', 'النافذة مغلقة - اختر قالباً رسمياً لإعادة فتحها');
+            $('#chat-input').prop('disabled', true).attr('placeholder', T.windowClosedPlaceholder);
             $('#send-btn').prop('disabled', true);
         }
     }
@@ -1042,12 +1097,12 @@ $(document).ready(function() {
             else if (msg.status === 'sent') statusIcon = '<i class="ti ti-check text-muted"></i>';
             else if (msg.status === 'delivered') statusIcon = '<i class="ti ti-checks text-muted"></i>';
             else if (msg.status === 'read') statusIcon = '<i class="ti ti-checks text-primary"></i>';
-            else if (msg.status === 'failed') statusIcon = '<i class="ti ti-alert-circle text-danger" title="فشل الإرسال"></i>';
+            else if (msg.status === 'failed') statusIcon = `<i class="ti ti-alert-circle text-danger" title="${T.sendFailedTitle}"></i>`;
         }
 
         let tagHtml = '';
         if (msg.message_type === 'template') {
-            tagHtml = `<span class="wa-bubble-tag"><i class="ti ti-template me-1"></i>قالب رسمي</span>`;
+            tagHtml = `<span class="wa-bubble-tag"><i class="ti ti-template me-1"></i>${T.officialTemplate}</span>`;
         }
 
         let mediaHtml = '';
@@ -1059,7 +1114,7 @@ $(document).ready(function() {
             if (isImg) {
                 mediaHtml = `
                     <div class="wa-media-preview">
-                        <img src="${msg.media_url}" alt="مرفق" onclick="window.open('${msg.media_url}', '_blank')">
+                        <img src="${msg.media_url}" alt="${T.attachmentAlt}" onclick="window.open('${msg.media_url}', '_blank')">
                     </div>
                 `;
             } else if (isVid) {
@@ -1075,7 +1130,7 @@ $(document).ready(function() {
                     </div>
                 `;
             } else {
-                let fname = msg.media_filename || 'مستند مرفق';
+                let fname = msg.media_filename || T.attachedDoc;
                 mediaHtml = `
                     <a href="${msg.media_url}" target="_blank" class="wa-doc-card">
                         <i class="ti ti-file-text fs-3 text-primary"></i>
@@ -1119,8 +1174,8 @@ $(document).ready(function() {
                     <div class="avatar avatar-md bg-label-secondary rounded-circle mx-auto mb-2 p-2">
                         <i class="ti ti-message-dots"></i>
                     </div>
-                    <h6>لا توجد رسائل سابقة في هذه المحادثة</h6>
-                    <small>يمكنك بدء المراسلة عبر الصندوق بالأسفل</small>
+                    <h6>${T.noPrevMessages}</h6>
+                    <small>${T.startMessagingBelow}</small>
                 </div>
             `);
             return;
@@ -1136,7 +1191,7 @@ $(document).ready(function() {
 
             // Date divider
             if (msg.date !== lastDate) {
-                let displayDate = msg.is_today ? 'اليوم' : msg.date;
+                let displayDate = msg.is_today ? T.today : msg.date;
                 html += `
                     <div class="wa-date-divider">
                         <span>${displayDate}</span>
@@ -1214,13 +1269,13 @@ $(document).ready(function() {
         let roleClass = uType === 'customer' ? 'customer' : (uType === 'driver' ? 'driver' : 'unregistered');
         let roleDot = uType === 'customer' ? 'success' : (uType === 'driver' ? 'primary' : 'secondary');
         let roleBadge = uType === 'customer' ? 'success' : (uType === 'driver' ? 'info' : 'secondary');
-        let roleLabel = uType === 'customer' ? 'عميل' : (uType === 'driver' ? 'سائق' : 'غير مسجل');
+        let roleLabel = uType === 'customer' ? T.customer : (uType === 'driver' ? T.driver : T.unregistered);
         let userName = $('<div>').text(c.user_name || '').html();
-        let preview = $('<div>').text(c.last_message_preview || 'بدء المحادثة...').html();
+        let preview = $('<div>').text(c.last_message_preview || T.startConversation).html();
         let initials = (c.user_name || '?').charAt(0);
         let phoneClean = String(c.phone_number || '').replace(/^\+/, '');
         let unreadBadge = c.unread_count > 0 ? `<span class="badge bg-danger rounded-pill badge-unread">${c.unread_count}</span>` : '';
-        let needsReplyBadge = c.needs_reply ? `<span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">بانتظار الرد</span>` : '';
+        let needsReplyBadge = c.needs_reply ? `<span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">${T.awaitingReply}</span>` : '';
 
         return `
             <li class="wa-conversation-item ${c.unread_count > 0 ? 'has-unread' : ''}"
@@ -1321,7 +1376,7 @@ $(document).ready(function() {
                     item.find('.badge-needs-reply').remove();
                     if (c.needs_reply) {
                         item.find('.mt-1.d-flex .badge').first()
-                            .after(`<span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">بانتظار الرد</span>`);
+                            .after(`<span class="badge bg-label-warning badge-needs-reply" style="font-size: 0.66rem; padding: 2px 6px;">${T.awaitingReply}</span>`);
                     }
 
                     if (emptyStateEl.length) {
@@ -1363,7 +1418,7 @@ $(document).ready(function() {
                             moveConversationToTop(
                                 currentConversationId,
                                 lastMsg.content ? lastMsg.content.substring(0, 60) : null,
-                                'الآن'
+                                T.now
                             );
                         }
                     }
@@ -1396,9 +1451,9 @@ $(document).ready(function() {
         if (!user) return;
         $('#drawer-name').text(user.name || '-');
         $('#drawer-phone').text('+' + (user.phone || '').replace(/^\+/, ''));
-        $('#drawer-email').text(user.email || 'لا يوجد بريد مسجل');
+        $('#drawer-email').text(user.email || T.noEmailRegistered);
         $('#drawer-type-badge').text(user.type_label);
-        $('#drawer-wallet').text(parseFloat(user.wallet_balance || 0).toFixed(2) + ' ر.س');
+        $('#drawer-wallet').text(parseFloat(user.wallet_balance || 0).toFixed(2) + ' ' + T.sarUnit);
         $('#drawer-tasks').text(user.tasks_count || 0);
         $('#drawer-registered').text(user.registered_at || '-');
 
@@ -1429,7 +1484,7 @@ $(document).ready(function() {
     $('#copy-phone-btn').on('click', function() {
         let phone = $('#active-chat-phone').text();
         navigator.clipboard.writeText(phone).then(function() {
-            toastr.success('تم نسخ الرقم');
+            toastr.success(T.numberCopied);
         });
     });
 
@@ -1459,7 +1514,7 @@ $(document).ready(function() {
                             <div class="wa-bubble">
                                 <div class="wa-bubble-content">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
                                 <div class="wa-bubble-meta">
-                                    <span>${res.time || 'الآن'}</span>
+                                    <span>${res.time || T.now}</span>
                                     <i class="ti ti-check text-muted"></i>
                                 </div>
                             </div>
@@ -1467,16 +1522,16 @@ $(document).ready(function() {
                     `;
                     $('#chat-messages').append(tempBubble);
                     scrollToBottom();
-                    moveConversationToTop(currentConversationId, text.substring(0, 55), 'الآن');
+                    moveConversationToTop(currentConversationId, text.substring(0, 55), T.now);
                 } else if (res.code === 'window_closed') {
                     updateWindowUI(false, 0);
                     Swal.fire({
-                        title: 'نافذة الـ 24 ساعة مغلقة',
+                        title: T.windowClosedTitle,
                         text: res.message,
                         icon: 'warning',
                         showCancelButton: true,
-                        confirmButtonText: 'إرسال قالب معتمد',
-                        cancelButtonText: '{{ __("Cancel") }}',
+                        confirmButtonText: T.sendApprovedTemplate,
+                        cancelButtonText: T.cancel,
                         customClass: {
                             confirmButton: 'btn btn-primary me-3',
                             cancelButton: 'btn btn-label-secondary'
@@ -1488,12 +1543,12 @@ $(document).ready(function() {
                         }
                     });
                 } else {
-                    toastr.error(res.message || 'فشل إرسال الرسالة');
+                    toastr.error(res.message || T.failedToSendMsg);
                 }
             },
             error: function(xhr) {
                 btn.prop('disabled', false).html('<i class="ti ti-send"></i>');
-                toastr.error('حدث خطأ في الاتصال بالخادم');
+                toastr.error(T.serverConnError);
             }
         });
     });
@@ -1514,10 +1569,10 @@ $(document).ready(function() {
                 <div class="wa-bubble">
                     <div class="d-flex align-items-center gap-2">
                         <div class="spinner-border spinner-border-sm text-success" role="status"></div>
-                        <span class="small">جاري إرسال ${escapeHtml(file.name)}...</span>
+                        <span class="small">${T.sendingFile} ${escapeHtml(file.name)}...</span>
                     </div>
                     <div class="wa-bubble-meta">
-                        <span>الآن</span>
+                        <span>${T.now}</span>
                         <i class="ti ti-clock text-muted"></i>
                     </div>
                 </div>
@@ -1546,15 +1601,15 @@ $(document).ready(function() {
                         media_filename: res.media_filename,
                         content: res.caption || res.media_filename,
                         status: 'sent',
-                        time: res.time || 'الآن'
+                        time: res.time || T.now
                     }));
-                    moveConversationToTop(currentConversationId, (res.caption || res.media_filename || 'ملف مرفق').substring(0, 55), 'الآن');
+                    moveConversationToTop(currentConversationId, (res.caption || res.media_filename || T.attachedFile).substring(0, 55), T.now);
                 } else {
-                    $(`#${tempId} .wa-bubble-meta`).html(`<span class="text-danger small">${res.message || 'فشل الإرسال'}</span>`);
+                    $(`#${tempId} .wa-bubble-meta`).html(`<span class="text-danger small">${res.message || T.sendFailed}</span>`);
                 }
             },
             error: function(xhr) {
-                let errMsg = xhr.responseJSON ? xhr.responseJSON.message : 'فشل رفع الملف';
+                let errMsg = xhr.responseJSON ? xhr.responseJSON.message : T.fileUploadFailed;
                 $(`#${tempId} .wa-bubble-meta`).html(`<span class="text-danger small">${errMsg}</span>`);
             },
             complete: function() {
@@ -1587,8 +1642,8 @@ $(document).ready(function() {
             let isOtp = /otp|code|verification/i.test(tplName) || /code|verification/i.test(body);
             let html = '';
             uniqueVars.forEach(function(num) {
-                let labelText = isOtp && num === '1' ? 'رمز التحقق (OTP Code):' : ('قيمة المتغير (' + num + '):');
-                let placeholderText = isOtp && num === '1' ? 'مثال: 123456' : ('أدخل قيمة المتغير (' + num + ')');
+                let labelText = isOtp && num === '1' ? T.otpCodeLabel : (`${T.varValueLabel} (${num}):`);
+                let placeholderText = isOtp && num === '1' ? T.otpExamplePlaceholder : (`${T.enterVarPlaceholder} (${num})`);
                 let initialVal = (isOtp && num === '1') ? Math.floor(100000 + Math.random() * 900000) : '';
 
                 html += `
@@ -1646,11 +1701,11 @@ $(document).ready(function() {
         });
 
         if (hasMissing) {
-            toastr.error('يرجى تعبئة جميع متغيرات القالب قبل الإرسال.');
+            toastr.error(T.fillAllVarsError);
             return;
         }
 
-        btn.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i> إرسال...');
+        btn.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i> ' + T.sending);
 
         $.ajax({
             url: "{{ url('admin/whatsapp-chat') }}/" + currentConversationId + "/send-template",
@@ -1663,19 +1718,19 @@ $(document).ready(function() {
                 variables: variables
             },
             success: function(res) {
-                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> إرسال القالب الآن');
+                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> ' + T.sendTemplateNow);
                 $('#sendTemplateModal').modal('hide');
 
                 if (res.status === 'success') {
                     toastr.success(res.message);
                     openConversation(currentConversationId);
                 } else {
-                    toastr.error(res.message || 'فشل إرسال القالب');
+                    toastr.error(res.message || T.failedToSendTemplate);
                 }
             },
             error: function(xhr) {
-                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> إرسال القالب الآن');
-                let errMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'حدث خطأ أثناء إرسال القالب';
+                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> ' + T.sendTemplateNow);
+                let errMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : T.errorSendingTemplate;
                 toastr.error(errMsg);
             }
         });
@@ -1689,11 +1744,11 @@ $(document).ready(function() {
         let btn = $('#new-chat-submit-btn');
 
         if (!phone) {
-            toastr.error('يرجى إدخال رقم الهاتف');
+            toastr.error(T.enterPhoneError);
             return;
         }
 
-        btn.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i> إرسال...');
+        btn.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i> ' + T.sending);
 
         $.ajax({
             url: "{{ route('admin.whatsapp-chat.start-new') }}",
@@ -1704,7 +1759,7 @@ $(document).ready(function() {
                 template_name: template
             },
             success: function(res) {
-                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> إرسال وبدء المحادثة');
+                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> ' + T.sendAndStartChat);
                 if (res.status === 'success') {
                     $('#newChatModal').modal('hide');
                     $('#new-chat-phone').val('');
@@ -1720,12 +1775,12 @@ $(document).ready(function() {
                         }
                     }
                 } else {
-                    toastr.error(res.message || 'فشل بدء المحادثة');
+                    toastr.error(res.message || T.failedToStartChat);
                 }
             },
             error: function(xhr) {
-                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> إرسال وبدء المحادثة');
-                let errMsg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'فشل بدء المحادثة';
+                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> ' + T.sendAndStartChat);
+                let errMsg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : T.failedToStartChat;
                 toastr.error(errMsg);
             }
         });

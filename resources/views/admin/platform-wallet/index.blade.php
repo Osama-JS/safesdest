@@ -292,7 +292,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-3">
                                     <span class="text-muted d-block small mb-1">{{ __('قيمة المهمة') }}:</span>
-                                    <strong class="text-dark"><span id="modalTotalPrice">0.00</span> ر.س</strong>
+                                    <strong class="text-dark"><span id="modalTotalPrice">0.00</span> {{ __('SAR') }}</strong>
                                 </div>
                             </div>
                             <hr class="my-3">
@@ -301,19 +301,19 @@
                                 <div class="col-4">
                                     <div class="p-2 rounded bg-label-primary">
                                         <small class="text-primary d-block fw-semibold">{{ __('إجمالي عمولة المنصة') }}</small>
-                                        <span class="fs-5 fw-bold text-primary" id="modalGrossCommission">0.00</span> <small>ر.س</small>
+                                        <span class="fs-5 fw-bold text-primary" id="modalGrossCommission">0.00</span> <small>{{ __('SAR') }}</small>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 rounded bg-label-danger">
                                         <small class="text-danger d-block fw-semibold">{{ __('إجمالي الاستقطاعات') }}</small>
-                                        <span class="fs-5 fw-bold text-danger" id="modalTotalDeductions">0.00</span> <small>ر.س</small>
+                                        <span class="fs-5 fw-bold text-danger" id="modalTotalDeductions">0.00</span> <small>{{ __('SAR') }}</small>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 rounded bg-label-success">
                                         <small class="text-success d-block fw-semibold">{{ __('صافي المنصة النهائي') }}</small>
-                                        <span class="fs-5 fw-bold text-success" id="modalNetCommission">0.00</span> <small>ر.س</small>
+                                        <span class="fs-5 fw-bold text-success" id="modalNetCommission">0.00</span> <small>{{ __('SAR') }}</small>
                                     </div>
                                 </div>
                             </div>

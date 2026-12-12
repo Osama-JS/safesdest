@@ -105,14 +105,14 @@
                                         </div>
                                         <span id="revenueGrowthBadge" class="badge bg-label-secondary">--</span>
                                     </div>
-                                    <h4 class="mb-1 text-info fw-bold" id="totalRevenue">0 SAR</h4>
+                                    <h4 class="mb-1 text-info fw-bold" id="totalRevenue">0 {{ __('SAR') }}</h4>
                                     <p class="text-muted mb-2 small fw-semibold">{{ __('Total Revenue (All Tasks)') }}</p>
                                     <div class="d-flex justify-content-between pt-2 border-top small">
                                         <span class="text-success" title="{{ __('Closed Tasks Revenue') }}">
-                                            <i class="ti ti-circle-check me-1"></i>{{ __('Closed') }}: <strong id="closedRevenue">0 SAR</strong>
+                                            <i class="ti ti-circle-check me-1"></i>{{ __('Closed') }}: <strong id="closedRevenue">0 {{ __('SAR') }}</strong>
                                         </span>
                                         <span class="text-warning" title="{{ __('Unclosed Tasks Revenue') }}">
-                                            <i class="ti ti-clock me-1"></i>{{ __('Unclosed') }}: <strong id="unclosedRevenue">0 SAR</strong>
+                                            <i class="ti ti-clock me-1"></i>{{ __('Unclosed') }}: <strong id="unclosedRevenue">0 {{ __('SAR') }}</strong>
                                         </span>
                                     </div>
                                 </div>
@@ -129,14 +129,14 @@
                                         </div>
                                         <span id="commissionGrowthBadge" class="badge bg-label-secondary">--</span>
                                     </div>
-                                    <h4 class="mb-1 text-warning fw-bold" id="totalCommission">0 SAR</h4>
+                                    <h4 class="mb-1 text-warning fw-bold" id="totalCommission">0 {{ __('SAR') }}</h4>
                                     <p class="text-muted mb-2 small fw-semibold">{{ __('Total Commission (All Tasks)') }}</p>
                                     <div class="d-flex justify-content-between pt-2 border-top small">
                                         <span class="text-success" title="{{ __('Closed Tasks Commission') }}">
-                                            <i class="ti ti-lock me-1"></i>{{ __('Closed') }}: <strong id="closedCommission">0 SAR</strong>
+                                            <i class="ti ti-lock me-1"></i>{{ __('Closed') }}: <strong id="closedCommission">0 {{ __('SAR') }}</strong>
                                         </span>
                                         <span class="text-warning" title="{{ __('Unclosed Tasks Commission') }}">
-                                            <i class="ti ti-clock me-1"></i>{{ __('Unclosed') }}: <strong id="unclosedCommission">0 SAR</strong>
+                                            <i class="ti ti-clock me-1"></i>{{ __('Unclosed') }}: <strong id="unclosedCommission">0 {{ __('SAR') }}</strong>
                                         </span>
                                     </div>
                                 </div>
@@ -153,14 +153,14 @@
                                         </div>
                                         <span id="netCommissionGrowthBadge" class="badge bg-label-secondary">--</span>
                                     </div>
-                                    <h4 class="mb-1 text-success fw-bold" id="closedNetCommission">0 SAR</h4>
+                                    <h4 class="mb-1 text-success fw-bold" id="closedNetCommission">0 {{ __('SAR') }}</h4>
                                     <p class="text-muted mb-2 small fw-semibold">{{ __('Net Realized Commission (Closed)') }}</p>
                                     <div class="d-flex justify-content-between pt-2 border-top small">
                                         <span class="text-warning" title="{{ __('Pending / Unclosed Commission') }}">
-                                            <i class="ti ti-clock me-1"></i>{{ __('Pending') }}: <strong id="unclosedNetCommission">0 SAR</strong>
+                                            <i class="ti ti-clock me-1"></i>{{ __('Pending') }}: <strong id="unclosedNetCommission">0 {{ __('SAR') }}</strong>
                                         </span>
                                         <span class="text-danger" title="{{ __('Partner Deductions') }}">
-                                            <i class="ti ti-arrow-down-right me-1"></i>{{ __('Deductions') }}: <strong id="totalDeductions">0 SAR</strong>
+                                            <i class="ti ti-arrow-down-right me-1"></i>{{ __('Deductions') }}: <strong id="totalDeductions">0 {{ __('SAR') }}</strong>
                                         </span>
                                     </div>
                                 </div>
@@ -198,7 +198,7 @@
                         </div>
                         <div class="col-md-2 col-6">
                             <div class="p-2 border rounded text-center h-100">
-                                <h5 class="text-secondary mb-1" id="totalDriverPayouts">0 SAR</h5>
+                                <h5 class="text-secondary mb-1" id="totalDriverPayouts">0 {{ __('SAR') }}</h5>
                                 <small class="text-muted">{{ __('Driver Payouts') }}</small>
                                 <div class="small text-muted mt-1" style="font-size: 11px;">
                                     <span class="text-success">{{ __('Closed') }}: <span id="closedDriverPayouts">0</span></span>

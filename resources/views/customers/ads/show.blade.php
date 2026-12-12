@@ -772,13 +772,13 @@
                     <div>
                         <h4 class="mb-1">
                             <i class="ti ti-speakerphone me-2"></i>
-                            Advertisement Details
+                            {{ __('Advertisement Details') }}
                         </h4>
-                        <p class="text-muted mb-0">View complete advertisement information and submitted offers</p>
+                        <p class="text-muted mb-0">{{ __('View complete advertisement information and submitted offers') }}</p>
                     </div>
                     <a href="{{ route('customer.ads.index') }}" class="back-btn">
                         <i class="ti ti-arrow-left"></i>
-                        Back to Ads
+                        {{ __('Back to Ads') }}
                     </a>
                 </div>
             </div>
@@ -791,7 +791,7 @@
                         <div class="card-header">
                             <h5 class="mb-0 d-flex align-items-center">
                                 <i class="ti ti-bullhorn me-2"></i>
-                                Advertisement Information
+                                {{ __('Advertisement Information') }}
                             </h5>
                         </div>
                         <div class="card-body">
@@ -824,7 +824,7 @@
                                                 <div>
                                                     <small class="text-muted d-block">{{ __('Highest Price') }}</small>
                                                     <div class="fw-bold text-danger fs-5">
-                                                        {{ number_format($ad->final_highest_price, 0) }} <small>SAR</small>
+                                                        {{ number_format($ad->final_highest_price, 0) }} <small>{{ __('SAR') }}</small>
                                                     </div>
                                                 </div>
                                             </div>
@@ -840,7 +840,7 @@
                                                 <div>
                                                     <small class="text-muted d-block">{{ __('Lowest Price') }}</small>
                                                     <div class="fw-bold text-success fs-5">
-                                                        {{ number_format($ad->final_lowest_price, 0) }} <small>SAR</small>
+                                                        {{ number_format($ad->final_lowest_price, 0) }} <small>{{ __('SAR') }}</small>
                                                     </div>
                                                 </div>
                                             </div>
@@ -855,7 +855,7 @@
                                             </div>
                                             <div>
                                                 <span class="status-badge status-{{ $ad->status }}">
-                                                    {{ ucfirst($ad->status) }}
+                                                    {{ __(ucfirst($ad->status)) }}
                                                 </span>
                                             </div>
                                         </div>
@@ -871,7 +871,7 @@
                                 </h6>
                                 <div class="bg-light rounded p-3">
                                     <p class="mb-0 text-dark">
-                                        {{ $ad->description ?: 'No description provided for this advertisement.' }}</p>
+                                        {{ $ad->description ?: __('No description provided for this advertisement.') }}</p>
                                 </div>
                             </div>
 
@@ -885,9 +885,9 @@
                                                 <i class="ti ti-truck text-primary fs-2 mb-3"></i>
                                                 <h6 class="text-primary">{{ __('Vehicle') }}</h6>
                                                 @php
-                                                    $vehicle = $task->vehicle_size->type->vehicle->name ?? 'غير معروف';
-                                                    $type = $task->vehicle_size->type->name ?? 'غير معروف';
-                                                    $size = $task->vehicle_size->name ?? 'غير معروف';
+                                                    $vehicle = $task->vehicle_size->type->vehicle->name ?? __('Unknown');
+                                                    $type = $task->vehicle_size->type->name ?? __('Unknown');
+                                                    $size = $task->vehicle_size->name ?? __('Unknown');
                                                 @endphp
 
                                                 <p class="mb-0 fw-semibold">
@@ -907,7 +907,7 @@
                         <div class="card-header">
                             <h5 class="mb-0 d-flex align-items-center">
                                 <i class="ti ti-map-pins me-2"></i>
-                                Pickup & Delivery Points
+                                {{ __('Pickup & Delivery Points') }}
                             </h5>
                         </div>
                         <div class="card-body">
@@ -920,28 +920,28 @@
                                                 <div class="location-icon pickup">
                                                     <i class="ti ti-map-pin"></i>
                                                 </div>
-                                                <h6 class="mb-0 ms-2">Pickup Point</h6>
+                                                <h6 class="mb-0 ms-2">{{ __('Pickup Point') }}</h6>
                                             </div>
                                             @if (optional($task->pickup)->latitude && optional($task->pickup)->longitude)
                                                 <a href="https://www.google.com/maps?q={{ $task->pickup->latitude }},{{ $task->pickup->longitude }}"
                                                     target="_blank" class="map-btn">
                                                     <i class="ti ti-external-link me-1"></i>
-                                                    View Map
+                                                    {{ __('View Map') }}
                                                 </a>
                                             @endif
                                         </div>
                                         <ul class="location-info">
                                             <li>
-                                                <strong>Address:</strong>
-                                                <span>{{ optional($task->pickup)->address ?: 'Not specified' }}</span>
+                                                <strong>{{ __('Address') }}:</strong>
+                                                <span>{{ optional($task->pickup)->address ?: __('Not specified') }}</span>
                                             </li>
                                             <li>
-                                                <strong>Notes:</strong>
-                                                <span>{{ optional($task->pickup)->note ?: 'No notes' }}</span>
+                                                <strong>{{ __('Notes') }}:</strong>
+                                                <span>{{ optional($task->pickup)->note ?: __('No notes') }}</span>
                                             </li>
                                             @if (optional($task->pickup)->scheduled_time)
                                                 <li>
-                                                    <strong>Pickup Before:</strong>
+                                                    <strong>{{ __('Pickup Before') }}:</strong>
                                                     <span>{{ \Carbon\Carbon::parse($task->pickup->scheduled_time)->format('Y-m-d H:i') }}</span>
                                                 </li>
                                             @endif
@@ -957,28 +957,28 @@
                                                 <div class="location-icon delivery">
                                                     <i class="ti ti-truck"></i>
                                                 </div>
-                                                <h6 class="mb-0 ms-2">Delivery Point</h6>
+                                                <h6 class="mb-0 ms-2">{{ __('Delivery Point') }}</h6>
                                             </div>
                                             @if (optional($task->delivery)->latitude && optional($task->delivery)->longitude)
                                                 <a href="https://www.google.com/maps?q={{ $task->delivery->latitude }},{{ $task->delivery->longitude }}"
                                                     target="_blank" class="map-btn">
                                                     <i class="ti ti-external-link me-1"></i>
-                                                    View Map
+                                                    {{ __('View Map') }}
                                                 </a>
                                             @endif
                                         </div>
                                         <ul class="location-info">
                                             <li>
-                                                <strong>Address:</strong>
-                                                <span>{{ optional($task->delivery)->address ?: 'Not specified' }}</span>
+                                                <strong>{{ __('Address') }}:</strong>
+                                                <span>{{ optional($task->delivery)->address ?: __('Not specified') }}</span>
                                             </li>
                                             <li>
-                                                <strong>Notes:</strong>
-                                                <span>{{ optional($task->delivery)->note ?: 'No notes' }}</span>
+                                                <strong>{{ __('Notes') }}:</strong>
+                                                <span>{{ optional($task->delivery)->note ?: __('No notes') }}</span>
                                             </li>
                                             @if (optional($task->delivery)->scheduled_time)
                                                 <li>
-                                                    <strong>Delivery Before:</strong>
+                                                    <strong>{{ __('Delivery Before') }}:</strong>
                                                     <span>{{ \Carbon\Carbon::parse($task->delivery->scheduled_time)->format('Y-m-d H:i') }}</span>
                                                 </li>
                                             @endif
@@ -995,7 +995,7 @@
                             <div class="card-header">
                                 <h5 class="mb-0 d-flex align-items-center">
                                     <i class="ti ti-layers-intersect me-2"></i>
-                                    Additional Data
+                                    {{ __('Additional Data') }}
                                 </h5>
                             </div>
                             <div class="card-body">
@@ -1066,18 +1066,18 @@
                             <div class="d-flex align-items-center">
                                 <i class="ti ti-users me-2 fs-4"></i>
                                 <div>
-                                    <h5 class="mb-0">Submitted Offers</h5>
-                                    <small class="opacity-75">Driver proposals for this task</small>
+                                    <h5 class="mb-0">{{ __('Submitted Offers') }}</h5>
+                                    <small class="opacity-75">{{ __('Driver proposals for this task') }}</small>
                                 </div>
                             </div>
                             <div class="offers-counter">
-                                <span id="total-offers-counter">0</span> Offers
+                                <span id="total-offers-counter">0</span> {{ __('Offers') }}
                             </div>
                         </div>
                         <div class="card-body p-0" id="offers-container">
                             <div class="text-center text-muted p-5">
                                 <i class="ti ti-loader-2 fs-2 mb-3 text-primary"></i>
-                                <p class="mb-0">Loading offers...</p>
+                                <p class="mb-0">{{ __('Loading offers...') }}</p>
                             </div>
                         </div>
                     </div>
@@ -1090,9 +1090,9 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modelTitle">
-                            {{ $offer ? 'Update your offer' : 'Add your offer' }}
+                            {{ $offer ? __('Update your offer') : __('Add your offer') }}
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                     </div>
                     <form class="add-new-user pt-0 form_submit" method="POST"
                         action="{{ route('driver.offers.store') }}">
@@ -1103,26 +1103,26 @@
                             <span class="ad-error text-danger text-error"></span>
 
                             <div class="mb-2">
-                                <label class="form-label" for="price">* Your Price</label>
+                                <label class="form-label" for="price">* {{ __('Your Price') }}</label>
 
                                 <input type="number" step="any" name="price"
                                     value="{{ $offer ? $offer->price : '' }}" min="0.00" id="offer-price"
-                                    class="form-control" placeholder="Offer Price">
+                                    class="form-control" placeholder="{{ __('Offer Price') }}">
                                 <span class="price-error text-danger text-error"></span>
 
                             </div>
                             <div class="mb-2">
-                                <label class="form-label" for="description">* Notes</label>
+                                <label class="form-label" for="description">* {{ __('Notes') }}</label>
 
-                                <textarea name="description" id="description" class="form-control" placeholder="Write your Notes or Description"
+                                <textarea name="description" id="description" class="form-control" placeholder="{{ __('Write your Notes or Description') }}"
                                     rows="2">{{ $offer ? $offer->description : '' }}</textarea>
                                 <span class="description-error text-danger text-error"></span>
 
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary me-3 data-submit">Submit</button>
+                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                            <button type="submit" class="btn btn-primary me-3 data-submit">{{ __('Submit') }}</button>
 
                         </div>
                     </form>

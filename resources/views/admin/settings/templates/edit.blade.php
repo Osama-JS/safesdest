@@ -155,22 +155,21 @@
                                 </td>
                                 <td>
                                     <select class="form-control field-type-select">
-                                        <option value="string" {{ $fieldType == 'string' ? 'selected' : '' }}>text</option>
-                                        <option value="number" {{ $fieldType == 'number' ? 'selected' : '' }}>number
+                                        <option value="string" {{ $fieldType == 'string' ? 'selected' : '' }}>{{ __('Text') }}</option>
+                                        <option value="number" {{ $fieldType == 'number' ? 'selected' : '' }}>{{ __('Number') }}
                                         </option>
-                                        <option value="email" {{ $fieldType == 'email' ? 'selected' : '' }}>email
+                                        <option value="email" {{ $fieldType == 'email' ? 'selected' : '' }}>{{ __('Email') }}
                                         </option>
-                                        <option value="date" {{ $fieldType == 'date' ? 'selected' : '' }}>date</option>
-                                        <option value="file" {{ $fieldType == 'file' ? 'selected' : '' }}>file</option>
+                                        <option value="date" {{ $fieldType == 'date' ? 'selected' : '' }}>{{ __('Date') }}</option>
+                                        <option value="file" {{ $fieldType == 'file' ? 'selected' : '' }}>{{ __('File') }}</option>
                                         <option value="file_expiration_date"
-                                            {{ $fieldType == 'file_expiration_date' ? 'selected' : '' }}>file with
-                                            expiration date</option>
+                                            {{ $fieldType == 'file_expiration_date' ? 'selected' : '' }}>{{ __('File with expiration date') }}</option>
                                         <option value="file_with_text"
-                                            {{ $fieldType == 'file_with_text' ? 'selected' : '' }}>file with text/number
+                                            {{ $fieldType == 'file_with_text' ? 'selected' : '' }}>{{ __('File with text/number') }}
                                         </option>
-                                        <option value="image" {{ $fieldType == 'image' ? 'selected' : '' }}>image</option>
-                                        <option value="url" {{ $fieldType == 'url' ? 'selected' : '' }}>url</option>
-                                        <option value="select" {{ $fieldType == 'select' ? 'selected' : '' }}>select
+                                        <option value="image" {{ $fieldType == 'image' ? 'selected' : '' }}>{{ __('Image') }}</option>
+                                        <option value="url" {{ $fieldType == 'url' ? 'selected' : '' }}>{{ __('URL') }}</option>
+                                        <option value="select" {{ $fieldType == 'select' ? 'selected' : '' }}>{{ __('Select') }}
                                         </option>
                                     </select>
                                     <span class="field-{{ $key }}-type-error text-danger text-error"></span>
@@ -178,15 +177,13 @@
                                 </td>
                                 <td>
                                     @php
-                                        $placeholder = 'Default value or placeholder text';
+                                        $placeholder = __('Default value or placeholder text');
                                         if ($field->type === 'file_expiration_date') {
-                                            $placeholder =
-                                                'Label for expiration date (e.g., "Expiry Date", "Valid Until")';
+                                            $placeholder = __('Label for expiration date (e.g., "Expiry Date", "Valid Until")');
                                         } elseif ($field->type === 'file_with_text') {
-                                            $placeholder =
-                                                'Label for text field (e.g., "License Number", "Document ID")';
+                                            $placeholder = __('Label for text field (e.g., "License Number", "Document ID")');
                                         } elseif ($field->type === 'select') {
-                                            $placeholder = 'Select options managed below';
+                                            $placeholder = __('Select options managed below');
                                         }
                                     @endphp
                                     <input type="text" class="form-control field-value-input"
@@ -196,18 +193,18 @@
 
                                 </td>
                                 <td>
-                                    <textarea class="form-control field-ocr-prompt" placeholder="AI Prompt (Image/File)">{{ isset($field->ocr_prompt) ? $field->ocr_prompt : '' }}</textarea>
+                                    <textarea class="form-control field-ocr-prompt" placeholder="{{ __('AI Prompt (Image/File)') }}">{{ isset($field->ocr_prompt) ? $field->ocr_prompt : '' }}</textarea>
                                 </td>
                                 <td>
                                     <select class="form-control field-is-auto-filled">
-                                        <option value="0" {{ empty($field->is_auto_filled) ? 'selected' : '' }}>NO</option>
-                                        <option value="1" {{ !empty($field->is_auto_filled) ? 'selected' : '' }}>YES</option>
+                                        <option value="0" {{ empty($field->is_auto_filled) ? 'selected' : '' }}>{{ __('No') }}</option>
+                                        <option value="1" {{ !empty($field->is_auto_filled) ? 'selected' : '' }}>{{ __('Yes') }}</option>
                                     </select>
                                 </td>
                                 <td>
                                     <select class="form-control field-required-select">
-                                        <option value="0" {{ !$field->required ? 'selected' : '' }}>NO</option>
-                                        <option value="1" {{ $field->required ? 'selected' : '' }}>YES</option>
+                                        <option value="0" {{ !$field->required ? 'selected' : '' }}>{{ __('No') }}</option>
+                                        <option value="1" {{ $field->required ? 'selected' : '' }}>{{ __('Yes') }}</option>
                                     </select>
                                     <span class="field-{{ $key }}-required-error text-danger text-error"></span>
                                 </td>
@@ -280,7 +277,7 @@
                     <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse"
                         data-bs-target="#accordionCustomIcon-1" aria-controls="accordionCustomIcon-1">
                         <i class="ri-bar-chart-2-line me-2 ri-20px"></i>
-                        <h5> Tasks Pricing</h5>
+                        <h5> {{ __('Tasks Pricing') }}</h5>
                     </button>
 
                 </h2>
@@ -299,8 +296,8 @@
                                     <tr>
                                         <th></th> <!-- للعمود control -->
                                         <th>#</th> <!-- للـ fake_id -->
-                                        <th>Role name</th>
-                                        <th>Created at</th>
+                                        <th>{{ __('Rule Name') }}</th>
+                                        <th>{{ __('Created At') }}</th>
                                         <th>{{ __('Action') }}</th>
                                     </tr>
                                 </thead>
@@ -321,7 +318,7 @@
                     <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse"
                         data-bs-target="#accordionCustomIcon-2" aria-controls="accordionCustomIcon-2">
                         <i class="ri-bar-chart-2-line me-2 ri-20px"></i>
-                        <h5> Customs Clearance Pricing</h5>
+                        <h5> {{ __('Customs Clearance Pricing') }}</h5>
                     </button>
 
                 </h2>
@@ -341,8 +338,8 @@
                                     <tr>
                                         <th></th> <!-- للعمود control -->
                                         <th>#</th> <!-- للـ fake_id -->
-                                        <th>Role name</th>
-                                        <th>Created at</th>
+                                        <th>{{ __('Rule Name') }}</th>
+                                        <th>{{ __('Created At') }}</th>
                                         <th>{{ __('Action') }}</th>
                                     </tr>
                                 </thead>
@@ -377,14 +374,14 @@
                             <div class="row">
                                 <div class="col-md-8">
                                     <label class="form-label">* {{ __('Rule Name') }}</label>
-                                    <input type="text" name="rule_name" class="form-control" placeholder="Role Name">
+                                    <input type="text" name="rule_name" class="form-control" placeholder="{{ __('Rule Name') }}">
                                     <span class="rule_name-error text-danger text-error"></span>
 
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">* {{ __('Set Decimal Places') }}</label>
                                     <input type="number" name="decimal_places" class="form-control"
-                                        placeholder="Set Decimal Places For config the price" value="2">
+                                        placeholder="{{ __('Set decimal places to configure the price') }}" value="2">
                                     <span class="decimal_places-error text-danger text-error"></span>
                                 </div>
                             </div>
@@ -521,14 +518,14 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">{{ __('Base Distance') }}</label>
-                                    <input type="number" name="base_distance" class="form-control" placeholder="km" />
+                                    <input type="number" name="base_distance" class="form-control" placeholder="{{ __('km') }}" />
                                     <span class="base_distance-error text-danger text-error"></span>
 
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">{{ __('Base Waiting') }}</label>
                                     <input type="number" name="base_waiting" class="form-control"
-                                        placeholder="minuets" />
+                                        placeholder="{{ __('Minutes') }}" />
                                     <span class="base_waiting-error text-danger text-error"></span>
 
                                 </div>
@@ -713,13 +710,13 @@
                                 <div class="col-md-8">
                                     <label class="form-label">* {{ __('Rule Name') }}</label>
                                     <input type="text" name="rule_name" id="rule_name" class="form-control"
-                                        placeholder="Role Name">
+                                        placeholder="{{ __('Rule Name') }}">
                                     <span class="rule_name-error text-danger text-error"></span>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">* {{ __('Set Decimal Places') }}</label>
                                     <input type="number" name="decimal_places" id="decimal_places" class="form-control"
-                                        placeholder="Set Decimal Places For config the price" value="2">
+                                        placeholder="{{ __('Set decimal places to configure the price') }}" value="2">
                                     <span class="decimal_places-error text-danger text-error"></span>
                                 </div>
                             </div>

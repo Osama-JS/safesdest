@@ -672,7 +672,14 @@
     @vite(['resources/js/ajax.js'])
     @vite(['resources/js/spical.js'])
 
+    @php
+        $customerDashTranslations = [
+            'task' => __('Task'),
+            'viewDetails' => __('View Details'),
+        ];
+    @endphp
     <script>
+        const T = @json($customerDashTranslations);
         $(document).ready(function() {
 
             let map = null;
@@ -733,10 +740,10 @@
                             const popup = new mapboxgl.Popup({ offset: 25, closeButton: false })
                                 .setHTML(`
                                     <div style="min-width:180px;font-family:sans-serif;">
-                                        <strong style="color:#696cff;">Task #${task.id}</strong><br>
+                                        <strong style="color:#696cff;">${T.task} #${task.id}</strong><br>
                                         <span class="badge" style="background:${color};color:white;padding:2px 8px;border-radius:12px;font-size:11px;">${task.status}</span><br>
                                         <small style="color:#666;margin-top:4px;display:block;">📍 ${task.pickup.address || ''}</small>
-                                        <a href="${baseUrl}customer/tasks/show/${task.id}" style="display:block;margin-top:6px;color:#696cff;font-size:12px;">View Details →</a>
+                                        <a href="${baseUrl}customer/tasks/show/${task.id}" style="display:block;margin-top:6px;color:#696cff;font-size:12px;">${T.viewDetails} →</a>
                                     </div>
                                 `);
 
@@ -848,11 +855,11 @@
                         <div class="d-flex justify-content-between align-items-center flex-wrap">
                             <h4>
                                 <i class="ti ti-truck-delivery"></i>
-                                My Tasks
+                                {{ __('My Tasks') }}
                             </h4>
                             <button class="add-task-btn" data-bs-toggle="modal" data-bs-target="#taskTypeModal">
                                 <i class="ti ti-plus me-2"></i>
-                                Add New Task
+                                {{ __('Add New Task') }}
                             </button>
                         </div>
                     </div>
@@ -862,26 +869,26 @@
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="filter-control">
-                                    <label class="form-label fw-semibold">Search</label>
+                                    <label class="form-label fw-semibold">{{ __('Search') }}</label>
                                     <input type="text" id="search-tasks" class="form-control"
-                                        placeholder="Search in tasks...">
+                                        placeholder="{{ __('Search in tasks...') }}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="filter-control">
-                                    <label class="form-label fw-semibold">Status</label>
+                                    <label class="form-label fw-semibold">{{ __('Status') }}</label>
                                     <select id="filter-status" class="form-select">
-                                        <option value="">All Status</option>
-                                        <option value="pending">Pending</option>
-                                        <option value="in_progress">In Progress</option>
-                                        <option value="completed">Completed</option>
-                                        <option value="canceled">Canceled</option>
+                                        <option value="">{{ __('All Status') }}</option>
+                                        <option value="pending">{{ __('Pending') }}</option>
+                                        <option value="in_progress">{{ __('In Progress') }}</option>
+                                        <option value="completed">{{ __('Completed') }}</option>
+                                        <option value="canceled">{{ __('Canceled') }}</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="filter-control">
-                                    <label class="form-label fw-semibold">Date Range</label>
+                                    <label class="form-label fw-semibold">{{ __('Date Range') }}</label>
                                     <input type="date" id="filter-date" class="form-control">
                                 </div>
                             </div>
@@ -891,7 +898,7 @@
                                     <div class="d-flex gap-2">
                                         <button type="button" id="apply-filters" class="filter-btn flex-fill">
                                             <i class="ti ti-search me-1"></i>
-                                            Apply
+                                            {{ __('Apply') }}
                                         </button>
                                         <button type="button" id="clear-filters" class="clear-btn">
                                             <i class="ti ti-x"></i>
@@ -908,7 +915,7 @@
                             <!-- Loading State -->
                             <div class="loading-state">
                                 <div class="loading-spinner"></div>
-                                <p>Loading tasks...</p>
+                                <p>{{ __('Loading tasks...') }}</p>
                             </div>
                         </div>
 

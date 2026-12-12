@@ -43,7 +43,7 @@
                         @else
                             <span class="fw-bold text-danger fs-6">-{{ number_format($trx->amount, 2) }}</span>
                         @endif
-                        <small class="text-dark fw-bold">ر.س</small>
+                        <small class="text-dark fw-bold">{{ __('SAR') }}</small>
                     </td>
                     <td>
                         <span class="small fw-semibold text-dark">{{ $trx->description ?: '—' }}</span>
@@ -65,7 +65,7 @@
                     </td>
                     <td>
                         <span class="fw-bold text-primary font-monospace fs-6">{{ number_format($balanceAfter, 2) }}</span>
-                        <small class="text-dark fw-bold">ر.س</small>
+                        <small class="text-dark fw-bold">{{ __('SAR') }}</small>
                     </td>
                 </tr>
             @empty

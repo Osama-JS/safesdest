@@ -80,7 +80,7 @@
             <button type="button" class="btn btn-icon" id="refreshTable" data-tooltip="refresh">
                 <i class="ti ti-refresh me-1"></i>
             </button>
-            <button type="button" class="btn btn-icon " id="clearFilters" title="clear">
+            <button type="button" class="btn btn-icon " id="clearFilters" title="{{ __('Clear') }}">
                 <i class="ti ti-x me-1"></i>
             </button>
         </div>

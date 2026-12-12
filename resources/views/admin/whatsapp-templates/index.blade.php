@@ -360,7 +360,7 @@
                             <div class="row g-3">
                                 <div class="col-12">
                                     <label class="form-label fw-semibold" for="purpose">{{ __('Purpose / Usage Key') }}</label>
-                                    <input type="text" id="purpose" name="purpose" class="form-control" placeholder="e.g. otp, new_task" required>
+                                    <input type="text" id="purpose" name="purpose" class="form-control" placeholder="{{ __('e.g. otp, new_task') }}" required>
                                     <div class="form-text">{{ __('Used internally to identify which template to send') }}</div>
                                     <span class="text-danger text-error purpose-error"></span>
                                 </div>
@@ -710,22 +710,23 @@ window.updateLivePreview = function () {
 /* ── Delete ──────────────────────────────────────────────── */
 window.confirmDelete = function (id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: 'You will not be able to revert this!',
+        title: '{{ __('Are you sure?') }}',
+        text: '{{ __('You will not be able to revert this!') }}',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, delete it!',
+        confirmButtonText: '{{ __('Yes, delete it!') }}',
+        cancelButtonText: '{{ __('Cancel') }}',
         customClass: { confirmButton: 'btn btn-danger me-2', cancelButton: 'btn btn-label-secondary' },
         buttonsStyling: false
     }).then(function (r) {
         if (!r.value) return;
         $.post(templateDeleteUrl, { _token: csrfToken, id: id }, function (res) {
             if (res.status == 1) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.success, customClass: { confirmButton: 'btn btn-success' }, buttonsStyling: false });
+                Swal.fire({ icon: 'success', title: '{{ __('Deleted!') }}', text: res.success, customClass: { confirmButton: 'btn btn-success' }, buttonsStyling: false });
                 dtTable && dtTable.ajax.reload();
                 loadGrid();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.error, customClass: { confirmButton: 'btn btn-danger' }, buttonsStyling: false });
+                Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: res.error, customClass: { confirmButton: 'btn btn-danger' }, buttonsStyling: false });
             }
         });
     });
@@ -738,7 +739,7 @@ window.changeStatus = function (id, status) {
             dtTable && dtTable.ajax.reload(null, false);
             loadGrid();
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.error, customClass: { confirmButton: 'btn btn-danger' }, buttonsStyling: false });
+            Swal.fire({ icon: 'error', title: '{{ __('Error') }}', text: res.error, customClass: { confirmButton: 'btn btn-danger' }, buttonsStyling: false });
         }
     });
 };

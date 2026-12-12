@@ -509,14 +509,14 @@
                                 window.location.reload();
                             });
                         } else {
-                            alert(data.message || 'Error');
+                            alert(data.message || '{{ __('Error') }}');
                             markAllBtn.disabled = false;
                         }
                     })
                     .catch(err => {
                         console.error(err);
                         markAllBtn.disabled = false;
-                        alert('حدث خطأ في الاتصال بالخادم');
+                        alert('{{ __('Server connection error') }}');
                     });
                 }
             );
@@ -551,14 +551,14 @@
                                 window.location.reload();
                             });
                         } else {
-                            alert(data.message || 'Error');
+                            alert(data.message || '{{ __('Error') }}');
                             deleteAllReadBtn.disabled = false;
                         }
                     })
                     .catch(err => {
                         console.error(err);
                         deleteAllReadBtn.disabled = false;
-                        alert('حدث خطأ في الاتصال بالخادم');
+                        alert('{{ __('Server connection error') }}');
                     });
                 }
             );
@@ -612,14 +612,14 @@
                     }
                 } else {
                     toggleBtn.innerHTML = originalHtml;
-                    alert(data.message || 'Error');
+                    alert(data.message || '{{ __('Error') }}');
                 }
             })
             .catch(err => {
                 console.error(err);
                 toggleBtn.disabled = false;
                 toggleBtn.innerHTML = originalHtml;
-                alert('حدث خطأ في تحديث حالة الإشعار');
+                alert('{{ __('An error occurred while updating notification status') }}');
             });
             return;
         }
@@ -665,13 +665,13 @@
                             }
                         } else {
                             deleteBtn.disabled = false;
-                            alert(data.message || 'Error');
+                            alert(data.message || '{{ __('Error') }}');
                         }
                     })
                     .catch(err => {
                         console.error(err);
                         deleteBtn.disabled = false;
-                        alert('حدث خطأ أثناء محاولة حذف الإشعار');
+                        alert('{{ __('An error occurred while trying to delete the notification') }}');
                     });
                 }
             );

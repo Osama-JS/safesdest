@@ -208,9 +208,9 @@
                                             <div class="col-md-6 mb-4">
                                                 <label class="form-label" for="team-bank-country">{{ __('Bank Country') }}</label>
                                                 <select name="bank_country" id="team-bank-country" class="form-select">
-                                                    <option value="SA" selected>Saudi Arabia (SA)</option>
-                                                    <option value="AE">United Arab Emirates (AE)</option>
-                                                    <option value="EG">Egypt (EG)</option>
+                                                    <option value="SA" selected>{{ __('Saudi Arabia') }} (SA)</option>
+                                                    <option value="AE">{{ __('United Arab Emirates') }} (AE)</option>
+                                                    <option value="EG">{{ __('Egypt') }} (EG)</option>
                                                 </select>
                                                 <span class="bank_country-error text-danger text-error"></span>
                                             </div>

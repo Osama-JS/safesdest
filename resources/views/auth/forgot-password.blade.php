@@ -7,7 +7,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Forgot Password')
+@section('title', __('Forgot Password'))
 
 @section('page-style')
     <!-- Page -->
@@ -30,26 +30,26 @@
                             </a>
                         </div>
                         <!-- /Logo -->
-                        <h4 class="mb-1">Forgot Password? 🔒</h4>
-                        <p class="mb-6">Enter your email and we'll send you instructions to reset your password</p>
+                        <h4 class="mb-1">{{ __('Forgot Password?') }} 🔒</h4>
+                        <p class="mb-6">{{ __("Enter your email and we'll send you instructions to reset your password") }}</p>
                         <form method="POST" action="{{ route('password.reset.request') }}">
                             @csrf
                             <div class="form-group mb-4">
-                                <label for="type">Account Type</label>
+                                <label for="type">{{ __('Account Type') }}</label>
                                 <select name="type" required class="form-select ">
-                                    <option value="customer">Customer</option>
-                                    <option value="driver">Driver</option>
+                                    <option value="customer">{{ __('Customer') }}</option>
+                                    <option value="driver">{{ __('Driver') }}</option>
                                 </select>
                             </div>
 
                             <div class="form-group">
-                                <label for="email"> Your Email</label>
+                                <label for="email">{{ __('Your Email') }}</label>
                                 <input type="email" name="email" placeholder="john@example.com" class="form-control"
                                     required>
 
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 my-6">Send Reset Link</button>
+                            <button type="submit" class="btn btn-primary w-100 my-6">{{ __('Send Reset Link') }}</button>
                         </form>
                         @if (session('status'))
                             <p class="text-success">{{ session('status') }}</p>
@@ -60,7 +60,7 @@
                         <div class="text-center">
                             <a href="{{ url('login') }}" class="d-flex justify-content-center">
                                 <i class="ti ti-chevron-left scaleX-n1-rtl me-1_5"></i>
-                                Back to login
+                                {{ __('Back to login') }}
                             </a>
                         </div>
                     </div>

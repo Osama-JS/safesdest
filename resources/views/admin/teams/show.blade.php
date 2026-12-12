@@ -519,7 +519,7 @@
                                         <span class="fw-semibold">{{ __('Selected Transactions') }}:</span>
                                         <span class="badge bg-primary ms-2" id="selected-count">0</span>
                                         <span class="fw-semibold ms-3">{{ __('Total Amount') }}:</span>
-                                        <span class="badge bg-success ms-2" id="selected-total">0.00 SAR</span>
+                                        <span class="badge bg-success ms-2" id="selected-total">0.00 {{ __('SAR') }}</span>
                                     </div>
                                 </div>
                                 <div class="col-md-6 text-end">

@@ -79,7 +79,7 @@
                         <div class="content-left">
                             <span>{{ __('Total Spent') }}</span>
                             <div class="d-flex align-items-end mt-2">
-                                <h4 class="mb-0 me-2" id="total-spent">0 SAR</h4>
+                                <h4 class="mb-0 me-2" id="total-spent">0 {{ __('SAR') }}</h4>
                                 <small class="text-info">({{ __('All Time') }})</small>
                             </div>
                         </div>

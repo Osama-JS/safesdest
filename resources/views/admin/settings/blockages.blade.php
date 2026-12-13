@@ -98,12 +98,12 @@
                             <div class="input-group mb-2">
                                 <div class="form-control p-0" id="point-geocoder">
                                 </div>
-                                <button type="button" title="تحليل رابط موقع" id="point-toggle-link-input"
+                                <button type="button" title="{{ __('Parse location link') }}" id="point-toggle-link-input"
                                     class="input-group-text bg-white">
                                     <i class="fas fa-link text-secondary"></i>
                                 </button>
 
-                                <button type="button" title="موقعي الحالي" id="point-getCurrentLocation"
+                                <button type="button" title="{{ __('My current location') }}" id="point-getCurrentLocation"
                                     class="input-group-text bg-white">
                                     <i class="fas fa-location-crosshairs text-secondary"></i>
                                 </button>
@@ -111,9 +111,9 @@
                             <div id="point-link-input-wrapper" class="mt-2" style="display: none;">
                                 <div class="input-group">
                                     <input type="text" id="point-map-link" class="form-control"
-                                        placeholder="ألصق رابط الموقع هنا" />
+                                        placeholder="{{ __('Paste location link here') }}" />
                                     <button type="button" id="point-parse-link" class="btn btn-secondary">
-                                        تحليل الرابط
+                                        {{ __('Parse Link') }}
                                     </button>
                                 </div>
                             </div>

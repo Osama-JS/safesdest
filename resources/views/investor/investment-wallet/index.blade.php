@@ -399,7 +399,7 @@
                                         <label class="form-check-label custom-option-content" for="brandVisa">
                                             <span class="custom-option-body">
                                                 <i class="ti ti-brand-visa ti-lg mb-2 text-primary"></i>
-                                                <span class="custom-option-title fw-bold">Visa / Master</span>
+                                                <span class="custom-option-title fw-bold">{{ __('Visa / Master') }}</span>
                                             </span>
                                             <input name="brand" class="form-check-input" type="radio" value="VISA" id="brandVisa" />
                                         </label>

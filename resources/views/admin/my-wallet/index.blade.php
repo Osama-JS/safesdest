@@ -71,7 +71,7 @@
                     <i class="ti ti-cash-banknote me-1"></i> {{ __('طلب سحب عمولة') }}
                 </button>
             @elseif($hasActivePayout)
-                <button type="button" class="btn btn-label-warning shadow-sm" disabled title="يوجد طلب سحب نشط قيد المراجعة">
+                <button type="button" class="btn btn-label-warning shadow-sm" disabled title="{{ __('There is an active withdrawal request under review') }}">
                     <i class="ti ti-clock-hour-4 me-1"></i> {{ __('طلب سحب قيد الانتظار') }}
                 </button>
             @elseif(!$hasBankDetails)
@@ -108,14 +108,14 @@
                         <i class="ti ti-alert-triangle text-white fs-5"></i>
                     </span>
                     <div>
-                        <h6 class="alert-heading mb-1 fw-bold text-dark">البيانات البنكية غير مكتملة لاستقبال التحويل المباشر (Payout)</h6>
+                        <h6 class="alert-heading mb-1 fw-bold text-dark">{{ __('Bank details are incomplete to receive direct transfer (Payout)') }}</h6>
                         <p class="mb-0 small text-dark">
-                            يرجى تزويد الإدارة أو تحديث ملفك الشخصي باسم المستفيد الرسمي ورقم الآيبان (IBAN) لتتمكن من تقديم طلبات سحب العمولات إلى حسابك البنكي مباشرة.
+                            {{ __('Please provide administration or update your profile with the official beneficiary name and IBAN so you can submit commission withdrawal requests directly to your bank account.') }}
                         </p>
                     </div>
                 </div>
                 <a href="{{ route('user.profile') }}" class="btn btn-sm btn-warning fw-bold">
-                    <i class="ti ti-user-edit me-1"></i> تحديث الملف الشخصي
+                    <i class="ti ti-user-edit me-1"></i> {{ __('Update Profile') }}
                 </a>
             </div>
         </div>
@@ -131,18 +131,18 @@
                     </span>
                     <div>
                         <h6 class="alert-heading mb-1 fw-bold text-dark">
-                            يوجد لديك طلب سحب قيد المراجعة والمعالجة بمبلغ
-                            <span class="text-primary fw-bold">{{ number_format($activePayout->amount, 2) }} ر.س</span>
+                            {{ __('You have a withdrawal request under review and processing for') }}
+                            <span class="text-primary fw-bold">{{ number_format($activePayout->amount, 2) }} {{ __('SAR') }}</span>
                         </h6>
                         <p class="mb-0 small text-dark">
-                            رقم المرجع: <span class="font-monospace fw-bold text-primary">#{{ $activePayout->reference_id }}</span> |
-                            الحالة: {!! $activePayout->status_badge !!} |
-                            تاريخ الطلب: <span class="fw-semibold text-dark">{{ $activePayout->created_at->format('Y-m-d H:i') }}</span>
+                            {{ __('Reference Number:') }} <span class="font-monospace fw-bold text-primary">#{{ $activePayout->reference_id }}</span> |
+                            {{ __('Status:') }} {!! $activePayout->status_badge !!} |
+                            {{ __('Request Date:') }} <span class="fw-semibold text-dark">{{ $activePayout->created_at->format('Y-m-d H:i') }}</span>
                         </p>
                     </div>
                 </div>
                 <span class="badge bg-label-info p-2">
-                    <i class="ti ti-shield-lock me-1"></i> بانتظار مصادقة الإدارة لتحويل المبلغ
+                    <i class="ti ti-shield-lock me-1"></i> {{ __('Awaiting administration authorization to transfer amount') }}
                 </span>
             </div>
         </div>
@@ -244,11 +244,11 @@
             </div>
             @if($hasBankDetails)
                 <span class="badge bg-label-success">
-                    <i class="ti ti-check me-1"></i> جاهز لاستقبال التحويلات
+                    <i class="ti ti-check me-1"></i> {{ __('Ready to receive transfers') }}
                 </span>
             @else
                 <span class="badge bg-label-warning">
-                    <i class="ti ti-alert-triangle me-1"></i> بحاجة لاكتمال البيانات
+                    <i class="ti ti-alert-triangle me-1"></i> {{ __('Needs data completion') }}
                 </span>
             @endif
         </div>
@@ -256,19 +256,19 @@
             <div class="row g-3">
                 <div class="col-md-3 col-sm-6">
                     <small class="text-primary fw-bold d-block">{{ __('اسم البنك:') }}</small>
-                    <span class="fw-bold text-dark">{{ $user->bank_name ?: 'غير محدد' }}</span>
+                    <span class="fw-bold text-dark">{{ $user->bank_name ?: __('Not specified') }}</span>
                 </div>
                 <div class="col-md-3 col-sm-6">
                     <small class="text-primary fw-bold d-block">{{ __('اسم المستفيد الرسمي:') }}</small>
-                    <span class="fw-bold text-dark">{{ $user->beneficiary_name ?: ($user->name ?: 'غير محدد') }}</span>
+                    <span class="fw-bold text-dark">{{ $user->beneficiary_name ?: ($user->name ?: __('Not specified')) }}</span>
                 </div>
                 <div class="col-md-3 col-sm-6">
                     <small class="text-primary fw-bold d-block">{{ __('رقم الحساب:') }}</small>
-                    <span class="fw-bold font-monospace text-dark">{{ $user->account_number ?: 'غير محدد' }}</span>
+                    <span class="fw-bold font-monospace text-dark">{{ $user->account_number ?: __('Not specified') }}</span>
                 </div>
                 <div class="col-md-3 col-sm-6">
                     <small class="text-primary fw-bold d-block">{{ __('رقم الآيبان (IBAN):') }}</small>
-                    <span class="fw-bold font-monospace text-primary" dir="ltr">{{ $user->iban_number ?: 'غير محدد' }}</span>
+                    <span class="fw-bold font-monospace text-primary" dir="ltr">{{ $user->iban_number ?: __('Not specified') }}</span>
                 </div>
             </div>
         </div>
@@ -382,16 +382,16 @@
                         <span class="fw-bold text-dark">{{ __('الحساب البنكي المعتمد للتحويل:') }}</span>
                     </div>
                     <div class="small ps-4 text-dark">
-                        <div><strong>المستفيد:</strong> <span class="text-primary fw-bold">{{ $user->beneficiary_name ?: $user->name }}</span></div>
-                        <div><strong>البنك:</strong> <span class="text-dark fw-bold">{{ $user->bank_name ?: 'البنك المعتمد' }}</span></div>
-                        <div><strong>الآيبان:</strong> <span class="font-monospace fw-bold text-primary" dir="ltr">{{ $user->iban_number }}</span></div>
+                        <div><strong>{{ __('Beneficiary:') }}</strong> <span class="text-primary fw-bold">{{ $user->beneficiary_name ?: $user->name }}</span></div>
+                        <div><strong>{{ __('Bank:') }}</strong> <span class="text-dark fw-bold">{{ $user->bank_name ?: __('Approved Bank') }}</span></div>
+                        <div><strong>{{ __('IBAN:') }}</strong> <span class="font-monospace fw-bold text-primary" dir="ltr">{{ $user->iban_number }}</span></div>
                     </div>
                 </div>
 
                 {{-- الرصيد المتاح --}}
                 <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-label-success rounded">
                     <span class="fw-bold text-success">{{ __('الرصيد المتاح للسحب:') }}</span>
-                    <span class="fw-bold text-success fs-5">{{ number_format($withdrawableBalance, 2) }} <small>ر.س</small></span>
+                    <span class="fw-bold text-success fs-5">{{ number_format($withdrawableBalance, 2) }} <small>{{ __('SAR') }}</small></span>
                 </div>
 
                 {{-- حقل المبلغ --}}
@@ -399,13 +399,13 @@
                     <label class="form-label fw-bold text-dark" for="withdrawal_amount">{{ __('المبلغ المراد سحبه (ر.س)') }} <span class="text-danger">*</span></label>
                     <div class="input-group input-group-merge">
                         <input type="number" step="0.01" min="1" max="{{ $withdrawableBalance }}" name="amount" id="withdrawal_amount" class="form-control form-control-lg text-center font-monospace fw-bold fs-4 border-primary" placeholder="0.00" required>
-                        <span class="input-group-text fw-bold border-primary text-primary">ر.س</span>
+                        <span class="input-group-text fw-bold border-primary text-primary">{{ __('SAR') }}</span>
                     </div>
                     <div class="d-flex gap-1 mt-2">
                         <button type="button" class="btn btn-xs btn-outline-primary flex-fill fw-bold" onclick="setWithdrawAmount({{ $withdrawableBalance * 0.25 }})">25%</button>
                         <button type="button" class="btn btn-xs btn-outline-primary flex-fill fw-bold" onclick="setWithdrawAmount({{ $withdrawableBalance * 0.50 }})">50%</button>
                         <button type="button" class="btn btn-xs btn-outline-primary flex-fill fw-bold" onclick="setWithdrawAmount({{ $withdrawableBalance * 0.75 }})">75%</button>
-                        <button type="button" class="btn btn-xs btn-primary flex-fill fw-bold" onclick="setWithdrawAmount({{ $withdrawableBalance }})">كامل الرصيد (100%)</button>
+                        <button type="button" class="btn btn-xs btn-primary flex-fill fw-bold" onclick="setWithdrawAmount({{ $withdrawableBalance }})">{{ __('Full Balance (100%)') }}</button>
                     </div>
                 </div>
 
@@ -417,7 +417,7 @@
 
                 <div class="form-text small mt-2 text-dark">
                     <i class="ti ti-info-circle me-1 text-primary"></i>
-                    سيتم إرسال طلب السحب فوراً إلى الإدارة لمصادقته وإجراء التحويل المالي المباشر عبر بوابة HyperPay Payout.
+                    {{ __('The withdrawal request will be sent immediately to administration for authorization and direct financial transfer via HyperPay Payout gateway.') }}
                 </div>
 
             </div>
@@ -443,10 +443,9 @@
             </div>
             <div class="modal-body text-center p-4 bg-white">
                 <i class="ti ti-building-bank text-warning mb-3" style="font-size: 3.5rem;"></i>
-                <h6 class="fw-bold text-dark mb-2">يتطلب سحب العمولات وجود حساب بنكي معتمد</h6>
+                <h6 class="fw-bold text-dark mb-2">{{ __('Commission withdrawal requires an approved bank account') }}</h6>
                 <p class="text-dark small mb-0">
-                    لم نتمكن من العثور على اسم المستفيد الرسمي أو رقم الآيبان (IBAN) المسجل في ملفك الشخصي.
-                    لكي يتم تحويل المبالغ المالية مباشرة إلى حسابك البنكي، يرجى تحديث بياناتك البنكية.
+                    {{ __('We could not find the official beneficiary name or IBAN registered in your profile. To receive direct transfers to your bank account, please update your banking details.') }}
                 </p>
             </div>
             <div class="modal-footer justify-content-center" style="background: #f0f7ff; border-top: 1.5px solid #dbeafe;">
@@ -459,7 +458,16 @@
     </div>
 </div>
 
+@php
+    $myWalletTranslations = [
+        'invalidAmount' => __('Please enter a valid amount greater than 0'),
+        'amountUnavailableTitle' => __('Amount Unavailable'),
+        'amountExceedsBalance' => __('Entered amount exceeds available balance for withdrawal (:amount SAR)'),
+        'sendingRequest' => __('Sending request...'),
+    ];
+@endphp
 <script>
+const T = @json($myWalletTranslations);
 function setWithdrawAmount(val) {
     document.getElementById('withdrawal_amount').value = Math.max(0, val).toFixed(2);
 }
@@ -477,7 +485,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 Swal.fire({
                     icon: 'error',
                     title: '{{ __('Notice') }}',
-                    text: 'يرجى إدخال مبلغ صحيح أكبر من 0',
+                    text: T.invalidAmount,
                     confirmButtonText: '{{ __('OK') }}',
                     customClass: { confirmButton: 'btn btn-primary' },
                     buttonsStyling: false
@@ -489,8 +497,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 Swal.fire({
                     icon: 'error',
-                    title: 'المبلغ غير متاح',
-                    text: 'المبلغ المدخل يتجاوز الرصيد المتاح للسحب (' + maxVal.toFixed(2) + ' ر.س)',
+                    title: T.amountUnavailableTitle,
+                    text: T.amountExceedsBalance.replace(':amount', maxVal.toFixed(2)),
                     confirmButtonText: '{{ __('OK') }}',
                     customClass: { confirmButton: 'btn btn-primary' },
                     buttonsStyling: false
@@ -500,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const btn = document.getElementById('btnSubmitWithdrawal');
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري إرسال الطلب...';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> ' + T.sendingRequest;
         });
     }
 

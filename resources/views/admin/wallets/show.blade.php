@@ -381,17 +381,17 @@
                                                         <div class="d-flex justify-content-between align-items-center mb-1">
                                                             <label class="form-label fw-bold text-dark mb-0 d-flex align-items-center" for="settlement_customer_invoice_id">
                                                                 <i class="ti ti-file-invoice text-primary me-1 fs-5"></i>
-                                                                <span>ربط بسداد فاتورة محاسبية للعميل (اختياري)</span>
+                                                                <span>{{ __('Link to Customer Accounting Invoice Payment (Optional)') }}</span>
                                                             </label>
                                                             <span class="spinner-border spinner-border-sm text-primary" id="invoiceLoadingSpinner" style="display: none;" role="status"></span>
                                                         </div>
                                                         <div class="position-relative mt-2">
-                                                            <select name="customer_invoice_id" id="settlement_customer_invoice_id" class="select2 form-select border-primary bg-white shadow-none" style="width: 100%;" data-placeholder="-- بدون ربط بفاتورة (تسوية يدوية مباشرة) --" data-allow-clear="true">
-                                                                <option value="">-- بدون ربط بفاتورة (تسوية يدوية مباشرة) --</option>
+                                                            <select name="customer_invoice_id" id="settlement_customer_invoice_id" class="select2 form-select border-primary bg-white shadow-none" style="width: 100%;" data-placeholder="{{ __('-- Without Invoice Link (Direct Manual Settlement) --') }}" data-allow-clear="true">
+                                                                <option value="">{{ __('-- Without Invoice Link (Direct Manual Settlement) --') }}</option>
                                                             </select>
                                                         </div>
                                                         <small class="text-muted d-block mt-2">
-                                                            <i class="ti ti-info-circle text-primary me-1"></i> عند اختيار الفاتورة سيتم سدادها آلياً وحفظ نسخة من المرفق فيها، وتسوية المهام الممولة التابعة لها للمستثمرين.
+                                                            <i class="ti ti-info-circle text-primary me-1"></i> {{ __('When selecting an invoice, it will be automatically marked paid with a copy of the attachment saved, and its linked funded tasks will be settled for investors.') }}
                                                         </small>
                                                     </div>
 
@@ -400,7 +400,7 @@
                                                         <div class="d-flex align-items-start gap-2">
                                                             <i class="ti ti-bell-ringing fs-4 text-primary mt-1"></i>
                                                             <div class="flex-grow-1">
-                                                                <div class="fw-bold mb-1" id="invoiceNoticeTitle">تنبيه بالمهام الممولة التابعة للفاتورة</div>
+                                                                <div class="fw-bold mb-1" id="invoiceNoticeTitle">{{ __('Notice of Funded Tasks Linked to Invoice') }}</div>
                                                                 <div class="small" id="invoiceNoticeBody"></div>
                                                             </div>
                                                         </div>
@@ -412,7 +412,7 @@
                                                             <div class="p-2 rounded text-center" style="background: #ecfdf5; border: 1.5px solid #a7f3d0;">
                                                                 <small class="d-block text-muted">{{ __('Credit Amount') }}</small>
                                                                 <span class="fw-bold fs-6" style="color: #065f46;">
-                                                                    <span id="settlement-credit-amount">0.00</span> <small>ر.س</small>
+                                                                    <span id="settlement-credit-amount">0.00</span> <small>{{ __('SAR') }}</small>
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -420,7 +420,7 @@
                                                             <div class="p-2 rounded text-center" style="background: #eff6ff; border: 1.5px solid #bfdbfe;">
                                                                 <small class="d-block text-muted">{{ __('Selected Total') }}</small>
                                                                 <span class="fw-bold fs-6" style="color: #1e40af;">
-                                                                    <span id="settlement-selected-total">0.00</span> <small>ر.س</small>
+                                                                    <span id="settlement-selected-total">0.00</span> <small>{{ __('SAR') }}</small>
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -428,7 +428,7 @@
                                                             <div class="p-2 rounded text-center" id="settlement-remaining-card" style="background: #fffbeb; border: 1.5px solid #fde68a;">
                                                                 <small class="d-block text-muted">{{ __('Remaining Amount') }}</small>
                                                                 <span class="fw-bold fs-6" id="settlement-remaining-amount-text" style="color: #92400e;">
-                                                                    <span id="settlement-remaining-amount">0.00</span> <small>ر.س</small>
+                                                                    <span id="settlement-remaining-amount">0.00</span> <small>{{ __('SAR') }}</small>
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -445,7 +445,7 @@
                                                                     <th style="color: #ffffff;">{{ __('Task #') }}</th>
                                                                     <th style="color: #ffffff;">{{ __('Unpaid Debt') }}</th>
                                                                     <th style="color: #ffffff;">{{ __('Investor') }}</th>
-                                                                    <th style="color: #ffffff;">الفاتورة المحاسبية</th>
+                                                                    <th style="color: #ffffff;">{{ __('Accounting Invoice') }}</th>
                                                                     <th style="color: #ffffff;">{{ __('تسوية الاستثمار') }}</th>
                                                                 </tr>
                                                             </thead>
@@ -523,12 +523,12 @@
                                                 <div class="mb-3">
                                                     <label class="form-label fw-bold text-dark d-flex justify-content-between" for="beneficiary_name_input">
                                                         <span><i class="ti ti-user me-1 text-primary"></i>{{ __('اسم المستفيد بالإنجليزية (Beneficiary Name)') }} <span class="text-danger">*</span></span>
-                                                        <small class="text-muted">مطلوب بحروف إنجليزية</small>
+                                                        <small class="text-muted">{{ __('Required in English letters') }}</small>
                                                     </label>
                                                     <input type="text" name="beneficiary_name" id="beneficiary_name_input" class="form-control bg-white text-dark border-primary"
                                                         value="{{ \App\Services\HyperPayPayoutService::formatBeneficiaryName($data->driver->beneficiary_name ?? '') }}"
-                                                        placeholder="e.g. Amal Salman Al Faifi" required>
-                                                    <small class="text-muted d-block mt-1">يجب أن يكون بالإنجليزية كما هو مسجل لدى البنك (تم تحويله تلقائياً ويمكنك تعديله)</small>
+                                                        placeholder="{{ __('e.g. Amal Salman Al Faifi') }}" required>
+                                                    <small class="text-muted d-block mt-1">{{ __('Must be in English as registered with the bank (auto-converted and editable)') }}</small>
                                                 </div>
 
                                                 <!-- Admin Password -->
@@ -536,7 +536,7 @@
                                                     <label class="form-label text-danger fw-bold" for="hyperpay_password">
                                                         <i class="ti ti-lock me-1"></i>{{ __('كلمة مرور المشرف (مطلوبة لتأكيد التحويل)') }} <span class="text-danger">*</span>
                                                     </label>
-                                                    <input type="password" name="password" id="hyperpay_password" class="form-control border-danger" placeholder="أدخل كلمة المرور الخاصة بك لتأكيد عملية الدفع">
+                                                    <input type="password" name="password" id="hyperpay_password" class="form-control border-danger" placeholder="{{ __('Enter your password to confirm payment') }}">
                                                     <span class="password-error text-danger text-error"></span>
                                                 </div>
                                             </div>
@@ -686,23 +686,18 @@
 
                                                     <select name="bank_name" id="bankName" class="form-select">
                                                         <option value="">{{ __('Select Bank') }}</option>
-                                                        <option value="البنك الأهلي السعودي">البنك الأهلي السعودي
-                                                        </option>
-                                                        <option value="بنك الراجحي">بنك الراجحي</option>
-                                                        <option value="بنك الرياض">بنك الرياض</option>
-                                                        <option value="البنك السعودي للاستثمار">البنك السعودي
-                                                            للاستثمار</option>
-                                                        <option value="البنك السعودي الفرنسي">البنك السعودي
-                                                            الفرنسي</option>
-                                                        <option value="البنك السعودي البريطاني">البنك السعودي
-                                                            البريطاني (ساب)</option>
-                                                        <option value="بنك العربي الوطني">بنك العربي الوطني
-                                                        </option>
-                                                        <option value="بنك سامبا">بنك سامبا</option>
-                                                        <option value="البنك الأول">البنك الأول</option>
-                                                        <option value="بنك الجزيرة">بنك الجزيرة</option>
-                                                        <option value="بنك الإنماء">بنك الإنماء</option>
-                                                        <option value="البنك العربي">البنك العربي</option>
+                                                        <option value="البنك الأهلي السعودي">{{ __('Saudi National Bank') }}</option>
+                                                        <option value="بنك الراجحي">{{ __('Al Rajhi Bank') }}</option>
+                                                        <option value="بنك الرياض">{{ __('Riyad Bank') }}</option>
+                                                        <option value="البنك السعودي للاستثمار">{{ __('Saudi Investment Bank') }}</option>
+                                                        <option value="البنك السعودي الفرنسي">{{ __('Banque Saudi Fransi') }}</option>
+                                                        <option value="البنك السعودي البريطاني">{{ __('Saudi British Bank (SABB)') }}</option>
+                                                        <option value="بنك العربي الوطني">{{ __('Arab National Bank') }}</option>
+                                                        <option value="بنك سامبا">{{ __('Samba Bank') }}</option>
+                                                        <option value="البنك الأول">{{ __('Alawwal Bank') }}</option>
+                                                        <option value="بنك الجزيرة">{{ __('Bank AlJazira') }}</option>
+                                                        <option value="بنك الإنماء">{{ __('Alinma Bank') }}</option>
+                                                        <option value="البنك العربي">{{ __('Arab Bank') }}</option>
                                                         <option value="other">{{ __('Other') }}</option>
                                                     </select>
                                                     <input type="text" class="form-control mt-2" id="customBankName"
@@ -744,7 +739,7 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label" for="notes">{{ __('Notes') }}</label>
-                                                <textarea type="text" class="form-control" id="notes" name="notes" placeholder="Notes" maxlength="1000"></textarea>
+                                                <textarea type="text" class="form-control" id="notes" name="notes" placeholder="{{ __('Notes') }}" maxlength="1000"></textarea>
                                                 <span class="notes-error text-danger text-error"></span>
                                             </div>
 
@@ -853,7 +848,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label" for="accounting_reference_no">{{ __('Accounting Reference Number') }}</label>
-                                            <input type="text" class="form-control" id="accounting_reference_no" name="accounting_reference_no" placeholder="مثال: REF-10928">
+                                            <input type="text" class="form-control" id="accounting_reference_no" name="accounting_reference_no" placeholder="{{ __('Example: REF-10928') }}">
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label" for="issue_date">{{ __('Issue Date') }}</label>
@@ -948,7 +943,7 @@
                                         <div>
                                             <span class="fw-semibold text-muted">{{ __('Total Invoice Amount') }}:</span>
                                             <span class="badge bg-danger fs-5 px-3 py-1 ms-1" id="create-invoice-selected-total">0.00</span>
-                                            <span class="fw-bold text-dark">ر.س</span>
+                                            <span class="fw-bold text-dark">{{ __('SAR') }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1001,19 +996,19 @@
                             <div class="col-md-4 col-4">
                                 <div class="p-2 border rounded text-center">
                                     <small class="text-muted d-block">{{ __('Total Amount') }}</small>
-                                    <span class="fw-bold text-dark fs-5" id="viewInvoiceTotal">0.00</span> <small>ر.س</small>
+                                    <span class="fw-bold text-dark fs-5" id="viewInvoiceTotal">0.00</span> <small>{{ __('SAR') }}</small>
                                 </div>
                             </div>
                             <div class="col-md-4 col-4">
                                 <div class="p-2 border rounded text-center">
                                     <small class="text-muted d-block">{{ __('Paid Amount') }}</small>
-                                    <span class="fw-bold text-success fs-5" id="viewInvoicePaid">0.00</span> <small>ر.س</small>
+                                    <span class="fw-bold text-success fs-5" id="viewInvoicePaid">0.00</span> <small>{{ __('SAR') }}</small>
                                 </div>
                             </div>
                             <div class="col-md-4 col-4">
                                 <div class="p-2 border rounded text-center">
                                     <small class="text-muted d-block">{{ __('Remaining Amount') }}</small>
-                                    <span class="fw-bold text-danger fs-5" id="viewInvoiceRemaining">0.00</span> <small>ر.س</small>
+                                    <span class="fw-bold text-danger fs-5" id="viewInvoiceRemaining">0.00</span> <small>{{ __('SAR') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -1293,17 +1288,17 @@
                                             <div>
                                                 <span class="fw-semibold text-muted">{{ __('New Total') }}:</span>
                                                 <span class="badge bg-primary fs-6 px-2 py-1 ms-1" id="edit-invoice-new-total">0.00</span>
-                                                <small>ر.س</small>
+                                                <small>{{ __('SAR') }}</small>
                                             </div>
                                             <div>
                                                 <span class="fw-semibold text-muted">{{ __('Paid') }}:</span>
                                                 <span class="badge bg-success fs-6 px-2 py-1 ms-1" id="edit-invoice-paid">0.00</span>
-                                                <small>ر.س</small>
+                                                <small>{{ __('SAR') }}</small>
                                             </div>
                                             <div>
                                                 <span class="fw-semibold text-muted">{{ __('Remaining') }}:</span>
                                                 <span class="badge bg-danger fs-6 px-2 py-1 ms-1" id="edit-invoice-new-remaining">0.00</span>
-                                                <small>ر.س</small>
+                                                <small>{{ __('SAR') }}</small>
                                             </div>
                                         </div>
                                     </div>

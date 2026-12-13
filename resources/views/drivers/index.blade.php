@@ -684,15 +684,15 @@
                 </div>
                 <div class="driver-info flex-grow-1">
                     <h4>{{ auth()->user()->name }}</h4>
-                    <p>{{ auth()->user()->team->name ?? 'No Team Assigned' }}</p>
+                    <p>{{ auth()->user()->team->name ?? __('No Team Assigned') }}</p>
                     <div class="driver-stats">
                         <span class="stat-badge {{ auth()->user()->online ? 'online' : 'offline' }}">
                             <i class="ti ti-{{ auth()->user()->online ? 'wifi' : 'wifi-off' }} me-1"></i>
-                            {{ auth()->user()->online ? 'Online' : 'Offline' }}
+                            {{ auth()->user()->online ? __('Online') : __('Offline') }}
                         </span>
                         <span class="stat-badge {{ auth()->user()->free ? 'available' : 'busy' }}">
                             <i class="ti ti-{{ auth()->user()->free ? 'check-circle' : 'clock' }} me-1"></i>
-                            {{ auth()->user()->free ? 'Available' : 'Busy' }}
+                            {{ auth()->user()->free ? __('Available') : __('Busy') }}
                         </span>
                         @if (auth()->user()->vehicleSize)
                             <span class="stat-badge"
@@ -704,7 +704,7 @@
                     </div>
                 </div>
                 <div class="text-end">
-                    <small class="text-muted">Last Updated</small>
+                    <small class="text-muted">{{ __('Last Updated') }}</small>
                     <div class="fw-semibold">{{ now()->format('H:i') }}</div>
                 </div>
             </div>
@@ -718,12 +718,12 @@
                     <div>
                         <h4>
                             <i class="ti ti-clipboard-list me-2 text-primary"></i>
-                            Available Tasks
+                            {{ __('Available Tasks') }}
                         </h4>
-                        <p>Tasks waiting for your response - Accept or reject to proceed</p>
+                        <p>{{ __('Tasks waiting for your response - Accept or reject to proceed') }}</p>
                     </div>
                     <div class="badge bg-label-primary fs-6">
-                        {{ auth()->user()->possible_tasks->count() }} Tasks
+                        {{ auth()->user()->possible_tasks->count() }} {{ __('Tasks') }}
                     </div>
                 </div>
             </div>
@@ -736,10 +736,10 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5>
                                     <i class="ti ti-package me-2 text-primary"></i>
-                                    Task #{{ $task->id }}
+                                    {{ __('Task') }} #{{ $task->id }}
                                 </h5>
                                 <span class="task-status-badge {{ $task->status }}">
-                                    {{ ucfirst(str_replace('_', ' ', $task->status)) }}
+                                    {{ __(ucfirst(str_replace('_', ' ', $task->status))) }}
                                 </span>
                             </div>
                         </div>
@@ -751,12 +751,12 @@
                             <!-- Owner Information -->
                             <div class="owner-info">
                                 @if ($task->owner === 'customer' && $task->customer)
-                                    <p><strong>Customer:</strong> {{ $task->customer->name }}</p>
-                                    <p><strong>Phone:</strong> {{ $task->customer->phone ?? 'N/A' }}</p>
+                                    <p><strong>{{ __('Customer') }}:</strong> {{ $task->customer->name }}</p>
+                                    <p><strong>{{ __('Phone') }}:</strong> {{ $task->customer->phone ?? __('N/A') }}</p>
                                 @elseif ($task->owner === 'admin' && $task->user)
-                                    <p><strong>Admin:</strong> {{ $task->user->name }}</p>
+                                    <p><strong>{{ __('Admin') }}:</strong> {{ $task->user->name }}</p>
                                 @endif
-                                <p><strong>Owner Type:</strong> {{ ucfirst($task->owner) }}</p>
+                                <p><strong>{{ __('Owner Type') }}:</strong> {{ __(ucfirst($task->owner)) }}</p>
                             </div>
 
                             <!-- Address Information -->
@@ -770,12 +770,12 @@
                                                         <i class="ti ti-map-pin me-1"></i>
                                                         {{ __('Pickup Address') }}
                                                     </strong>
-                                                    <p>{{ optional($task->pickup)->address ?? 'Not specified' }}</p>
+                                                    <p>{{ optional($task->pickup)->address ?? __('Not specified') }}</p>
                                                 </div>
                                                 @if ($task->pickup && $task->pickup->latitude && $task->pickup->longitude)
                                                     <button class="btn btn-sm btn-outline-primary ms-2"
                                                         onclick="openGoogleMaps({{ $task->pickup->latitude }}, {{ $task->pickup->longitude }})"
-                                                        title="Open in Google Maps">
+                                                        title="{{ __('Open in Google Maps') }}">
                                                         <i class="ti ti-map-2"></i>
                                                     </button>
                                                 @endif
@@ -790,12 +790,12 @@
                                                         <i class="ti ti-truck-delivery me-1"></i>
                                                         {{ __('Delivery Address') }}
                                                     </strong>
-                                                    <p>{{ optional($task->delivery)->address ?? 'Not specified' }}</p>
+                                                    <p>{{ optional($task->delivery)->address ?? __('Not specified') }}</p>
                                                 </div>
                                                 @if ($task->delivery && $task->delivery->latitude && $task->delivery->longitude)
                                                     <button class="btn btn-sm btn-outline-primary ms-2"
                                                         onclick="openGoogleMaps({{ $task->delivery->latitude }}, {{ $task->delivery->longitude }})"
-                                                        title="Open in Google Maps">
+                                                        title="{{ __('Open in Google Maps') }}">
                                                         <i class="ti ti-map-2"></i>
                                                     </button>
                                                 @endif
@@ -807,10 +807,10 @@
 
                             <!-- Price Information -->
                             <div class="price-section">
-                                <strong>Your Earnings</strong>
+                                <strong>{{ __('Your Earnings') }}</strong>
                                 <div class="price-amount">
                                     {{ number_format($task->total_price - auth()->user()->calculateCommission($task->total_price), 0) }}
-                                    SAR
+                                    {{ __('SAR') }}
                                 </div>
                             </div>
                         </div>
@@ -822,7 +822,7 @@
                                 <input type="hidden" name="response" value="accept">
                                 <button type="submit" class="btn btn-primary w-100">
                                     <i class="ti ti-check me-1"></i>
-                                    Accept Task
+                                    {{ __('Accept Task') }}
                                 </button>
                             </form>
                             <form action="{{ route('driver.respond.task') }}" method="POST" class="form_submit flex-fill">
@@ -831,7 +831,7 @@
                                 <input type="hidden" name="response" value="reject">
                                 <button type="submit" class="btn btn-outline-danger w-100">
                                     <i class="ti ti-x me-1"></i>
-                                    Reject
+                                    {{ __('Reject') }}
                                 </button>
                             </form>
                         </div>
@@ -847,12 +847,12 @@
                     <div>
                         <h4>
                             <i class="ti ti-truck me-2 text-success"></i>
-                            Active Tasks
+                            {{ __('Active Tasks') }}
                         </h4>
-                        <p>Tasks currently in progress - Track and update status</p>
+                        <p>{{ __('Tasks currently in progress - Track and update status') }}</p>
                     </div>
                     <div class="badge bg-label-success fs-6">
-                        {{ $data->count() }} Active
+                        {{ $data->count() }} {{ __('Active') }}
                     </div>
                 </div>
             </div>
@@ -866,12 +866,12 @@
                             <div class="d-flex align-items-center">
                                 <i class="ti ti-package fs-4 me-3"></i>
                                 <div>
-                                    <h5 class="mb-0">Task #{{ $task->id }}</h5>
-                                    <small class="opacity-75">Started {{ $task->created_at->diffForHumans() }}</small>
+                                    <h5 class="mb-0">{{ __('Task') }} #{{ $task->id }}</h5>
+                                    <small class="opacity-75">{{ __('Started') }} {{ $task->created_at->diffForHumans() }}</small>
                                 </div>
                             </div>
                             <span class="task-status-badge {{ $task->status }}">
-                                {{ ucfirst(str_replace('_', ' ', $task->status)) }}
+                                {{ __(ucfirst(str_replace('_', ' ', $task->status))) }}
                             </span>
                         </div>
                     </div>
@@ -938,7 +938,7 @@
                                                                 class="step-circle btn {{ $isActive ? 'btn-primary' : ($isNext ? 'btn-outline-primary' : 'btn-outline-secondary') }}"
                                                                 data-status="{{ $status }}"
                                                                 {{ !$isNext ? 'disabled' : '' }}
-                                                                title="{{ ucfirst($status) }}"
+                                                                title="{{ __($status) }}"
                                                                 style="width: 45px; height: 45px; border-radius: 50%;">
                                                                 {{ $index + 1 }}
                                                             </button>
@@ -968,23 +968,23 @@
                                         @endif
 
                                         <div class="">
-                                            <h6 class="fw-bold mb-3">Client Information</h6>
+                                            <h6 class="fw-bold mb-3">{{ __('Client Information') }}</h6>
                                             <input type="hidden" id="task-id-history" value="{{ $task->id }}">
                                             {{-- <p><strong>Owner Type:</strong> {{ ucfirst($task->owner) }}</p> --}}
                                             @if ($task->owner === 'customer' && $task->customer)
-                                                <p><strong>Customer Name:</strong> {{ $task->customer->name }}</p>
-                                                <p><strong>Customer Phone:</strong>
-                                                    {{ $task->customer->phone ?? 'N/A' }}</p>
+                                                <p><strong>{{ __('Customer Name') }}:</strong> {{ $task->customer->name }}</p>
+                                                <p><strong>{{ __('Customer Phone') }}:</strong>
+                                                    {{ $task->customer->phone ?? __('N/A') }}</p>
                                             @elseif ($task->owner === 'admin' && $task->user)
-                                                <p><strong>Admin:</strong> {{ $task->user->name }}</p>
+                                                <p><strong>{{ __('Admin') }}:</strong> {{ $task->user->name }}</p>
                                             @endif
 
                                             <div class="row mt-3">
                                                 <div class="col-md-6">
                                                     <div class="border p-3 rounded">
-                                                        <strong>Price:</strong>
+                                                        <strong>{{ __('Price') }}:</strong>
                                                         {{ $task->total_price - auth()->user()->calculateCommission($task->total_price) }}
-                                                        SAR
+                                                        {{ __('SAR') }}
                                                     </div>
                                                 </div>
 
@@ -1004,22 +1004,22 @@
                                                         @if ($task->pickup && $task->pickup->latitude && $task->pickup->longitude)
                                                             <button class="btn btn-sm btn-outline-primary"
                                                                 onclick="openGoogleMaps({{ $task->pickup->latitude }}, {{ $task->pickup->longitude }})"
-                                                                title="Open Pickup Location in Google Maps">
+                                                                title="{{ __('Open Pickup Location in Google Maps') }}">
                                                                 <i class="ti ti-map-2 me-1"></i>
-                                                                Maps
+                                                                {{ __('Maps') }}
                                                             </button>
                                                         @endif
                                                     </div>
                                                     <p class="mb-1"><strong>{{ __('Address') }}:</strong>
-                                                        {{ optional($task->pickup)->address ?? 'Not set' }}</p>
+                                                        {{ optional($task->pickup)->address ?? __('Not set') }}</p>
                                                     <p class="mb-1"><strong>{{ __('Contact Name') }}:</strong>
-                                                        {{ optional($task->pickup)->contact_name ?? 'Not set' }}</p>
+                                                        {{ optional($task->pickup)->contact_name ?? __('Not set') }}</p>
                                                     <p class="mb-1"><strong>{{ __('Phone') }}:</strong>
-                                                        {{ optional($task->pickup)->contact_phone ?? 'Not set' }}</p>
+                                                        {{ optional($task->pickup)->contact_phone ?? __('Not set') }}</p>
                                                     <p class="mb-1"><strong>{{ __('Email') }}:</strong>
-                                                        {{ optional($task->pickup)->contact_email ?? 'Not set' }}</p>
+                                                        {{ optional($task->pickup)->contact_email ?? __('Not set') }}</p>
                                                     <p class="mb-0"><strong>{{ __('Note') }}:</strong>
-                                                        {{ optional($task->pickup)->note ?? 'Not set' }}</p>
+                                                        {{ optional($task->pickup)->note ?? __('Not set') }}</p>
                                                 </div>
 
                                                 <div class="col-md-6 mb-3">
@@ -1028,22 +1028,22 @@
                                                         @if ($task->delivery && $task->delivery->latitude && $task->delivery->longitude)
                                                             <button class="btn btn-sm btn-outline-primary"
                                                                 onclick="openGoogleMaps({{ $task->delivery->latitude }}, {{ $task->delivery->longitude }})"
-                                                                title="Open Delivery Location in Google Maps">
+                                                                title="{{ __('Open Delivery Location in Google Maps') }}">
                                                                 <i class="ti ti-map-2 me-1"></i>
-                                                                Maps
+                                                                {{ __('Maps') }}
                                                             </button>
                                                         @endif
                                                     </div>
                                                     <p class="mb-1"><strong>{{ __('Address') }}:</strong>
-                                                        {{ optional($task->delivery)->address ?? 'Not set' }}</p>
+                                                        {{ optional($task->delivery)->address ?? __('Not set') }}</p>
                                                     <p class="mb-1"><strong>{{ __('Contact Name') }}:</strong>
-                                                        {{ optional($task->delivery)->contact_name ?? 'Not set' }}</p>
+                                                        {{ optional($task->delivery)->contact_name ?? __('Not set') }}</p>
                                                     <p class="mb-1"><strong>{{ __('Phone') }}:</strong>
-                                                        {{ optional($task->delivery)->contact_phone ?? 'Not set' }}</p>
+                                                        {{ optional($task->delivery)->contact_phone ?? __('Not set') }}</p>
                                                     <p class="mb-1"><strong>{{ __('Email') }}:</strong>
-                                                        {{ optional($task->delivery)->contact_email ?? 'Not set' }}</p>
+                                                        {{ optional($task->delivery)->contact_email ?? __('Not set') }}</p>
                                                     <p class="mb-0"><strong>{{ __('Note') }}:</strong>
-                                                        {{ optional($task->delivery)->note ?? 'Not set' }}</p>
+                                                        {{ optional($task->delivery)->note ?? __('Not set') }}</p>
                                                 </div>
                                             </div>
                                         </div>

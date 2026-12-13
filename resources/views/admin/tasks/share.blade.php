@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,7 @@
     <meta property="og:title" content="{{ __('New Task #') }}{{ $data['task']->id }}">
     <meta property="og:image" content="{{ asset('images/logo.png') }}">
 
-    <title>SafeDest Driver - Redirecting...</title>
+    <title>{{ __('SafeDest Driver - Redirecting...') }}</title>
 
     <style>
         body {

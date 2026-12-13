@@ -7,7 +7,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Reset Password')
+@section('title', __('Reset Password'))
 
 @section('page-style')
     <!-- Page -->
@@ -30,9 +30,8 @@
                             </a>
                         </div>
                         <!-- /Logo -->
-                        <h4 class="mb-1">Reset Password 🔒</h4>
-                        <p class="mb-6"><span class="fw-medium">Your new password must be different from previously used
-                                passwords</span></p>
+                        <h4 class="mb-1">{{ __('Reset Password') }} 🔒</h4>
+                        <p class="mb-6"><span class="fw-medium">{{ __('Your new password must be different from previously used passwords') }}</span></p>
                         <form method="POST" action="{{ route('password.reset.submit') }}">
                             @csrf
                             <input type="hidden" name="token" value="{{ $token }}">
@@ -40,17 +39,17 @@
                             <input type="hidden" name="type" value="{{ $type }}">
 
                             <div class="form-group">
-                                <label for="password">New Password</label>
+                                <label for="password">{{ __('New Password') }}</label>
                                 <input type="password" name="password" class="form-control" placeholder="············"
                                     required>
                             </div>
                             <div class="form-group my-3">
-                                <label for="password_confirmation">Confirm Password</label>
+                                <label for="password_confirmation">{{ __('Confirm Password') }}</label>
                                 <input type="password" name="password_confirmation" class="form-control "
                                     placeholder="············" required>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 my-6">Reset Password</button>
+                            <button type="submit" class="btn btn-primary w-100 my-6">{{ __('Reset Password') }}</button>
                         </form>
                         @error('password')
                             <p class="text-danger">{{ $message }}</p>

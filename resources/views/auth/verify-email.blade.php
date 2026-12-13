@@ -8,7 +8,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Verify Email')
+@section('title', __('Verify Email'))
 
 @section('page-style')
     <!-- Page -->
@@ -30,30 +30,27 @@
                         </a>
                     </div>
                     <!-- /Logo -->
-                    <h4 class="mb-1">Verify your email ✉️</h4>
+                    <h4 class="mb-1">{{ __('Verify your email') }} ✉️</h4>
                     <p class="text-start mb-0">
-                        Account activation link sent to your email address: {{ $email }} Please follow the link
-                        inside
-                        to continue.
+                        {{ __('Account activation link sent to your email address: :email Please follow the link inside to continue.', ['email' => $email]) }}
                     </p>
                     <a class="btn btn-primary w-100 my-6" href="{{ url('/login') }}">
-                        Go to Login Page
+                        {{ __('Go to Login Page') }}
                     </a>
                     <form action="{{ route('resend.verification') }}" method="post" id="resendEmail">
                         <input type="hidden" name="email" value="{{ $email }}">
                         @csrf
-                        <p class="text-center mb-0">Didn't get the mail?
+                        <p class="text-center mb-0">{{ __("Didn't get the mail?") }}
                             <a href="#"
                                 onclick="event.preventDefault(); document.getElementById('resendEmail').submit();">
-                                Resend
+                                {{ __('Resend') }}
                             </a>
 
                         </p>
                     </form>
                     @if (session('remaining_attempts') !== null)
                         <div class="alert alert-info mt-3">
-                            🔄 You have <strong>{{ session('remaining_attempts') }}</strong> verification attempt(s) left
-                            today.
+                            {!! __('🔄 You have :count verification attempt(s) left today.', ['count' => '<strong>' . e(session('remaining_attempts')) . '</strong>']) !!}
                         </div>
                     @endif
 

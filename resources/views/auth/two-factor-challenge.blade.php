@@ -7,7 +7,7 @@ $configData = Helper::appClasses();
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Two Steps Verifications')
+@section('title', __('Two Steps Verifications'))
 
 @section('page-style')
 {{-- Page Css files --}}
@@ -37,14 +37,14 @@ $configData = Helper::appClasses();
     <!-- Two Steps Verification -->
     <div class="d-flex col-12 col-lg-4 align-items-center authentication-bg p-6 p-sm-12">
       <div class="w-px-400 mx-auto mt-12 mt-5">
-        <h4 class="mb-1">Two Step Verification 💬</h4>
+        <h4 class="mb-1">{{ __('Two Step Verification') }} 💬</h4>
         <div x-data="{ recovery: false }">
           <div class="text-start mb-6" x-show="! recovery">
-            Please confirm access to your account by entering the authentication code provided by your authenticator application.
+            {{ __('Please confirm access to your account by entering the authentication code provided by your authenticator application.') }}
           </div>
 
           <div class="text-start mb-6" x-show="recovery">
-            Please confirm access to your account by entering one of your emergency recovery codes.
+            {{ __('Please confirm access to your account by entering one of your emergency recovery codes.') }}
           </div>
 
           <x-validation-errors class="mb-1" />
@@ -63,12 +63,12 @@ $configData = Helper::appClasses();
             </div>
             <div class="d-flex justify-content-end gap-2">
               <div x-show="! recovery" x-on:click="recovery = true; $nextTick(() => { $refs.recovery_code.focus()})">
-                <button type="button" class="btn btn-outline-secondary">Use a recovery code</button>
+                <button type="button" class="btn btn-outline-secondary">{{ __('Use a recovery code') }}</button>
               </div>
               <div x-cloak x-show="recovery" x-on:click="recovery = false; $nextTick(() => { $refs.code.focus() })">
-                <button type="button" class="btn btn-outline-secondary">Use an authentication code</button>
+                <button type="button" class="btn btn-outline-secondary">{{ __('Use an authentication code') }}</button>
               </div>
-              <x-button class="px-3">Log in</x-button>
+              <x-button class="px-3">{{ __('Log in') }}</x-button>
           </div>
         </form>
         </div>

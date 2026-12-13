@@ -171,7 +171,7 @@
         function releaseMtahdDeal(dealNumber) {
             Swal.fire({
                 title: '{{ __("تحرير الضمان المالي") }}',
-                text: `{{ __("هل أنت متأكد من تحرير وصرف الضمان المالي للصفقة") }} ${dealNumber}؟`,
+                text: '{{ addslashes(__('Are you sure you want to release and disburse the financial escrow for deal :deal?')) }}'.replace(':deal', dealNumber),
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: '{{ __("نعم، حرر الضمان") }}',

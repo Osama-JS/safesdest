@@ -7,7 +7,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Login')
+@section('title', __('Login'))
 
 @section('page-style')
     <!-- Page -->
@@ -38,7 +38,7 @@
             <li>
                 <a class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}" href="{{ url('lang/ar') }}"
                     data-language="ar" data-text-direction="rtl">
-                    <span>Arabic</span>
+                    <span>{{ __('Arabic') }}</span>
                 </a>
             </li>
 
@@ -141,7 +141,7 @@
                                     </button>
                                 </div>
                                 <input type="text" class="form-control @error('captcha') is-invalid @enderror"
-                                    name="captcha" placeholder="Enter captcha code" required>
+                                    name="captcha" placeholder="{{ __('Enter captcha code') }}" required>
                                 @error('captcha')
                                     <div class="invalid-feedback">
                                         <i class="ti ti-alert-circle me-1"></i>{{ $message }}

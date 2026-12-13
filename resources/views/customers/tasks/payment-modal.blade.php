@@ -11,7 +11,7 @@
                     </div>
                     <div>
                         <h5 class="modal-title mb-0">{{ __('Pay For Task') }}</h5>
-                        <small class="text-muted" id="paymentModalAmount">0.00 SAR</small>
+                        <small class="text-muted" id="paymentModalAmount">0.00 {{ __('SAR') }}</small>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -34,7 +34,7 @@
                                     <input type="radio" name="payment_method" value="hyperpay_visa" class="d-none payment-radio" checked>
                                     <div class="payment-card text-center p-3 border rounded shadow-sm h-100">
                                         <i class="ti ti-credit-card mb-2 fs-2 text-primary"></i>
-                                        <h6 class="mb-0">Visa / MC</h6>
+                                        <h6 class="mb-0">{{ __('Visa / MC') }}</h6>
                                     </div>
                                 </label>
                             </div>
@@ -45,7 +45,7 @@
                                     <input type="radio" name="payment_method" value="hyperpay_mada" class="d-none payment-radio">
                                     <div class="payment-card text-center p-3 border rounded shadow-sm h-100">
                                         <i class="ti ti-device-mobile mb-2 fs-2 text-info"></i>
-                                        <h6 class="mb-0">Mada</h6>
+                                        <h6 class="mb-0">{{ __('Mada') }}</h6>
                                     </div>
                                 </label>
                             </div>

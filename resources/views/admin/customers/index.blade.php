@@ -311,17 +311,17 @@
                                                          <div class="form-check form-switch card-p">
                                                              <input class="form-check-input" type="checkbox" name="allow_investment" id="customer-allow-investment" value="1">
                                                              <label class="form-check-label fw-bold" for="customer-allow-investment">
-                                                                 <i class="ti ti-chart-arrows me-1 text-success"></i>{{ __('Allow Investment for Tasks') }} (إتاحة المهام للاستثمار)
+                                                                 <i class="ti ti-chart-arrows me-1 text-success"></i>{{ __('Allow Investment for Tasks') }}
                                                              </label>
                                                          </div>
                                                          <small class="text-muted">{{ __('When enabled, this customer\'s eligible tasks will be visible to investors for funding.') }}</small>
                                                      </div>
                                                      <div class="col-md-6 mb-4" id="investment-start-date-wrapper">
                                                          <label class="form-label fw-bold" for="customer-investment-start-date">
-                                                             <i class="ti ti-calendar me-1 text-primary"></i>{{ __('Investment Start Date') }} (تاريخ بدء إتاحة الاستثمار)
+                                                             <i class="ti ti-calendar me-1 text-primary"></i>{{ __('Investment Start Date') }}
                                                          </label>
                                                          <input type="date" name="investment_start_date" class="form-control" id="customer-investment-start-date">
-                                                         <small class="text-muted">عرض المهام المنشأة في هذا التاريخ فما بعد فقط (اتركه فارغاً لعرض الكل)</small>
+                                                         <small class="text-muted">{{ __('Show only tasks created on or after this date (leave empty to show all)') }}</small>
                                                      </div>
 
 

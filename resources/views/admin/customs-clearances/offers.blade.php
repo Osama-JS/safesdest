@@ -692,14 +692,14 @@
                 <div>
                     <h2 class="mb-2">
                         <i class="ti ti-speakerphone me-2"></i>
-                        Customs Clearance Details
+                        {{ __('Customs Clearance Details') }}
                     </h2>
-                    <p class="mb-0 opacity-75">View and manage Customs Clearance information and offers</p>
+                    <p class="mb-0 opacity-75">{{ __('View and manage Customs Clearance information and offers') }}</p>
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('admin.customs-clearances.index') }}" class="btn btn-outline-secondary">
                         <i class="ti ti-arrow-left me-1"></i>
-                        Back to List
+                        {{ __('Back to List') }}
                     </a>
 
                 </div>
@@ -765,7 +765,7 @@
                                             @if ($data->total_price != 0)
                                                 {{ number_format($data->total_price, 0) }} <small>{{ __('SAR') }}</small>
                                             @else
-                                                <span class="text-muted">Not specified</span>
+                                                <span class="text-muted">{{ __('Not specified') }}</span>
                                             @endif
                                         </div>
                                     </div>
@@ -874,13 +874,13 @@
                             </div>
                         </div>
                         <div class="offers-counter">
-                            <span id="total-offers-counter">0</span> Offers
+                            <span id="total-offers-counter">0</span> {{ __('Offers') }}
                         </div>
                     </div>
                     <div class="card-body p-0" id="offers-container">
                         <div class="text-center text-muted p-5">
                             <i class="ti ti-loader-2 fs-2 mb-3 text-primary"></i>
-                            <p class="mb-0">Loading offers...</p>
+                            <p class="mb-0">{{ __('Loading offers...') }}</p>
                         </div>
                     </div>
                 </div>

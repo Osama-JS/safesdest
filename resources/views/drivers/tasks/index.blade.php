@@ -401,13 +401,13 @@
 
                                 {{ __('My Tasks') }}
                             </h5>
-                            <p class="header-subtitle mb-0">Manage and track your assigned delivery tasks</p>
+                            <p class="header-subtitle mb-0">{{ __('Manage and track your assigned delivery tasks') }}</p>
                         </div>
                     </div>
                     <div class="d-flex gap-2">
                         <button class="btn btn-outline-secondary btn-sm" onclick="location.reload()">
                             <i class="ti ti-refresh me-1"></i>
-                            Refresh
+                            {{ __('Refresh') }}
                         </button>
                     </div>
                 </div>

@@ -229,7 +229,7 @@
                 <div class="modal-body p-4">
                     <div id="modal-loading-spinner" class="text-center py-5">
                         <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                            <span class="visually-hidden">{{ __('Loading...') }}</span>
                         </div>
                     </div>
                     <div id="modal-content-area" style="display: none;">
@@ -238,7 +238,7 @@
                             <div class="col-md-4">
                                 <div class="p-3 bg-light rounded text-center">
                                     <small class="text-muted d-block mb-1">{{ __('مبلغ الحوالة') }}</small>
-                                    <h4 class="text-success mb-0 fw-bold"><span id="detail_amount"></span> <small class="fs-6">ر.س</small></h4>
+                                    <h4 class="text-success mb-0 fw-bold"><span id="detail_amount"></span> <small class="fs-6">{{ __('SAR') }}</small></h4>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -393,7 +393,7 @@
                             </div>
                             <div class="d-flex justify-content-between">
                                 <span class="text-muted">{{ __('المبلغ المصادق عليه:') }}</span>
-                                <h5 class="text-success mb-0 fw-bold"><span id="approve_modal_amount"></span> ر.س</h5>
+                                <h5 class="text-success mb-0 fw-bold"><span id="approve_modal_amount"></span> {{ __('SAR') }}</h5>
                             </div>
                         </div>
 

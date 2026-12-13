@@ -147,20 +147,21 @@
                   @php
                     $calc = $task->calculateInvestorCommission($contract);
                     $myComm = $calc['net_investor_commission'];
-                    $tooltipParts = ['<strong>تفاصيل الحسبة:</strong>'];
-                    $tooltipParts[] = 'عمولة المنصة: ' . number_format($calc['platform_gross'], 2) . ' ر.س';
+                    $sarLabel = __('SAR');
+                    $tooltipParts = ['<strong>' . __('Calculation Details:') . '</strong>'];
+                    $tooltipParts[] = __('Platform Commission:') . ' ' . number_format($calc['platform_gross'], 2) . ' ' . $sarLabel;
                     if ($calc['user_commissions_total'] > 0) {
-                        $tooltipParts[] = 'عمولات المستخدمين: -' . number_format($calc['user_commissions_total'], 2) . ' ر.س';
+                        $tooltipParts[] = __('User Commissions:') . ' -' . number_format($calc['user_commissions_total'], 2) . ' ' . $sarLabel;
                     }
                     if ($calc['task_brokers_total'] > 0) {
-                        $tooltipParts[] = 'عمولات وسطاء المهمة: -' . number_format($calc['task_brokers_total'], 2) . ' ر.س';
+                        $tooltipParts[] = __('Task Broker Commissions:') . ' -' . number_format($calc['task_brokers_total'], 2) . ' ' . $sarLabel;
                     }
                     if ($calc['contract_task_brokers_total'] > 0) {
-                        $tooltipParts[] = 'عمولة وسيط العقد: -' . number_format($calc['contract_task_brokers_total'], 2) . ' ر.س';
+                        $tooltipParts[] = __('Contract Broker Commission:') . ' -' . number_format($calc['contract_task_brokers_total'], 2) . ' ' . $sarLabel;
                     }
-                    $tooltipParts[] = 'صافي العمولة الأساسية: ' . number_format($calc['net_task_commission'], 2) . ' ر.س';
+                    $tooltipParts[] = __('Net Base Commission:') . ' ' . number_format($calc['net_task_commission'], 2) . ' ' . $sarLabel;
                     if ($calc['contract_investor_brokers_total'] > 0) {
-                        $tooltipParts[] = 'خصم وسيط المستثمر: -' . number_format($calc['contract_investor_brokers_total'], 2) . ' ر.س';
+                        $tooltipParts[] = __('Investor Broker Deduction:') . ' -' . number_format($calc['contract_investor_brokers_total'], 2) . ' ' . $sarLabel;
                     }
                     $tooltipTitle = implode('<br>', $tooltipParts);
                   @endphp
@@ -175,8 +176,8 @@
                     <span class="fw-bold text-success fs-5">{{ number_format($myComm, 2) }} <small>{{ __('SAR') }}</small></span>
                     @if($calc['has_deductions'])
                       <div class="mt-1">
-                        <span class="badge bg-white text-dark border shadow-xs py-1 px-2" style="font-size: 0.68rem; cursor: help;" title="تم خصم عمولات المستخدمين والوسطاء من عمولة المهمة أولاً">
-                          <i class="ti ti-info-circle text-warning me-1" style="font-size: 0.78rem;"></i>بعد خصم الشركاء ({{ number_format($calc['total_deductions_from_task'] + $calc['contract_investor_brokers_total'], 2) }} ر.س)
+                        <span class="badge bg-white text-dark border shadow-xs py-1 px-2" style="font-size: 0.68rem; cursor: help;" title="{{ __('User and broker commissions were deducted from task commission first') }}">
+                          <i class="ti ti-info-circle text-warning me-1" style="font-size: 0.78rem;"></i>{{ __('After Partner Deductions') }} ({{ number_format($calc['total_deductions_from_task'] + $calc['contract_investor_brokers_total'], 2) }} {{ __('SAR') }})
                         </span>
                       </div>
                     @endif
@@ -240,7 +241,7 @@
         <div class="modal-header border-bottom">
           <h5 class="modal-title d-flex align-items-center">
             <i class="ti ti-shield-check text-primary me-2 ti-md"></i>
-            تأكيد تمويل المهمة <span id="displayTaskId" class="ms-1 fw-bold"></span>
+            {{ __('Confirm Task Funding') }} <span id="displayTaskId" class="ms-1 fw-bold"></span>
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
@@ -253,8 +254,8 @@
               <div>
                 <h6 class="alert-heading mb-1 fw-bold">{{ __('Funding terms and conditions') }}</h6>
                 <ul class="mb-0 ps-3 small">
-                  <li>سيتم خصم مبلغ <strong id="displayTotalPrice"></strong> {{ __('SAR') }} من محفظة المستثمر <strong>{{ $investor->name }}</strong> الاستثمارية.</li>
-                  <li id="displayCommissionRow">العمولة المقدرة للمستثمر: <strong id="displayExpectedComm" class="text-success"></strong> {{ __('SAR') }} <span id="displayDeductionsBadge" class="badge bg-warning text-dark ms-1 d-none" style="font-size: 0.7rem;">بعد خصم عمولات الشركاء</span></li>
+                  <li>{!! __('An amount of :amount :currency will be deducted from the investment wallet of investor :investor.', ['amount' => '<strong id="displayTotalPrice"></strong>', 'currency' => __('SAR'), 'investor' => '<strong>' . e($investor->name) . '</strong>']) !!}</li>
+                  <li id="displayCommissionRow">{!! __('Estimated commission for investor: :commission :currency', ['commission' => '<strong id="displayExpectedComm" class="text-success"></strong>', 'currency' => __('SAR')]) !!} <span id="displayDeductionsBadge" class="badge bg-warning text-dark ms-1 d-none" style="font-size: 0.7rem;">{{ __('After Partner Commission Deductions') }}</span></li>
                   <li>{{ __('Funding cannot be reversed') }}</li>
                   <li>{{ __('Expected profits recorded on task completion') }}</li>
                 </ul>

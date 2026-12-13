@@ -32,7 +32,29 @@
     @vite(['resources/js/ajax.js'])
     @vite(['resources/js/admin/tasks/list.js'])
     @vite(['resources/js/spical.js'])
+    @php
+        $vbbTranslations = [
+            'modalNotFound' => __('Error: Modal element #viewBrokersBreakdownModal not found on page!'),
+            'closed' => __('Closed'),
+            'taskStatusLabel' => __('Task Status:'),
+            'driverLabel' => __('Driver:'),
+            'sar' => __('SAR'),
+            'brokerSingular' => __('Broker'),
+            'brokerPlural' => __('Brokers'),
+            'grossCommission' => __('Gross Commission:'),
+            'driver' => __('Driver'),
+            'brokers' => __('Brokers'),
+            'platform' => __('Platform'),
+            'depositedInWallet' => __('Deposited in Wallet'),
+            'awaitingDisbursement' => __('Awaiting Disbursement'),
+            'directOnTask' => __('Direct on Task'),
+            'errorWithCode' => __('Error (:code)'),
+            'fetchBrokersFailed' => __('Failed to connect to server to fetch brokers data:'),
+            'unknownError' => __('Unknown error'),
+        ];
+    @endphp
     <script>
+        const VBB_T = @json($vbbTranslations);
         const canViewCommissions = {{ auth()->user()->can('view_task_commissions') ? 'true' : 'false' }};
         const canViewTotalPrice = {{ auth()->user()->can('view_task_total_price') ? 'true' : 'false' }};
         const canSendClearancePermit = {{ auth()->user()->can('send_task_clearance_permit') ? 'true' : 'false' }};
@@ -122,7 +144,7 @@
 
             if (!modalEl) {
                 console.error('[Brokers Breakdown] CRITICAL: Modal element #viewBrokersBreakdownModal NOT FOUND in DOM!');
-                alert('خطأ: عنصر المودال #viewBrokersBreakdownModal غير موجود في الصفحة!');
+                alert(VBB_T.modalNotFound);
                 console.groupEnd();
                 return;
             }
@@ -201,19 +223,19 @@
                     $('#vbb-content').show();
 
                     // Subtitle info
-                    const taskStatus = d.closed ? 'مغلقة' : d.status;
-                    $('#vbb-task-subtitle').text(`حالة المهمة: ${taskStatus} | السائق: ${d.driver ? d.driver.name : '-'}`);
+                    const taskStatus = d.closed ? VBB_T.closed : d.status;
+                    $('#vbb-task-subtitle').text(`${VBB_T.taskStatusLabel} ${taskStatus} | ${VBB_T.driverLabel} ${d.driver ? d.driver.name : '-'}`);
 
                     // 1. Stat cards
-                    $('#vbb-total-price').text(parseFloat(d.total_price || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ر.س');
-                    $('#vbb-driver-price').text(parseFloat(d.driver ? d.driver.driver_price : 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ر.س');
+                    $('#vbb-total-price').text(parseFloat(d.total_price || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ' + VBB_T.sar);
+                    $('#vbb-driver-price').text(parseFloat(d.driver ? d.driver.driver_price : 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ' + VBB_T.sar);
                     $('#vbb-driver-name').text((d.driver ? d.driver.name : '-') + (d.driver && d.driver.team && d.driver.team !== '-' ? ` (${d.driver.team})` : ''));
                     
-                    $('#vbb-brokers-share').text(parseFloat(d.total_brokers_share || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ر.س');
-                    $('#vbb-brokers-count-text').text(`${d.brokers_count} ${d.brokers_count === 1 ? 'وسيط' : 'وسطاء'}`);
+                    $('#vbb-brokers-share').text(parseFloat(d.total_brokers_share || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ' + VBB_T.sar);
+                    $('#vbb-brokers-count-text').text(`${d.brokers_count} ${d.brokers_count === 1 ? VBB_T.brokerSingular : VBB_T.brokerPlural}`);
 
-                    $('#vbb-platform-remaining').text(parseFloat(d.platform_remaining || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ر.س');
-                    $('#vbb-platform-gross-text').text(`إجمالي العمولة: ${parseFloat(d.platform_gross || 0).toFixed(2)} ر.س`);
+                    $('#vbb-platform-remaining').text(parseFloat(d.platform_remaining || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ' + VBB_T.sar);
+                    $('#vbb-platform-gross-text').text(`${VBB_T.grossCommission} ${parseFloat(d.platform_gross || 0).toFixed(2)} ${VBB_T.sar}`);
 
                     // 2. Progress Split Bar
                     const total = parseFloat(d.total_price) || 1;
@@ -221,9 +243,9 @@
                     const brokersPct = Math.min(100, (parseFloat(d.total_brokers_share || 0) / total) * 100);
                     const platformPct = Math.max(0, 100 - driverPct - brokersPct);
 
-                    $('#vbb-bar-driver').css('width', driverPct + '%').attr('title', `السائق: ${driverPct.toFixed(1)}%`);
-                    $('#vbb-bar-brokers').css('width', brokersPct + '%').attr('title', `الوسطاء: ${brokersPct.toFixed(1)}%`);
-                    $('#vbb-bar-platform').css('width', platformPct + '%').attr('title', `المنصة: ${platformPct.toFixed(1)}%`);
+                    $('#vbb-bar-driver').css('width', driverPct + '%').attr('title', `${VBB_T.driver}: ${driverPct.toFixed(1)}%`);
+                    $('#vbb-bar-brokers').css('width', brokersPct + '%').attr('title', `${VBB_T.brokers}: ${brokersPct.toFixed(1)}%`);
+                    $('#vbb-bar-platform').css('width', platformPct + '%').attr('title', `${VBB_T.platform}: ${platformPct.toFixed(1)}%`);
 
                     // 3. Populate Table
                     const $tbody = $('#vbb-brokers-table-body');
@@ -233,11 +255,11 @@
                         $('#vbb-no-brokers').hide();
                         d.brokers.forEach((b, idx) => {
                             const paidBadge = b.is_paid
-                                ? '<span class="badge bg-label-success"><i class="ti ti-check me-1"></i>تم الإيداع بالمحفظة</span>'
-                                : '<span class="badge bg-label-warning"><i class="ti ti-clock me-1"></i>بانتظار الصرف</span>';
+                                ? '<span class="badge bg-label-success"><i class="ti ti-check me-1"></i>' + VBB_T.depositedInWallet + '</span>'
+                                : '<span class="badge bg-label-warning"><i class="ti ti-clock me-1"></i>' + VBB_T.awaitingDisbursement + '</span>';
 
                             const sourceBadge = b.source_type === 'direct'
-                                ? '<span class="badge bg-label-primary">مباشر على المهمة</span>'
+                                ? '<span class="badge bg-label-primary">' + VBB_T.directOnTask + '</span>'
                                 : '<span class="badge bg-label-info">' + b.source + '</span>';
 
                             const row = `
@@ -252,7 +274,7 @@
                                         <span class="badge bg-label-secondary font-monospace">${b.commission_text}</span>
                                     </td>
                                     <td>
-                                        <span class="fw-bold text-success fs-6">${parseFloat(b.share).toLocaleString('en-US', {minimumFractionDigits: 2})} ر.س</span>
+                                        <span class="fw-bold text-success fs-6">${parseFloat(b.share).toLocaleString('en-US', {minimumFractionDigits: 2})} ${VBB_T.sar}</span>
                                     </td>
                                     <td>${paidBadge}</td>
                                 </tr>
@@ -284,8 +306,8 @@
                     hideModal();
                     Swal.fire({
                         icon: 'error',
-                        title: 'خطأ (' + xhr.status + ')',
-                        text: 'فشل الاتصال بالخادم لجلب بيانات الوسطاء: ' + (xhr.responseJSON?.message || error || 'خطأ غير معروف')
+                        title: VBB_T.errorWithCode.replace(':code', xhr.status),
+                        text: VBB_T.fetchBrokersFailed + ' ' + (xhr.responseJSON?.message || error || VBB_T.unknownError)
                     });
                     console.groupEnd();
                 }
@@ -464,7 +486,7 @@
 
                 @if(auth()->check() && auth()->user()->email === 'osama.samomy@gmail.com')
                     <button type="button" class="btn btn-warning waves-effect waves-light" onclick="openInvestmentConflictsModal()">
-                        <i class="ti ti-alert-triangle me-1"></i> فحص تعارض الاستثمار
+                        <i class="ti ti-alert-triangle me-1"></i> {{ __('Check Investment Conflicts') }}
                     </button>
                 @endif
             </div>
@@ -835,7 +857,7 @@
                     <!-- Loading Spinner -->
                     <div id="vbb-loading" class="text-center py-5">
                         <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                            <span class="visually-hidden">{{ __('Loading...') }}</span>
                         </div>
                         <div class="text-muted mt-2 fw-semibold">{{ __('جاري جلب تفاصيل الوسطاء والحصص المالية...') }}</div>
                     </div>
@@ -849,7 +871,7 @@
                                 <div class="card bg-label-dark border border-secondary shadow-none h-100">
                                     <div class="card-body p-3 text-center">
                                         <span class="text-muted d-block small mb-1">{{ __('إجمالي السعر') }}</span>
-                                        <h5 class="mb-0 fw-bold text-dark" id="vbb-total-price">0.00 ر.س</h5>
+                                        <h5 class="mb-0 fw-bold text-dark" id="vbb-total-price">0.00 {{ __('SAR') }}</h5>
                                         <small class="text-muted" id="vbb-pricing-type"></small>
                                     </div>
                                 </div>
@@ -859,7 +881,7 @@
                                 <div class="card bg-label-success border border-success shadow-none h-100">
                                     <div class="card-body p-3 text-center">
                                         <span class="text-muted d-block small mb-1">{{ __('مستحقات السائق') }}</span>
-                                        <h5 class="mb-0 fw-bold text-success" id="vbb-driver-price">0.00 ر.س</h5>
+                                        <h5 class="mb-0 fw-bold text-success" id="vbb-driver-price">0.00 {{ __('SAR') }}</h5>
                                         <small class="text-muted text-truncate d-block" id="vbb-driver-name">-</small>
                                     </div>
                                 </div>
@@ -869,8 +891,8 @@
                                 <div class="card bg-label-info border border-info shadow-none h-100">
                                     <div class="card-body p-3 text-center">
                                         <span class="text-muted d-block small mb-1">{{ __('عمولات الوسطاء') }}</span>
-                                        <h5 class="mb-0 fw-bold text-info" id="vbb-brokers-share">0.00 ر.س</h5>
-                                        <small class="text-info fw-semibold" id="vbb-brokers-count-text">0 وسطاء</small>
+                                        <h5 class="mb-0 fw-bold text-info" id="vbb-brokers-share">0.00 {{ __('SAR') }}</h5>
+                                        <small class="text-info fw-semibold" id="vbb-brokers-count-text">0 {{ __('Brokers') }}</small>
                                     </div>
                                 </div>
                             </div>
@@ -879,7 +901,7 @@
                                 <div class="card bg-label-primary border border-primary shadow-none h-100">
                                     <div class="card-body p-3 text-center">
                                         <span class="text-muted d-block small mb-1">{{ __('صافي المنصة المتبقي') }}</span>
-                                        <h5 class="mb-0 fw-bold text-primary" id="vbb-platform-remaining">0.00 ر.س</h5>
+                                        <h5 class="mb-0 fw-bold text-primary" id="vbb-platform-remaining">0.00 {{ __('SAR') }}</h5>
                                         <small class="text-muted" id="vbb-platform-gross-text"></small>
                                     </div>
                                 </div>
@@ -897,9 +919,9 @@
                                 </div>
                             </div>
                             <div class="progress" style="height: 12px;" id="vbb-progress-bar">
-                                <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="vbb-bar-driver" title="السائق"></div>
-                                <div class="progress-bar bg-info" role="progressbar" style="width: 0%" id="vbb-bar-brokers" title="الوسطاء"></div>
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: 0%" id="vbb-bar-platform" title="المنصة"></div>
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="vbb-bar-driver" title="{{ __('Driver') }}"></div>
+                                <div class="progress-bar bg-info" role="progressbar" style="width: 0%" id="vbb-bar-brokers" title="{{ __('Brokers') }}"></div>
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 0%" id="vbb-bar-platform" title="{{ __('Platform') }}"></div>
                             </div>
                         </div>
 
@@ -1215,7 +1237,7 @@
                                     <span class="input-group-text bg-white"><i class="ti ti-brand-whatsapp text-success"></i></span>
                                     <input type="text" class="form-control bg-white" id="bt_custom_phone"
                                         dir="ltr"
-                                        placeholder="05XXXXXXXX أو 9665XXXXXXXX">
+                                        placeholder="{{ __('05XXXXXXXX or 9665XXXXXXXX') }}">
                                 </div>
                                 <small class="text-muted d-block mt-1">
                                     {{ __('يمكنك إدخال رقم هاتف إضافي لإرسال إشعار المهمة إليه عبر واتساب (سواء مع السائقين المحددين أو بشكل منفرد).') }}
@@ -1492,14 +1514,13 @@
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header bg-warning">
-                        <h5 class="modal-title text-white"><i class="ti ti-alert-triangle me-2"></i> فحص تعارض الاستثمار</h5>
+                        <h5 class="modal-title text-white"><i class="ti ti-alert-triangle me-2"></i> {{ __('Check Investment Conflicts') }}</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                             aria-label="Close"></button>
                     </div>
                     <div class="modal-body pt-4">
                         <div class="alert alert-info">
-                            يعرض هذا الجدول المهام التي تم فك ارتباطها بمستثمر ولكن حالة الدفع للاستثمار فيها لازالت مسجلة كـ
-                            "مدفوعة".
+                            {{ __('This table displays tasks that have been unlinked from an investor, while their investment payment status is still marked as Paid.') }}
                         </div>
                         <div class="table-responsive">
                             <table class="table table-bordered" id="conflictsTable">
@@ -1507,9 +1528,9 @@
                                     <tr>
                                         <th>{{ __('Task Number') }}</th>
                                         <th>{{ __('Customer') }}</th>
-                                        <th>حالة المهمة</th>
-                                        <th>إجمالي التكلفة</th>
-                                        <th>إجراء</th>
+                                        <th>{{ __('Task Status') }}</th>
+                                        <th>{{ __('Total Cost') }}</th>
+                                        <th>{{ __('Action') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1522,17 +1543,34 @@
                         <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
                         <button type="button" class="btn btn-success" id="fixAllConflictsBtn" style="display: none;"
                             onclick="fixInvestmentConflict('all')">
-                            <i class="ti ti-tool me-1"></i> إصلاح الكل
+                            <i class="ti ti-tool me-1"></i> {{ __('Fix All') }}
                         </button>
                     </div>
                 </div>
             </div>
         </div>
 
+        @php
+            $conflictTranslations = [
+                'loading' => __('Loading...'),
+                'noConflicts' => __('No conflicts currently!'),
+                'sar' => __('SAR'),
+                'fix' => __('Fix'),
+                'connectionError' => __('Connection error occurred.'),
+                'confirmFixTitle' => __('Confirm Fix'),
+                'enterPasswordPrompt' => __('Enter your password to confirm:'),
+                'confirmAndFix' => __('Confirm & Fix'),
+                'pleaseEnterPassword' => __('Please enter password'),
+                'errorOccurred' => __('An error occurred'),
+                'errorPrefix' => __('Error:'),
+                'successTitle' => __('Success!'),
+            ];
+        @endphp
         <script>
+            const CONFLICT_T = @json($conflictTranslations);
             function openInvestmentConflictsModal() {
                 const tbody = document.querySelector('#conflictsTable tbody');
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center"><div class="spinner-border text-primary" role="status"></div> جاري التحميل...</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center"><div class="spinner-border text-primary" role="status"></div> ${CONFLICT_T.loading}</td></tr>`;
                 const modal = new bootstrap.Modal(document.getElementById('investmentConflictsModal'));
                 modal.show();
 
@@ -1542,7 +1580,7 @@
                         if (data.status === 1) {
                             tbody.innerHTML = '';
                             if (data.tasks.length === 0) {
-                                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-success fw-bold">لا يوجد أي تعارضات حالياً!</td></tr>';
+                                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-success fw-bold">${CONFLICT_T.noConflicts}</td></tr>`;
                                 document.getElementById('fixAllConflictsBtn').style.display = 'none';
                             } else {
                                 data.tasks.forEach(task => {
@@ -1552,10 +1590,10 @@
                                         '<td>#' + task.id + '</td>' +
                                         '<td>' + cName + '</td>' +
                                         '<td><span class="badge bg-label-primary">' + task.status + '</span></td>' +
-                                        '<td>' + task.total_price + ' ر.س</td>' +
+                                        '<td>' + task.total_price + ' ' + CONFLICT_T.sar + '</td>' +
                                         '<td>' +
                                         '<button class="btn btn-sm btn-success" onclick="fixInvestmentConflict(' + task.id + ')">' +
-                                        'إصلاح' +
+                                        CONFLICT_T.fix +
                                         '</button>' +
                                         '</td>';
                                     tbody.appendChild(tr);
@@ -1567,27 +1605,27 @@
                         }
                     })
                     .catch(err => {
-                        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">حدث خطأ في الاتصال.</td></tr>';
+                        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">${CONFLICT_T.connectionError}</td></tr>`;
                     });
             }
 
             function fixInvestmentConflict(taskId) {
                 Swal.fire({
                     target: document.getElementById('investmentConflictsModal'),
-                    title: 'تأكيد الإصلاح',
-                    text: "أدخل كلمة المرور الخاصة بك للتأكيد:",
+                    title: CONFLICT_T.confirmFixTitle,
+                    text: CONFLICT_T.enterPasswordPrompt,
                     input: 'password',
                     inputAttributes: {
                         autocapitalize: 'off',
                         required: 'true'
                     },
                     showCancelButton: true,
-                    confirmButtonText: 'تأكيد وإصلاح',
+                    confirmButtonText: CONFLICT_T.confirmAndFix,
                     cancelButtonText: '{{ __('Cancel') }}',
                     showLoaderOnConfirm: true,
                     preConfirm: (password) => {
                         if (!password) {
-                            Swal.showValidationMessage('يرجى إدخال كلمة المرور');
+                            Swal.showValidationMessage(CONFLICT_T.pleaseEnterPassword);
                             return false;
                         }
                         return fetch('{{ route('tasks.investment_conflicts.fix') }}', {
@@ -1601,12 +1639,12 @@
                             .then(response => response.json())
                             .then(data => {
                                 if (data.status !== 1) {
-                                    throw new Error(data.message || 'حدث خطأ');
+                                    throw new Error(data.message || CONFLICT_T.errorOccurred);
                                 }
                                 return data;
                             })
                             .catch(error => {
-                                Swal.showValidationMessage('خطأ: ' + error.message);
+                                Swal.showValidationMessage(CONFLICT_T.errorPrefix + ' ' + error.message);
                             });
                     },
                     allowOutsideClick: () => !Swal.isLoading()
@@ -1614,7 +1652,7 @@
                     if (result.isConfirmed) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'نجاح!',
+                            title: CONFLICT_T.successTitle,
                             text: result.value.message
                         });
                         openInvestmentConflictsModal(); // Refresh list
@@ -1653,7 +1691,7 @@
                         <div class="row g-2 align-items-end">
                             <div class="col-md-3">
                                 <label class="form-label fw-bold mb-1 fs-6"><i class="ti ti-search me-1"></i> {{ __('بحث سريع') }}</label>
-                                <input type="text" id="gotechSearchInput" class="form-control form-control-sm" placeholder="رقم المهمة، العميل، المسار...">
+                                <input type="text" id="gotechSearchInput" class="form-control form-control-sm" placeholder="{{ __('Task number, customer, route...') }}">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label fw-bold mb-1 fs-6"><i class="ti ti-user-check me-1"></i> {{ __('العميل') }}</label>
@@ -1688,8 +1726,8 @@
                             <div class="col-md-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <label class="form-label fw-bold mb-0 text-nowrap"><i class="ti ti-clock me-1"></i> {{ __('صلاحية العرض:') }}</label>
-                                    <input type="number" id="gotechDurationMinutes" class="form-control form-control-sm" value="120" min="10" max="1440" style="width: 90px;" title="مدة العرض بالدقائق في Go-Tech">
-                                    <span class="text-muted small">دقيقة</span>
+                                    <input type="number" id="gotechDurationMinutes" class="form-control form-control-sm" value="120" min="10" max="1440" style="width: 90px;" title="{{ __('Offer duration in minutes on Go-Tech') }}">
+                                    <span class="text-muted small">{{ __('minute') }}</span>
                                 </div>
                             </div>
                             <div class="col-md-6 d-flex justify-content-end gap-2">
@@ -1730,7 +1768,7 @@
                             <thead class="table-light">
                                 <tr>
                                     <th style="width: 45px;" class="text-center">
-                                        <input type="checkbox" class="form-check-input" id="gotechSelectAllPage" title="تحديد / إلغاء تحديد الكل في هذه الصفحة">
+                                        <input type="checkbox" class="form-check-input" id="gotechSelectAllPage" title="{{ __('Select / Deselect all on this page') }}">
                                     </th>
                                     <th>{{ __('المهمة') }}</th>
                                     <th>{{ __('العميل') }}</th>
@@ -1778,7 +1816,54 @@
     </div>
 
     <!-- Script: Go-Tech Modal Handling with Pagination & Filters -->
+    @php
+        $gotechTranslations = [
+            'sar' => __('SAR'),
+            'fetchFailed' => __('Failed to fetch tasks'),
+            'connectionErrorPrefix' => __('Connection error occurred:'),
+            'showingZero' => __('Showing 0 to 0 of 0 tasks'),
+            'showingRange' => __('Showing :start to :end of :total tasks'),
+            'submitCountBtn' => __('Submit (:count) tasks for Go-Tech funding (:amount SAR)'),
+            'submitSelectedBtn' => __('إرسال المهام المحددة للتمويل في Go-Tech'),
+            'confirmSubmitTitle' => __('Confirm Go-Tech Submission'),
+            'confirmSubmitQuestion' => __('Are you sure you want to submit <b>(:count)</b> tasks for funding on Go-Tech platform?'),
+            'totalFundingRequired' => __('Total funding amount required:'),
+            'offerValidity' => __('Offer validity duration:'),
+            'minute' => __('minute'),
+            'confirmSendNow' => __('Yes, submit now'),
+            'submittingProcessing' => __('Submitting and processing...'),
+            'taskAlerts' => __('Task Alerts:'),
+            'submittedWithAlerts' => __('Submission completed with some alerts'),
+            'submittedSuccess' => __('Submitted successfully!'),
+            'processError' => __('An error occurred while processing the request'),
+            'rejectionReasons' => __('Task Rejection Reasons:'),
+            'unableToSubmit' => __('Unable to Submit'),
+            'connectionErrorTitle' => __('Connection Error'),
+            'checkingGoTechStatus' => __('Check Go-Tech Funding Status'),
+            'queryingGoTech' => __('Querying directly from Go-Tech gateway...'),
+            'taskGoTechStatus' => __('Task Status in Go-Tech'),
+            'unableToFetchStatus' => __('Unable to fetch status'),
+            'noCancelPermission' => __('You do not have permission to unlink and cancel Go-Tech task funding.'),
+            'unlinkAndCancelTitle' => __('Unlink Go-Tech & Cancel Funding'),
+            'cancelListingTitle' => __('Cancel Task Listing on Go-Tech'),
+            'unlinkFundedBody' => __('Important notice: This task has already been funded by an investor on Go-Tech platform.') . "\n" . __('Unlinking will cancel Go-Tech funding status and withdraw the task locally so it becomes immediately available to internal investors.') . "\n" . __('Do you want to continue?'),
+            'cancelListingBody' => __('Are you sure you want to withdraw this task from the Go-Tech investment market and return it to internal investment?'),
+            'yesUnlinkCancel' => __('Yes, unlink & cancel funding'),
+            'yesCancelListing' => __('Yes, cancel listing'),
+            'forceUnlinking' => __('Force unlinking...'),
+            'cancellingProcess' => __('Processing cancellation...'),
+            'operationSuccessTitle' => __('Operation Completed Successfully!'),
+            'unlinkedSuccessText' => __('Task unlinked from Go-Tech and is available to internal investors again.'),
+            'forceUnlinkRequired' => __('Force Unlink Required'),
+            'forceUnlinkConfirm' => __('Do you want to force unlink the task locally and make it available to internal investors?'),
+            'yesForceUnlink' => __('Yes, force unlink'),
+            'back' => __('Back'),
+            'unableToCancel' => __('Unable to Cancel'),
+            'cancelFailed' => __('Cancellation operation failed'),
+        ];
+    @endphp
     <script>
+        const GOTECH_T = @json($gotechTranslations);
         document.addEventListener('DOMContentLoaded', function () {
             let eligibleTasks = [];
             let gotechModalInstance = null;
@@ -1852,11 +1937,11 @@
                         populateDropdowns(data.customers || [], data.vehicles || [], data.routes || []);
                         renderTableRows();
                     } else {
-                        tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${data.message || 'فشل جلب المهام'}</td></tr>`;
+                        tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${data.message || GOTECH_T.fetchFailed}</td></tr>`;
                     }
                 })
                 .catch(err => {
-                    tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">حدث خطأ أثناء الاتصال: ${err.message}</td></tr>`;
+                    tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${GOTECH_T.connectionErrorPrefix} ${err.message}</td></tr>`;
                 });
             }
 
@@ -1928,7 +2013,7 @@
                     `;
                     selectAllPageCheckbox.checked = false;
                     selectAllPageCheckbox.disabled = true;
-                    paginationInfoEl.textContent = 'عرض 0 إلى 0 من إجمالي 0 مهمة';
+                    paginationInfoEl.textContent = GOTECH_T.showingZero;
                     paginationListEl.innerHTML = '';
                     updateTotals();
                     return;
@@ -1976,7 +2061,7 @@
                                 <small class="text-muted">${task.vehicle_label}</small>
                             </td>
                             <td>
-                                <span class="fw-bold">${(parseFloat(task.total_price) || 0).toFixed(2)} ر.س</span>
+                                <span class="fw-bold">${(parseFloat(task.total_price) || 0).toFixed(2)} ${GOTECH_T.sar}</span>
                             </td>
                             <td>
                                 <input type="number" step="0.5" min="50" class="form-control form-control-sm gotech-amount-input" 
@@ -1990,7 +2075,10 @@
                 selectAllPageCheckbox.checked = allPageSelected && pageTasks.length > 0;
 
                 // Render pagination info and buttons
-                paginationInfoEl.textContent = `عرض ${startIndex + 1} إلى ${endIndex} من أصل ${totalFiltered} مهمة`;
+                paginationInfoEl.textContent = GOTECH_T.showingRange
+                    .replace(':start', startIndex + 1)
+                    .replace(':end', endIndex)
+                    .replace(':total', totalFiltered);
                 renderPaginationButtons(totalPages);
 
                 bindRowEvents();
@@ -2181,10 +2269,12 @@
 
                 if (selectedCount > 0) {
                     btnSubmit.disabled = false;
-                    btnSubmitText.textContent = `إرسال (${selectedCount}) مهمة للتمويل في Go-Tech (${totalAmount.toFixed(2)} ر.س)`;
+                    btnSubmitText.textContent = GOTECH_T.submitCountBtn
+                        .replace(':count', selectedCount)
+                        .replace(':amount', totalAmount.toFixed(2));
                 } else {
                     btnSubmit.disabled = true;
-                    btnSubmitText.textContent = `إرسال المهام المحددة للتمويل في Go-Tech`;
+                    btnSubmitText.textContent = GOTECH_T.submitSelectedBtn;
                 }
             }
 
@@ -2204,15 +2294,15 @@
                 const duration = parseInt(durationInput.value) || 120;
 
                 Swal.fire({
-                    title: 'تأكيد الطرح في Go-Tech',
-                    html: `هل أنت متأكد من رغبتك في إرسال <b>(${taskIds.length})</b> مهمة لطرحها للتمويل في منصة Go-Tech؟<br><br>
+                    title: GOTECH_T.confirmSubmitTitle,
+                    html: `${GOTECH_T.confirmSubmitQuestion.replace(':count', taskIds.length)}<br><br>
                            <div class="alert alert-primary py-2 text-center">
-                               إجمالي مبلغ التمويل المطلوب: <b>${totalAmount.toFixed(2)} ر.س</b><br>
-                               مدة صلاحية العرض: <b>${duration} دقيقة</b>
+                               ${GOTECH_T.totalFundingRequired} <b>${totalAmount.toFixed(2)} ${GOTECH_T.sar}</b><br>
+                               ${GOTECH_T.offerValidity} <b>${duration} ${GOTECH_T.minute}</b>
                            </div>`,
                     icon: 'question',
                     showCancelButton: true,
-                    confirmButtonText: '<i class="ti ti-send me-1"></i> نعم، إرسال الآن',
+                    confirmButtonText: '<i class="ti ti-send me-1"></i> ' + GOTECH_T.confirmSendNow,
                     cancelButtonText: '{{ __('Cancel') }}',
                     customClass: {
                         confirmButton: 'btn btn-primary me-3',
@@ -2222,7 +2312,7 @@
                 }).then(result => {
                     if (result.isConfirmed) {
                         btnSubmit.disabled = true;
-                        btnSubmitText.textContent = 'جاري الإرسال والمعالجة...';
+                        btnSubmitText.textContent = GOTECH_T.submittingProcessing;
 
                         fetch('{{ route('tasks.gotech.batch_submit') }}', {
                             method: 'POST',
@@ -2240,13 +2330,13 @@
                         .then(res => res.json())
                         .then(data => {
                             btnSubmit.disabled = false;
-                            btnSubmitText.textContent = `إرسال المهام المحددة للتمويل في Go-Tech`;
+                            btnSubmitText.textContent = GOTECH_T.submitSelectedBtn;
 
                             if (data.status === 1) {
                                 let html = `<p class="mb-2">${data.message}</p>`;
                                 if (data.failed && data.failed.length > 0) {
                                     html += `<div class="alert alert-warning text-start mt-2 p-2" style="font-size:12px; max-height:160px; overflow-y:auto;">
-                                        <strong>تنبيهات المهام:</strong><ul class="mb-0 ps-3">`;
+                                        <strong>${GOTECH_T.taskAlerts}</strong><ul class="mb-0 ps-3">`;
                                     data.failed.forEach(f => {
                                         html += `<li><strong>${f.task_number}:</strong> ${f.reason}</li>`;
                                     });
@@ -2254,7 +2344,7 @@
                                 }
                                 Swal.fire({
                                     icon: data.failed && data.failed.length > 0 ? 'warning' : 'success',
-                                    title: data.failed && data.failed.length > 0 ? 'اكتمل الطرح مع بعض التنبيهات' : 'تم الطرح بنجاح!',
+                                    title: data.failed && data.failed.length > 0 ? GOTECH_T.submittedWithAlerts : GOTECH_T.submittedSuccess,
                                     html: html,
                                     customClass: { confirmButton: 'btn btn-primary' },
                                     buttonsStyling: false
@@ -2265,10 +2355,10 @@
                                     $('.datatables-tasks').DataTable().ajax.reload(null, false);
                                 }
                             } else {
-                                let html = `<p class="mb-2">${data.message || 'حدث خطأ أثناء معالجة الطلب'}</p>`;
+                                let html = `<p class="mb-2">${data.message || GOTECH_T.processError}</p>`;
                                 if (data.failed && data.failed.length > 0) {
                                     html += `<div class="alert alert-danger text-start mt-2 p-2" style="font-size:12px; max-height:160px; overflow-y:auto;">
-                                        <strong>أسباب عدم قبول المهام:</strong><ul class="mb-0 ps-3">`;
+                                        <strong>${GOTECH_T.rejectionReasons}</strong><ul class="mb-0 ps-3">`;
                                     data.failed.forEach(f => {
                                         html += `<li><strong>${f.task_number}:</strong> ${f.reason}</li>`;
                                     });
@@ -2276,7 +2366,7 @@
                                 }
                                 Swal.fire({
                                     icon: 'error',
-                                    title: 'تعذر الإرسال',
+                                    title: GOTECH_T.unableToSubmit,
                                     html: html,
                                     customClass: { confirmButton: 'btn btn-danger' },
                                     buttonsStyling: false
@@ -2285,10 +2375,10 @@
                         })
                         .catch(err => {
                             btnSubmit.disabled = false;
-                            btnSubmitText.textContent = `إرسال المهام المحددة للتمويل في Go-Tech`;
+                            btnSubmitText.textContent = GOTECH_T.submitSelectedBtn;
                             Swal.fire({
                                 icon: 'error',
-                                title: 'خطأ في الاتصال',
+                                title: GOTECH_T.connectionErrorTitle,
                                 text: err.message,
                                 customClass: { confirmButton: 'btn btn-danger' },
                                 buttonsStyling: false
@@ -2303,8 +2393,8 @@
                 e.preventDefault();
                 const taskId = $(this).data('id');
                 Swal.fire({
-                    title: 'فحص حالة التمويل في Go-Tech',
-                    text: 'جاري الاستعلام المباشر من بوابة Go-Tech...',
+                    title: GOTECH_T.checkingGoTechStatus,
+                    text: GOTECH_T.queryingGoTech,
                     allowOutsideClick: false,
                     didOpen: () => Swal.showLoading()
                 });
@@ -2320,7 +2410,7 @@
                     if (data.status === 1) {
                         Swal.fire({
                             icon: 'info',
-                            title: 'حالة المهمة في Go-Tech',
+                            title: GOTECH_T.taskGoTechStatus,
                             text: data.message,
                             customClass: { confirmButton: 'btn btn-primary' },
                             buttonsStyling: false
@@ -2330,7 +2420,7 @@
                         Swal.fire({
                             icon: 'warning',
                             title: '{{ __('Notice') }}',
-                            text: data.message || 'تعذر جلب الحالة',
+                            text: data.message || GOTECH_T.unableToFetchStatus,
                             customClass: { confirmButton: 'btn btn-warning' },
                             buttonsStyling: false
                         });
@@ -2356,22 +2446,22 @@
                     Swal.fire({
                         icon: 'error',
                         title: '{{ __('Unauthorized') }}',
-                        text: 'ليس لديك صلاحية فك ارتباط وإلغاء طرح المهام في Go-Tech.',
+                        text: GOTECH_T.noCancelPermission,
                         customClass: { confirmButton: 'btn btn-danger' },
                         buttonsStyling: false
                     });
                     return;
                 }
 
-                const titleText = isFunded ? 'فك ارتباط Go-Tech وإلغاء التمويل' : 'إلغاء طرح المهمة في Go-Tech';
+                const titleText = isFunded ? GOTECH_T.unlinkAndCancelTitle : GOTECH_T.cancelListingTitle;
                 const bodyText = isFunded
-                    ? 'تنبيه هام: هذه المهمة تم تمويلها بالفعل من قِبل مستثمر في منصة Go-Tech.\nفك الارتباط سيقوم بإلغاء حالة تمويل Go-Tech وسحب المهمة محلياً لتصبح متاحة فوراً للمستثمرين الداخليين.\nهل ترغب في الاستمرار؟'
-                    : 'هل أنت متأكد من رغبتك في سحب هذه المهمة من سوق الاستثمار في Go-Tech وإعادتها للاستثمار الداخلي؟';
-                const confirmBtnText = isFunded ? 'نعم، فك الارتباط وإلغاء التمويل' : 'نعم، إلغاء الطرح';
+                    ? GOTECH_T.unlinkFundedBody
+                    : GOTECH_T.cancelListingBody;
+                const confirmBtnText = isFunded ? GOTECH_T.yesUnlinkCancel : GOTECH_T.yesCancelListing;
 
                 const performCancel = (force = false) => {
                     Swal.fire({
-                        title: force ? 'جاري فك الارتباط قسرياً...' : 'جاري معالجة الإلغاء...',
+                        title: force ? GOTECH_T.forceUnlinking : GOTECH_T.cancellingProcess,
                         allowOutsideClick: false,
                         didOpen: () => Swal.showLoading()
                     });
@@ -2390,8 +2480,8 @@
                         if (data.success || data.status === 1) {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'تمت العملية بنجاح!',
-                                text: data.message || 'تم فك ارتباط المهمة من Go-Tech وأصبحت متاحة للمستثمرين الداخليين مجدداً.',
+                                title: GOTECH_T.operationSuccessTitle,
+                                text: data.message || GOTECH_T.unlinkedSuccessText,
                                 customClass: { confirmButton: 'btn btn-success' },
                                 buttonsStyling: false
                             });
@@ -2399,11 +2489,11 @@
                         } else if (data.can_force) {
                             Swal.fire({
                                 icon: 'warning',
-                                title: 'فك ارتباط قسري مطلوب',
-                                text: (data.message || '') + '\n\nهل ترغب في فك ارتباط المهمة قسرياً محلياً وإتاحتها للمستثمرين الداخليين؟',
+                                title: GOTECH_T.forceUnlinkRequired,
+                                text: (data.message || '') + '\n\n' + GOTECH_T.forceUnlinkConfirm,
                                 showCancelButton: true,
-                                confirmButtonText: 'نعم، فك الارتباط قسرياً',
-                                cancelButtonText: 'تراجع',
+                                confirmButtonText: GOTECH_T.yesForceUnlink,
+                                cancelButtonText: GOTECH_T.back,
                                 customClass: {
                                     confirmButton: 'btn btn-danger me-3',
                                     cancelButton: 'btn btn-outline-secondary'
@@ -2417,8 +2507,8 @@
                         } else {
                             Swal.fire({
                                 icon: 'error',
-                                title: 'تعذر الإلغاء',
-                                text: data.message || 'فشلت عملية الإلغاء',
+                                title: GOTECH_T.unableToCancel,
+                                text: data.message || GOTECH_T.cancelFailed,
                                 customClass: { confirmButton: 'btn btn-danger' },
                                 buttonsStyling: false
                             });
@@ -2441,7 +2531,7 @@
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: confirmBtnText,
-                    cancelButtonText: 'تراجع',
+                    cancelButtonText: GOTECH_T.back,
                     customClass: {
                         confirmButton: 'btn btn-danger me-3',
                         cancelButton: 'btn btn-outline-secondary'

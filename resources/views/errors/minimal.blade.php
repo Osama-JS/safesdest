@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="utf-8">
@@ -23,7 +23,7 @@
             <h2> @yield('message')</h2>
             <p>@yield('desc')</p>
             @yield('content')
-            <a href="{{ url('/') }}">Go To Home Page</a>
+            <a href="{{ url('/') }}">{{ __('Go To Home Page') }}</a>
         </div>
     </div>
 

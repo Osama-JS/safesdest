@@ -6,7 +6,7 @@
 @endphp
 @extends('layouts/blankLayout')
 
-@section('title', 'Login Basic - Pages')
+@section('title', __('Login'))
 
 @section('vendor-style')
     @vite(['resources/assets/vendor/libs/@form-validation/form-validation.scss'])
@@ -310,7 +310,7 @@
                 <li>
                     <a class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}" href="{{ url('lang/ar') }}"
                         data-language="ar" data-text-direction="rtl">
-                        <span>Arabic</span>
+                        <span>{{ __('Arabic') }}</span>
                     </a>
                 </li>
 
@@ -464,7 +464,7 @@
                             <!-- Email Field -->
                             <div class="form-floating">
                                 <input type="email" class="form-control @error('email') is-invalid @enderror"
-                                    id="login-email" name="email" placeholder="Email Address" autocomplete="email"
+                                    id="login-email" name="email" placeholder="{{ __('Email Address') }}" autocomplete="email"
                                     autofocus value="{{ old('email') }}" required>
                                 <label for="login-email">
                                     <i class="ti ti-mail me-2"></i>{{ __('Email Address') }}
@@ -483,7 +483,7 @@
                             <div class="form-floating">
                                 <input type="password" id="login-password"
                                     class="form-control @error('password') is-invalid @enderror" name="password"
-                                    placeholder="Password" autocomplete="current-password" required />
+                                    placeholder="{{ __('Password') }}" autocomplete="current-password" required />
 
                                 <label for="login-password">
                                     <i class="ti ti-lock me-2"></i>{{ __('Password') }}
@@ -542,7 +542,7 @@
                                         </button>
                                     </div>
                                     <input type="text" class="form-control @error('captcha') is-invalid @enderror"
-                                        name="captcha" placeholder="Enter captcha code" required>
+                                        name="captcha" placeholder="{{ __('Enter captcha code') }}" required>
                                     @error('captcha')
                                         <div class="invalid-feedback">
                                             <i class="ti ti-alert-circle me-1"></i>{{ $message }}

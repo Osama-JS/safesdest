@@ -71,13 +71,13 @@
                         </div>
                         <div class="col-md-4 d-flex gap-2">
                             <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-filter me-1"></i> تصفية
+                                <i class="ti ti-filter me-1"></i> {{ __('Filter') }}
                             </button>
                             <a href="{{ route('admin.user-wallets.show', $user->id) }}" class="btn btn-outline-secondary">
-                                إعادة ضبط
+                                {{ __('Reset') }}
                             </a>
                             <a href="{{ route('admin.user-wallets.export', ['userId' => $user->id, 'from_date' => request('from_date'), 'to_date' => request('to_date')]) }}" class="btn btn-success ms-auto">
-                                <i class="ti ti-file-spreadsheet me-1"></i> تصدير Excel
+                                <i class="ti ti-file-spreadsheet me-1"></i> {{ __('Export Excel') }}
                             </a>
                         </div>
                     </form>
@@ -409,7 +409,7 @@
                 @elseif($activeContract && $activeContract->contract_type === 'task_investment')
                 <button class="btn btn-success waves-effect waves-light mt-5 mx-2" id="calculateTasksBtn">
                     <i class="ti ti-calculator me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> احتساب عمولات المهام الممولة</span>
+                    <span class="d-none d-sm-inline-block"> {{ __('Calculate Funded Task Commissions') }}</span>
                 </button>
                 @endif
                 @if(($withdrawableBalance ?? 0) > 0)
@@ -422,7 +422,7 @@
                 @if($activeContract)
                 <a href="{{ route('admin.user-wallets.tasks-funding', $user->id) }}" class="btn btn-secondary waves-effect waves-light mt-5 mx-2">
                     <i class="ti ti-cash me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> تمويل المهام (للمستثمر)</span>
+                    <span class="d-none d-sm-inline-block"> {{ __('Task Funding (for Investor)') }}</span>
                 </a>
                 @endif
                 @if((isset($duplicateCommissions) && $duplicateCommissions->isNotEmpty()) || (isset($negativeCommissions) && $negativeCommissions->isNotEmpty()))
@@ -431,7 +431,7 @@
                         <span class="d-none d-sm-inline-block"> {{ __('Check for Errors') }}</span>
                     </button>
                 @else
-                    <button class="btn btn-outline-danger waves-effect waves-light mt-5 mx-2" onclick="Swal.fire('{{ __('No Errors') }}', 'لا توجد عمولات مكررة أو أخطاء في الخصم العكسي.', 'success')">
+                    <button class="btn btn-outline-danger waves-effect waves-light mt-5 mx-2" onclick="Swal.fire('{{ addslashes(__('No Errors')) }}', '{{ addslashes(__('No duplicate commissions or negative reversal errors found.')) }}', 'success')">
                         <i class="ti ti-shield-check me-0 me-sm-1 ti-xs"></i>
                         <span class="d-none d-sm-inline-block"> {{ __('Check for Errors') }}</span>
                     </button>
@@ -440,23 +440,23 @@
             @if($isBroker)
                 <button class="btn btn-warning waves-effect waves-light mt-5 mx-2" id="calculateBrokerBtn">
                     <i class="ti ti-user-check me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> احتساب عمولات الوسيط (مضارب) </span>
+                    <span class="d-none d-sm-inline-block"> {{ __('Calculate Broker Commissions') }} </span>
                 </button>
             @endif
             @if(!$isInvestor)
                 <button class="btn btn-dark waves-effect waves-light mt-5 mx-2" id="calculateTruckBrokerBtn">
                     <i class="ti ti-truck me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> احتساب عمولات وسيط الشاحنات </span>
+                    <span class="d-none d-sm-inline-block"> {{ __('Calculate Truck Broker Commissions') }} </span>
                 </button>
             @endif
             @if(auth()->check() && auth()->user()->email === 'osama.samomy@gmail.com')
                 <button class="btn btn-secondary waves-effect waves-light mt-5 mx-2" id="calculateOldTruckBrokerBtn">
                     <i class="ti ti-history me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> عمولات النظام القديم (للمدير) </span>
+                    <span class="d-none d-sm-inline-block"> {{ __('Legacy System Commissions (Admin)') }} </span>
                 </button>
                 <button class="btn btn-info waves-effect waves-light mt-5 mx-2" id="previewAllOldTruckBrokerBtn">
                     <i class="ti ti-eye me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> استعراض كافة عمولات النظام القديم </span>
+                    <span class="d-none d-sm-inline-block"> {{ __('Preview All Legacy System Commissions') }} </span>
                 </button>
             @endif
         </div>
@@ -483,7 +483,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">معاينة عمولات النظام القديم</h5>
+                    <h5 class="modal-title">{{ __('Preview Legacy System Commissions') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -491,14 +491,14 @@
                         <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden">{{ __('Loading...') }}</span>
                         </div>
-                        <p class="mt-2">جاري البحث عن المهام المطابقة...</p>
+                        <p class="mt-2">{{ __('Searching for matching tasks...') }}</p>
                     </div>
                     
                     <div id="oldBrokerContent" class="d-none">
                         <div class="alert alert-info d-flex align-items-center">
                             <i class="ti ti-info-circle me-2"></i>
                             <div>
-                                إجمالي العمولات المستحقة: <strong id="oldBrokerTotalCommission">0.00</strong> ريال
+                                {{ __('Total Due Commissions:') }} <strong id="oldBrokerTotalCommission">0.00</strong> {{ __('SAR') }}
                             </div>
                         </div>
 
@@ -509,7 +509,7 @@
                                         <th>{{ __('Task Number') }}</th>
                                         <th>{{ __('Commission Type') }}</th>
                                         <th>{{ __('Total Price') }}</th>
-                                        <th>العمولة المستحقة</th>
+                                        <th>{{ __('Due Commission') }}</th>
                                         <th>{{ __('Date') }}</th>
                                     </tr>
                                 </thead>
@@ -521,23 +521,23 @@
 
                         <hr>
                         <div class="mb-3">
-                            <label class="form-label text-danger">كلمة المرور لتأكيد الاحتساب</label>
-                            <input type="password" id="oldBrokerPassword" class="form-control" placeholder="أدخل كلمة المرور لتأكيد العملية" autocomplete="off">
+                            <label class="form-label text-danger">{{ __('Password to Confirm Calculation') }}</label>
+                            <input type="password" id="oldBrokerPassword" class="form-control" placeholder="{{ __('Enter password to confirm operation') }}" autocomplete="off">
                         </div>
                     </div>
 
                     <div id="oldBrokerNoData" class="d-none text-center my-4">
                         <i class="ti ti-alert-triangle text-warning fs-1 mb-2"></i>
-                        <p>لا توجد مهام مطابقة لعمولات النظام القديم غير محتسبة حتى الآن.</p>
+                        <p>{{ __('No matching uncalculated legacy system commission tasks found so far.') }}</p>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
                     <a href="{{ route('admin.user-wallets.export-old-truck-broker', $user->id) }}" target="_blank" class="btn btn-info d-none" id="oldBrokerExportBtn">
-                        <i class="ti ti-download me-1"></i> تصدير Excel
+                        <i class="ti ti-download me-1"></i> {{ __('Export Excel') }}
                     </a>
                     <button type="button" class="btn btn-danger d-none" id="oldBrokerConfirmBtn">
-                        <i class="ti ti-calculator me-1"></i> تأكيد واحتساب
+                        <i class="ti ti-calculator me-1"></i> {{ __('Confirm & Calculate') }}
                     </button>
                 </div>
             </div>
@@ -549,7 +549,7 @@
         <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">استعراض كافة عمولات النظام القديم</h5>
+                    <h5 class="modal-title">{{ __('Preview All Legacy System Commissions') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -557,14 +557,14 @@
                         <div class="spinner-border text-info" role="status">
                             <span class="visually-hidden">{{ __('Loading...') }}</span>
                         </div>
-                        <p class="mt-2">جاري البحث عن جميع المهام المطابقة في النظام...</p>
+                        <p class="mt-2">{{ __('Searching for all matching tasks in the system...') }}</p>
                     </div>
                     
                     <div id="allOldBrokerContent" class="d-none">
                         <div class="alert alert-info d-flex align-items-center">
                             <i class="ti ti-info-circle me-2"></i>
                             <div>
-                                إجمالي العمولات لجميع المهام: <strong id="allOldBrokerTotalCommission">0.00</strong> ريال
+                                {{ __('Total Commissions for All Tasks:') }} <strong id="allOldBrokerTotalCommission">0.00</strong> {{ __('SAR') }}
                             </div>
                         </div>
 
@@ -573,9 +573,9 @@
                                 <thead class="table-light">
                                     <tr>
                                         <th>{{ __('Task Number') }}</th>
-                                        <th>الوسيط المرتبط</th>
+                                        <th>{{ __('Linked Broker') }}</th>
                                         <th>{{ __('Total Price') }}</th>
-                                        <th>العمولة المستحقة</th>
+                                        <th>{{ __('Due Commission') }}</th>
                                         <th>{{ __('Date') }}</th>
                                     </tr>
                                 </thead>
@@ -588,13 +588,13 @@
 
                     <div id="allOldBrokerNoData" class="d-none text-center my-4">
                         <i class="ti ti-alert-triangle text-warning fs-1 mb-2"></i>
-                        <p>لا توجد مهام مطابقة لعمولات النظام القديم.</p>
+                        <p>{{ __('No matching tasks for legacy system commissions.') }}</p>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
                     <a href="{{ route('admin.user-wallets.export-all-old-truck-broker') }}" target="_blank" class="btn btn-info d-none" id="allOldBrokerExportBtn">
-                        <i class="ti ti-download me-1"></i> تصدير Excel
+                        <i class="ti ti-download me-1"></i> {{ __('Export Excel') }}
                     </a>
                 </div>
             </div>
@@ -654,30 +654,30 @@
                                         <div class="mb-4" id="paymentMethodSection">
                                             <label class="form-label" for="payment_method">* {{ __('Payment Method') }}</label>
                                             <select name="payment_method" id="payment_method" class="form-select">
-                                                <option value="manual">يدوي (تسوية خارج النظام)</option>
-                                                <option value="hyperpay">تحويل بنكي آلي (HyperPay Payout)</option>
+                                                <option value="manual">{{ __('Manual (external settlement)') }}</option>
+                                                <option value="hyperpay">{{ __('Automated Bank Transfer (HyperPay Payout)') }}</option>
                                             </select>
                                             <div class="form-text mt-2 text-warning d-none" id="hyperPayWarning">
-                                                <i class="ti ti-alert-triangle me-1"></i> سيتم تحويل المبلغ بشكل فوري إلى الحساب البنكي الخاص بهذا المستخدم باستخدام بوابة HyperPay.
+                                                <i class="ti ti-alert-triangle me-1"></i> {{ __('The amount will be transferred immediately to this user\'s bank account using HyperPay gateway.') }}
                                                 <div class="mt-3 p-3 bg-light border rounded text-dark">
-                                                    <strong>البيانات البنكية المسجلة للمضارب:</strong>
+                                                    <strong>{{ __('Registered Broker Bank Details:') }}</strong>
                                                     <ul class="list-unstyled mt-2 mb-0">
-                                                        <li><strong>{{ __('Bank Name:') }}</strong> {{ $user->bank_name ?? 'غير محدد' }}</li>
-                                                        <li><strong>{{ __('IBAN Number:') }}</strong> <span dir="ltr">{{ $user->iban_number ?? 'غير محدد' }}</span></li>
-                                                        <li><strong>{{ __('SWIFT Code:') }}</strong> {{ $user->bic_code ?? 'غير محدد' }}</li>
-                                                        <li><strong>{{ __('Beneficiary Name:') }}</strong> {{ $user->beneficiary_name ?? 'غير محدد' }}</li>
+                                                        <li><strong>{{ __('Bank Name:') }}</strong> {{ $user->bank_name ?? __('Not specified') }}</li>
+                                                        <li><strong>{{ __('IBAN Number:') }}</strong> <span dir="ltr">{{ $user->iban_number ?? __('Not specified') }}</span></li>
+                                                        <li><strong>{{ __('SWIFT Code:') }}</strong> {{ $user->bic_code ?? __('Not specified') }}</li>
+                                                        <li><strong>{{ __('Beneficiary Name:') }}</strong> {{ $user->beneficiary_name ?? __('Not specified') }}</li>
                                                     </ul>
                                                     @if(!$user->iban_number || !$user->bic_code || !$user->beneficiary_name)
                                                         <div class="alert alert-danger mt-2 mb-0 py-2">
-                                                            <i class="ti ti-ban me-1"></i> لا يمكن إتمام التحويل الآلي لعدم اكتمال البيانات البنكية الأساسية (الآيبان، رمز السويفت، أو اسم المستفيد).
+                                                            <i class="ti ti-ban me-1"></i> {{ __('Automated transfer cannot be completed due to incomplete basic banking details (IBAN, SWIFT code, or beneficiary name).') }}
                                                         </div>
                                                     @endif
                                                 </div>
                                                 <div class="mt-3">
                                                     <label class="form-label text-danger fw-bold" for="hyperpay_password_user">
-                                                        <i class="ti ti-lock me-1"></i>كلمة مرور المشرف (مطلوبة لتأكيد التحويل)
+                                                        <i class="ti ti-lock me-1"></i>{{ __('Admin Password (required to confirm transfer)') }}
                                                     </label>
-                                                    <input type="password" name="password" id="hyperpay_password_user" class="form-control border-danger" placeholder="أدخل كلمة المرور الخاصة بك لتأكيد عملية الدفع">
+                                                    <input type="password" name="password" id="hyperpay_password_user" class="form-control border-danger" placeholder="{{ __('Enter your password to confirm payment') }}">
                                                     <span class="password-error text-danger text-error"></span>
                                                 </div>
                                                 <div class="mt-3 payout-purpose-group">
@@ -698,34 +698,34 @@
                                                             input.name = '';
                                                         }
                                                     ">
-                                                        <optgroup label="رموز البنك الأهلي السعودي المعتمدة (SNB Purpose Codes - الموصى بها)">
-                                                            <option value="BA" selected>BA - رواتب ومستحقات عاملين (Payroll - المعتمد للرواتب)</option>
-                                                            <option value="BC">BC - مصاريف تشغيلية (Operating Expenses)</option>
-                                                            <option value="BD">BD - حوافز وبدلات (Incentives and Allowances)</option>
-                                                            <option value="BB">BB - شراء بضائع وخدمات (Buying Goods)</option>
-                                                            <option value="BF">BF - تسوية مطالبات (Claims)</option>
-                                                            <option value="BE">BE - توزيع أرباح (Dividends)</option>
+                                                        <optgroup label="{{ __('Approved SNB Purpose Codes (Recommended)') }}">
+                                                            <option value="BA" selected>{{ __('BA - Payroll & Employee Dues (Approved for Salaries)') }}</option>
+                                                            <option value="BC">{{ __('BC - Operating Expenses') }}</option>
+                                                            <option value="BD">{{ __('BD - Incentives and Allowances') }}</option>
+                                                            <option value="BB">{{ __('BB - Buying Goods and Services') }}</option>
+                                                            <option value="BF">{{ __('BF - Claims Settlement') }}</option>
+                                                            <option value="BE">{{ __('BE - Dividends Distribution') }}</option>
                                                         </optgroup>
-                                                        <optgroup label="رموز مؤسسة النقد القياسية (SAMA / ISO 20022)">
-                                                            <option value="SALA">SALA - رواتب ومسيرات (Salary / Payroll)</option>
-                                                            <option value="COMM">COMM - عمولات وأتعاب (Commission)</option>
-                                                            <option value="OTHR">OTHR - مدفوعات أخرى (Other Payments)</option>
-                                                            <option value="GDSV">GDSV - سلع وخدمات (Goods & Services)</option>
-                                                            <option value="SUPP">SUPP - مستحقات موردين وشركاء (Supplier Payment)</option>
-                                                            <option value="BONU">BONU - مكافآت وبدلات (Bonus)</option>
-                                                            <option value="DIVI">DIVI - توزيعات أرباح (Dividends)</option>
-                                                            <option value="INVS">INVS - عوائد استثمارية (Investment)</option>
+                                                        <optgroup label="{{ __('SAMA / ISO 20022 Standard Codes') }}">
+                                                            <option value="SALA">{{ __('SALA - Salary / Payroll') }}</option>
+                                                            <option value="COMM">{{ __('COMM - Commission & Fees') }}</option>
+                                                            <option value="OTHR">{{ __('OTHR - Other Payments') }}</option>
+                                                            <option value="GDSV">{{ __('GDSV - Goods & Services') }}</option>
+                                                            <option value="SUPP">{{ __('SUPP - Supplier & Partner Payments') }}</option>
+                                                            <option value="BONU">{{ __('BONU - Bonuses & Allowances') }}</option>
+                                                            <option value="DIVI">{{ __('DIVI - Dividends') }}</option>
+                                                            <option value="INVS">{{ __('INVS - Investment Returns') }}</option>
                                                         </optgroup>
-                                                        <optgroup label="الرموز الرقمية (HyperSplits Sandbox)">
-                                                            <option value="10">10 - تحويل رواتب ومستحقات (Salary Transfer)</option>
-                                                            <option value="11">11 - تسوية عامة (Settlement / Payout)</option>
+                                                        <optgroup label="{{ __('Numeric Codes (HyperSplits Sandbox)') }}">
+                                                            <option value="10">{{ __('10 - Salary Transfer') }}</option>
+                                                            <option value="11">{{ __('11 - General Settlement / Payout') }}</option>
                                                         </optgroup>
-                                                        <option value="custom">✏️ إدخال رمز مخصص يدوي (Custom Code)...</option>
+                                                        <option value="custom">✏️ {{ __('Enter Custom Code...') }}</option>
                                                     </select>
                                                     <div class="custom-purpose-box mt-2" style="display: none;">
-                                                        <input type="text" class="form-control custom-purpose-text" placeholder="اكتب رمز الغرض المطلوب من البنك (مثال: BA أو SALA أو BC)">
+                                                        <input type="text" class="form-control custom-purpose-text" placeholder="{{ __('Enter bank purpose code (e.g., BA, SALA, or BC)') }}">
                                                     </div>
-                                                    <small class="text-muted d-block mt-1">اختر الرمز المعتمد في بوابة هايبرباي الخاصة بحسابكم (الافتراضي: 11 أو SALA أو 10)</small>
+                                                    <small class="text-muted d-block mt-1">{{ __('Choose the approved code in your HyperPay portal (default: 11, SALA, or 10)') }}</small>
                                                 </div>
                                             </div>
                                         </div>
@@ -850,7 +850,7 @@
                 <div class="modal-body">
                     
                     @if(isset($duplicateCommissions) && $duplicateCommissions->isNotEmpty())
-                    <h6 class="text-danger fw-bold mb-2">العمولات المكررة (Duplicate Commissions)</h6>
+                    <h6 class="text-danger fw-bold mb-2">{{ __('Duplicate Commissions') }}</h6>
                     <div class="alert alert-warning mb-4">
                         <i class="ti ti-info-circle me-2"></i>
                         {{ __('The following tasks have multiple commissions recorded in your wallet. Please review and delete the duplicates. You can only keep one commission per task.') }}
@@ -874,9 +874,9 @@
                                                 #{{ $taskId }}
                                                 @if($transaction->task)
                                                     @if($transaction->task->investor_id == $user->id)
-                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;">ممولة منه</span>
+                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;">{{ __('Funded by them') }}</span>
                                                     @else
-                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;">مستثمر عام</span>
+                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;">{{ __('General Investor') }}</span>
                                                     @endif
                                                 @endif
                                             </td>
@@ -900,10 +900,10 @@
                     @endif
 
                     @if(isset($negativeCommissions) && $negativeCommissions->isNotEmpty())
-                    <h6 class="text-danger fw-bold mb-2 mt-4">أخطاء الخصم العكسي (Negative / Mismatched Commissions)</h6>
+                    <h6 class="text-danger fw-bold mb-2 mt-4">{{ __('Negative / Mismatched Commission Reversal Errors') }}</h6>
                     <div class="alert alert-danger mb-4">
                         <i class="ti ti-info-circle me-2"></i>
-                        يوجد خلل في المهام التالية حيث أن إجمالي الخصم (Debit) يفوق الإيداع (Credit) مما سبب خللاً في الرصيد. يرجى مراجعتها وحذف الخصم الزائد لتصحيح الرصيد.
+                        {{ __('There is an issue in the following tasks where total Debit exceeds Credit, causing a balance discrepancy. Please review them and delete the excess debit to correct the balance.') }}
                     </div>
 
                     <div class="table-responsive">
@@ -925,9 +925,9 @@
                                                 #{{ $taskId }}
                                                 @if($transaction->task)
                                                     @if($transaction->task->investor_id == $user->id)
-                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;">ممولة منه</span>
+                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;">{{ __('Funded by them') }}</span>
                                                     @else
-                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;">مستثمر عام</span>
+                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;">{{ __('General Investor') }}</span>
                                                     @endif
                                                 @endif
                                             </td>
@@ -936,7 +936,7 @@
                                             </td>
                                             <td>
                                                 <span class="badge {{ $transaction->transaction_type == 'credit' ? 'bg-label-success' : 'bg-label-danger' }}">
-                                                    {{ $transaction->transaction_type == 'credit' ? 'إيداع' : 'خصم' }}
+                                                    {{ $transaction->transaction_type == 'credit' ? __('Credit') : __('Debit') }}
                                                 </span>
                                             </td>
                                             <td>{{ $transaction->created_at->format('Y-m-d H:i') }}</td>
@@ -1194,18 +1194,18 @@
                                                             ({{ __('Optional') }})</label>
                                                         <select name="bank_name" id="userBankName" class="form-select">
                                                             <option value="">{{ __('Select Bank') }}</option>
-                                                            <option value="البنك الأهلي السعودي">البنك الأهلي السعودي</option>
-                                                            <option value="بنك الراجحي">بنك الراجحي</option>
-                                                            <option value="بنك الرياض">بنك الرياض</option>
-                                                            <option value="البنك السعودي للاستثمار">البنك السعودي للاستثمار</option>
-                                                            <option value="البنك السعودي الفرنسي">البنك السعودي الفرنسي</option>
-                                                            <option value="البنك السعودي البريطاني">البنك السعودي البريطاني (ساب)</option>
-                                                            <option value="بنك العربي الوطني">بنك العربي الوطني</option>
-                                                            <option value="بنك سامبا">بنك سامبا</option>
-                                                            <option value="البنك الأول">البنك الأول</option>
-                                                            <option value="بنك الجزيرة">بنك الجزيرة</option>
-                                                            <option value="بنك الإنماء">بنك الإنماء</option>
-                                                            <option value="البنك العربي">البنك العربي</option>
+                                                            <option value="البنك الأهلي السعودي">{{ __('Saudi National Bank') }}</option>
+                                                            <option value="بنك الراجحي">{{ __('Al Rajhi Bank') }}</option>
+                                                            <option value="بنك الرياض">{{ __('Riyad Bank') }}</option>
+                                                            <option value="البنك السعودي للاستثمار">{{ __('Saudi Investment Bank') }}</option>
+                                                            <option value="البنك السعودي الفرنسي">{{ __('Banque Saudi Fransi') }}</option>
+                                                            <option value="البنك السعودي البريطاني">{{ __('Saudi British Bank (SABB)') }}</option>
+                                                            <option value="بنك العربي الوطني">{{ __('Arab National Bank') }}</option>
+                                                            <option value="بنك سامبا">{{ __('Samba Bank') }}</option>
+                                                            <option value="البنك الأول">{{ __('Alawwal Bank') }}</option>
+                                                            <option value="بنك الجزيرة">{{ __('Bank AlJazira') }}</option>
+                                                            <option value="بنك الإنماء">{{ __('Alinma Bank') }}</option>
+                                                            <option value="البنك العربي">{{ __('Arab Bank') }}</option>
                                                             <option value="other">{{ __('Other') }}</option>
                                                         </select>
                                                         <input type="text" class="form-control mt-2" id="userCustomBankName"

@@ -17,7 +17,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h4 class="fw-bold mb-1">
-                <i class="ti ti-cash-banknote me-2 text-primary"></i>طلبات سحب العمولات للمستثمرين
+                <i class="ti ti-cash-banknote me-2 text-primary"></i>{{ __('Investor Commission Withdrawal Requests') }}
             </h4>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb breadcrumb-style1 mb-0">
@@ -167,19 +167,19 @@
                         </td>
                         <td>
                             <strong class="text-primary fs-6">{{ number_format($w->amount, 2) }}</strong>
-                            <small class="text-muted">ر.س</small>
+                            <small class="text-muted">{{ __('SAR') }}</small>
                         </td>
                         <td>
                             @php
                                 $withdrawable = (float) ($w->wallet?->withdrawable_balance ?? 0);
                             @endphp
                             <span class="badge {{ $withdrawable >= $w->amount ? 'bg-label-success' : 'bg-label-danger' }}">
-                                {{ number_format($withdrawable, 2) }} ر.س
+                                {{ number_format($withdrawable, 2) }} {{ __('SAR') }}
                             </span>
                         </td>
                         <td>
                             @if($w->bank_name || $w->iban_number)
-                                <div class="fw-medium small">{{ $w->bank_name ?: 'غير محدد' }}</div>
+                                <div class="fw-medium small">{{ $w->bank_name ?: __('Not specified') }}</div>
                                 <div class="font-monospace small text-muted" style="font-size: 0.78rem;">{{ $w->iban_number ?: $w->account_number }}</div>
                                 @if($w->account_holder)
                                     <small class="text-muted">{{ $w->account_holder }}</small>
@@ -195,26 +195,26 @@
                         <td class="text-center">
                             @if($w->status === 'pending')
                                 <span class="badge bg-label-warning px-2 py-1">
-                                    <i class="ti ti-clock me-1"></i> قيد المراجعة
+                                    <i class="ti ti-clock me-1"></i> {{ __('Under Review') }}
                                 </span>
                             @elseif($w->status === 'processing')
                                 <span class="badge bg-label-info px-2 py-1">
-                                    <i class="ti ti-refresh ti-spin me-1"></i> بانتظار مصادقة Payout
+                                    <i class="ti ti-refresh ti-spin me-1"></i> {{ __('Awaiting Payout Authorization') }}
                                 </span>
                             @elseif($w->status === 'approved')
                                 <span class="badge bg-label-success px-2 py-1">
-                                    <i class="ti ti-check me-1"></i> مقبول ومصروف
+                                    <i class="ti ti-check me-1"></i> {{ __('Approved and Disbursed') }}
                                 </span>
                             @elseif($w->status === 'rejected')
                                 <span class="badge bg-label-danger px-2 py-1">
-                                    <i class="ti ti-x me-1"></i> مرفوض
+                                    <i class="ti ti-x me-1"></i> {{ __('Rejected') }}
                                 </span>
                             @endif
                         </td>
                         <td>
                             @if($w->receipt_image)
                                 <button type="button" class="btn btn-xs btn-label-info mb-1" onclick="previewReceipt('{{ $w->receipt_url }}')">
-                                    <i class="ti ti-file-certificate me-1"></i> الإيصال
+                                    <i class="ti ti-file-certificate me-1"></i> {{ __('Receipt') }}
                                 </button>
                             @endif
 
@@ -239,13 +239,13 @@
                                                 '{{ addslashes($w->user?->phone ?: ($w->user?->email ?? '—')) }}',
                                                 {{ $w->amount }},
                                                 {{ $withdrawable }},
-                                                '{{ addslashes($w->bank_name ?: 'غير محدد') }}',
-                                                '{{ addslashes($w->account_holder ?: ($w->user?->name ?? 'غير محدد')) }}',
-                                                '{{ addslashes($w->iban_number ?: ($w->account_number ?: 'غير محدد')) }}',
+                                                '{{ addslashes($w->bank_name ?: __('Not specified')) }}',
+                                                '{{ addslashes($w->account_holder ?: ($w->user?->name ?? __('Not specified'))) }}',
+                                                '{{ addslashes($w->iban_number ?: ($w->account_number ?: __('Not specified'))) }}',
                                                 '{{ addslashes(str_replace(["\r", "\n"], ' ', $w->investor_notes ?? '')) }}'
                                             )"
                                             title="{{ __('Process Request & Disbursement') }}">
-                                        <i class="ti ti-check me-1"></i> معالجة
+                                        <i class="ti ti-check me-1"></i> {{ __('Process') }}
                                     </button>
                                     @endcanany
                                     @canany(['reject_investor_withdrawals', 'manage_investor_withdrawals', 'save_investors'])
@@ -254,28 +254,28 @@
                                                 {{ $w->id }},
                                                 '{{ addslashes($w->user?->name ?? '—') }}',
                                                 {{ $w->amount }},
-                                                '{{ addslashes($w->bank_name ?: 'غير محدد') }}',
-                                                '{{ addslashes($w->iban_number ?: ($w->account_number ?: 'غير محدد')) }}'
+                                                '{{ addslashes($w->bank_name ?: __('Not specified')) }}',
+                                                '{{ addslashes($w->iban_number ?: ($w->account_number ?: __('Not specified'))) }}'
                                             )"
                                             title="{{ __('Reject Request with Reason') }}">
-                                        <i class="ti ti-x me-1"></i> رفض
+                                        <i class="ti ti-x me-1"></i> {{ __('Reject') }}
                                     </button>
                                     @endcanany
                                     @cannot('approve_investor_withdrawals')
                                         @cannot('manage_investor_withdrawals')
                                             @cannot('save_investors')
-                                                <span class="text-muted small">عرض فقط</span>
+                                                <span class="text-muted small">{{ __('View Only') }}</span>
                                             @endcannot
                                         @endcannot
                                     @endcannot
                                 </div>
                             @elseif($w->status === 'processing')
-                                <a href="{{ route('investors.payout-requests.index') }}" class="btn btn-sm btn-label-info px-2" title="متابعة والمصادقة في شاشة Payout">
-                                    <i class="ti ti-send me-1"></i> مصادقة Payout
+                                <a href="{{ route('investors.payout-requests.index') }}" class="btn btn-sm btn-label-info px-2" title="{{ __('Follow up and authorize in Payout screen') }}">
+                                    <i class="ti ti-send me-1"></i> {{ __('Authorize Payout') }}
                                 </a>
                             @else
                                 <span class="text-muted small">
-                                    {{ $w->processor?->name ? 'عبر: ' . $w->processor->name : 'مكتمل' }}
+                                    {{ $w->processor?->name ? __('By:') . ' ' . $w->processor->name : __('Completed') }}
                                 </span>
                             @endif
                         </td>
@@ -309,7 +309,7 @@
         <div class="modal-content">
             <div class="modal-header border-bottom">
                 <h5 class="modal-title d-flex align-items-center text-success">
-                    <i class="ti ti-check me-2 ti-md"></i> الموافقة على طلب سحب العمولات
+                    <i class="ti ti-check me-2 ti-md"></i> {{ __('Approve Commission Withdrawal Request') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -320,7 +320,7 @@
                     <div class="alert alert-success d-flex align-items-start mb-3">
                         <i class="ti ti-info-circle me-2 mt-1"></i>
                         <div class="small">
-                            عند تأكيد الموافقة، سيتم تسجيل حركة خصم (Debit) تلقائياً في محفظة العمولات للمستثمر بمبلغ السحب، وربط الإيصال المرفوع بها وإرسال إشعار بريد إلكتروني للمستثمر.
+                            {{ __('Upon confirming approval, a debit transaction will be automatically recorded in the investor commission wallet for the withdrawal amount, linking the uploaded receipt and sending an email notification to the investor.') }}
                         </div>
                     </div>
 
@@ -330,14 +330,14 @@
                                 {{-- عمود بيانات المستثمر والطلب --}}
                                 <div class="col-md-6 border-end-md">
                                     <h6 class="fw-bold mb-2 text-primary d-flex align-items-center">
-                                        <i class="ti ti-user me-1"></i> بيانات المستثمر والطلب
+                                        <i class="ti ti-user me-1"></i> {{ __('Investor and Request Details') }}
                                     </h6>
                                     <div class="d-flex justify-content-between mb-1">
                                         <span class="text-muted small">{{ __('Investor:') }}</span>
                                         <strong id="approve_investor_name" class="small text-heading"></strong>
                                     </div>
                                     <div class="d-flex justify-content-between mb-1">
-                                        <span class="text-muted small">الاتصال:</span>
+                                        <span class="text-muted small">{{ __('Contact:') }}</span>
                                         <span id="approve_investor_contact" class="small text-muted"></span>
                                     </div>
                                     <div class="d-flex justify-content-between mb-1">
@@ -353,7 +353,7 @@
                                 {{-- عمود بيانات الحساب البنكي --}}
                                 <div class="col-md-6 ps-md-3">
                                     <h6 class="fw-bold mb-2 text-info d-flex align-items-center">
-                                        <i class="ti ti-building-bank me-1"></i> بيانات التحويل البنكي
+                                        <i class="ti ti-building-bank me-1"></i> {{ __('Bank Transfer Details') }}
                                     </h6>
                                     <div class="d-flex justify-content-between mb-1">
                                         <span class="text-muted small">{{ __('Bank:') }}</span>
@@ -367,7 +367,7 @@
                                         <span class="text-muted small d-block mb-1">{{ __('IBAN / Account Number:') }}</span>
                                         <div class="d-flex align-items-center justify-content-between bg-white rounded px-2 py-1 border">
                                             <span id="approve_iban_number" class="font-monospace small fw-bold text-dark text-break"></span>
-                                            <button type="button" class="btn btn-xs btn-label-primary ms-1 px-1 py-0" onclick="copyApproveIban()" title="نسخ الآيبان">
+                                            <button type="button" class="btn btn-xs btn-label-primary ms-1 px-1 py-0" onclick="copyApproveIban()" title="{{ __('Copy IBAN') }}">
                                                 <i class="ti ti-copy" style="font-size: 0.85rem;"></i>
                                             </button>
                                         </div>
@@ -405,20 +405,20 @@
                     {{-- حقول الصرف اليدوي فقط --}}
                     <div id="manual_method_fields" class="d-none">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">صورة / ملف إيصال التحويل <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold">{{ __('Transfer Receipt Image / File') }} <span class="text-danger">*</span></label>
                             <input type="file" name="receipt" id="approve_receipt_input" class="form-control" accept="image/jpeg,image/png,image/jpg,application/pdf">
                             <small class="text-muted">{{ __('Allowed: JPG, PNG, PDF (Max 5MB)') }}</small>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label small">{{ __('Reference / Transfer Number (Optional)') }}</label>
-                            <input type="text" name="reference_number" class="form-control" placeholder="مثال: REF-92834723">
+                            <input type="text" name="reference_number" class="form-control" placeholder="{{ __('Example: REF-92834723') }}">
                         </div>
                     </div>
 
                     <div class="mb-0">
                         <label class="form-label small">{{ __('Administrative Notes (Optional)') }}</label>
-                        <textarea name="admin_notes" class="form-control" rows="2" placeholder="أي ملاحظات تسجل على الحركة..."></textarea>
+                        <textarea name="admin_notes" class="form-control" rows="2" placeholder="{{ __('Any notes recorded on the transaction...') }}"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
@@ -439,7 +439,7 @@
         <div class="modal-content">
             <div class="modal-header border-bottom">
                 <h5 class="modal-title d-flex align-items-center text-danger">
-                    <i class="ti ti-x me-2 ti-md"></i> رفض طلب سحب العمولات
+                    <i class="ti ti-x me-2 ti-md"></i> {{ __('Reject Commission Withdrawal Request') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -450,7 +450,7 @@
                     <div class="alert alert-danger d-flex align-items-start mb-3">
                         <i class="ti ti-alert-triangle me-2 mt-1"></i>
                         <div class="small">
-                            يجب تحديد سبب الرفض بوضوح ليظهر في لوحة تحكم المستثمر ويتم إرساله له عبر البريد الإلكتروني.
+                            {{ __('Rejection reason must be clearly specified so it appears in the investor dashboard and is sent to them via email.') }}
                         </div>
                     </div>
 
@@ -461,7 +461,7 @@
                                 <strong id="reject_investor_name" class="small"></strong>
                             </div>
                             <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted small">مبلغ الطلب:</span>
+                                <span class="text-muted small">{{ __('Request Amount:') }}</span>
                                 <strong id="reject_amount" class="text-danger small"></strong>
                             </div>
                             <div class="d-flex justify-content-between">
@@ -472,21 +472,21 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">سبب الرفض <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold">{{ __('Rejection Reason') }} <span class="text-danger">*</span></label>
                         <textarea name="rejection_reason" id="rejection_reason" class="form-control" rows="3" required
-                            placeholder="اكتب سبب رفض الطلب هنا ليظهر للمستثمر..."></textarea>
+                            placeholder="{{ __('Write the rejection reason here to show to the investor...') }}"></textarea>
                     </div>
 
                     <div class="mb-0">
                         <label class="form-label small">{{ __('Internal Administrative Notes (Optional)') }}</label>
-                        <textarea name="admin_notes" class="form-control" rows="2" placeholder="ملاحظات داخلية لا تظهر للعميل..."></textarea>
+                        <textarea name="admin_notes" class="form-control" rows="2" placeholder="{{ __('Internal notes not visible to the client...') }}"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                     <button type="submit" class="btn btn-danger" id="btnConfirmReject">
                         <span class="spinner-border spinner-border-sm d-none me-1" role="status"></span>
-                        <i class="ti ti-x me-1"></i> تأكيد رفض الطلب
+                        <i class="ti ti-x me-1"></i> {{ __('Confirm Request Rejection') }}
                     </button>
                 </div>
             </form>
@@ -500,14 +500,14 @@
         <div class="modal-content">
             <div class="modal-header border-bottom">
                 <h5 class="modal-title d-flex align-items-center">
-                    <i class="ti ti-file-certificate text-primary me-2 ti-md"></i> إيصال تحويل السحب
+                    <i class="ti ti-file-certificate text-primary me-2 ti-md"></i> {{ __('Withdrawal Transfer Receipt') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center p-3" id="adminReceiptBody"></div>
             <div class="modal-footer border-top">
                 <a href="#" id="adminDownloadReceiptBtn" class="btn btn-primary" download>
-                    <i class="ti ti-download me-1"></i> تحميل
+                    <i class="ti ti-download me-1"></i> {{ __('Download') }}
                 </a>
                 <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
             </div>
@@ -518,7 +518,20 @@
 @endsection
 
 @section('page-script')
+@php
+    $commWithdrawalsTranslations = [
+        'sar' => __('SAR'),
+        'notSpecified' => __('Not specified'),
+        'transferToPayout' => __('Transfer to HyperPay Payout'),
+        'approveDisbursement' => __('Approve Disbursement & Debit Wallet'),
+        'downloadToView' => __('Please download the file to view it.'),
+        'goToPayoutScreen' => __('Go to Authorization Screen (Payout)'),
+        'approveError' => __('An error occurred while processing the request.'),
+        'rejectError' => __('An error occurred while rejecting the request.'),
+    ];
+@endphp
 <script>
+    const T = @json($commWithdrawalsTranslations);
     let approveModalInstance = null;
     let rejectModalInstance = null;
     let receiptModalInstance = null;
@@ -535,12 +548,12 @@
         document.getElementById('approve_withdrawal_id').value = id;
         document.getElementById('approve_investor_name').innerText = name || '—';
         document.getElementById('approve_investor_contact').innerText = contact || '—';
-        document.getElementById('approve_amount').innerText = parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' ر.س';
-        document.getElementById('approve_available_balance').innerText = parseFloat(available).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' ر.س';
+        document.getElementById('approve_amount').innerText = parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' ' + T.sar;
+        document.getElementById('approve_available_balance').innerText = parseFloat(available).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' ' + T.sar;
 
-        document.getElementById('approve_bank_name').innerText = bankName || 'غير محدد';
-        document.getElementById('approve_account_holder').innerText = accountHolder || name || 'غير محدد';
-        document.getElementById('approve_iban_number').innerText = iban || 'غير محدد';
+        document.getElementById('approve_bank_name').innerText = bankName || T.notSpecified;
+        document.getElementById('approve_account_holder').innerText = accountHolder || name || T.notSpecified;
+        document.getElementById('approve_iban_number').innerText = iban || T.notSpecified;
         currentApproveIban = iban || '';
 
         const notesWrapper = document.getElementById('approve_notes_wrapper');
@@ -575,7 +588,7 @@
                 btn.classList.remove('btn-success');
                 btn.classList.add('btn-primary');
             }
-            if (btnText) btnText.innerHTML = '<i class="ti ti-send me-1"></i> تحويل إلى HyperPay Payout';
+            if (btnText) btnText.innerHTML = '<i class="ti ti-send me-1"></i> ' + T.transferToPayout;
         } else {
             if (payoutAlert) payoutAlert.classList.add('d-none');
             if (manualFields) manualFields.classList.remove('d-none');
@@ -584,12 +597,12 @@
                 btn.classList.remove('btn-primary');
                 btn.classList.add('btn-success');
             }
-            if (btnText) btnText.innerHTML = '<i class="ti ti-check me-1"></i> اعتماد الصرف وخصم المحفظة';
+            if (btnText) btnText.innerHTML = '<i class="ti ti-check me-1"></i> ' + T.approveDisbursement;
         }
     }
 
     function copyApproveIban() {
-        if (!currentApproveIban || currentApproveIban === 'غير محدد') {
+        if (!currentApproveIban || currentApproveIban === T.notSpecified) {
             Swal.fire({
                 icon: 'info',
                 title: '{{ __('Notice') }}',
@@ -629,7 +642,7 @@
         document.getElementById('reject_withdrawal_id').value = id;
         if (document.getElementById('reject_investor_name')) {
             document.getElementById('reject_investor_name').innerText = name || '—';
-            document.getElementById('reject_amount').innerText = parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' ر.س';
+            document.getElementById('reject_amount').innerText = parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' ' + T.sar;
             document.getElementById('reject_bank_info').innerText = (bankName ? bankName + ' - ' : '') + (iban || '—');
         }
         document.getElementById('rejectWithdrawalForm').reset();
@@ -648,7 +661,7 @@
         } else if (ext === 'pdf') {
             body.innerHTML = `<iframe src="${url}" width="100%" height="520px" style="border: none;"></iframe>`;
         } else {
-            body.innerHTML = `<p class="py-5 text-muted">يرجى تنزيل الملف للاطلاع عليه.</p>`;
+            body.innerHTML = `<p class="py-5 text-muted">${T.downloadToView}</p>`;
         }
         receiptModalInstance.show();
     }
@@ -686,7 +699,7 @@
                         title: '{{ __('Payout request created successfully!') }}',
                         text: data.success,
                         showCancelButton: true,
-                        confirmButtonText: '<i class="ti ti-external-link me-1"></i> الانتقال لشاشة المصادقة (Payout)',
+                        confirmButtonText: '<i class="ti ti-external-link me-1"></i> ' + T.goToPayoutScreen,
                         cancelButtonText: '{{ __('Stay here and refresh page') }}',
                         customClass: {
                             confirmButton: 'btn btn-primary me-2',
@@ -714,7 +727,7 @@
                 Swal.fire({
                     icon: 'error',
                     title: '{{ __('Error!') }}',
-                    text: data.error || 'حدث خطأ أثناء معالجة الطلب.'
+                    text: data.error || T.approveError
                 });
             }
         })
@@ -768,7 +781,7 @@
                 Swal.fire({
                     icon: 'error',
                     title: '{{ __('Error!') }}',
-                    text: data.error || 'حدث خطأ أثناء رفض الطلب.'
+                    text: data.error || T.rejectError
                 });
             }
         })

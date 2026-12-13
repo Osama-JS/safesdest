@@ -182,10 +182,10 @@
                                 <div class="col-12">
                                     <div class="d-flex gap-2">
                                         <button type="button" id="previewBtn" class="btn btn-primary">
-                                            <i class="ti ti-eye me-1"></i> عرض التقرير
+                                            <i class="ti ti-eye me-1"></i> {{ __('View Report') }}
                                         </button>
                                         <button type="button" id="exportBtn" class="btn btn-success">
-                                            <i class="ti ti-file-spreadsheet me-1"></i> تصدير Excel
+                                            <i class="ti ti-file-spreadsheet me-1"></i> {{ __('Export Excel') }}
                                         </button>
                                     </div>
                                 </div>
@@ -200,7 +200,7 @@
         <!-- Report Results -->
         <div class="card d-none" id="reportResultsCard">
             <div class="card-header border-bottom d-flex justify-content-between align-items-center">
-                <h5 class="card-title m-0">نتائج التقرير</h5>
+                <h5 class="card-title m-0">{{ __('Report Results') }}</h5>
             </div>
             <div class="card-body">
                 <div class="table-responsive text-nowrap" style="overflow-x: auto; max-width: 100%;">
@@ -223,13 +223,46 @@
     @endsection
 
     @section('page-script')
+        @php
+            $statTranslations = [
+                'select_one_or_more' => __('Select one or more...'),
+                'select' => __('Select...'),
+                'apply' => __('Apply'),
+                'custom_range' => __('Custom Range'),
+                'today' => __('Today'),
+                'yesterday' => __('Yesterday'),
+                'last_7_days' => __('Last 7 Days'),
+                'last_30_days' => __('Last 30 Days'),
+                'this_month' => __('This Month'),
+                'last_month' => __('Last Month'),
+                'loading' => __('Loading...'),
+                'view_report' => __('View Report'),
+                'error_prefix' => __('An error occurred:'),
+                'server_connection_error' => __('Server connection error'),
+                'metrics_days' => __('Metrics / Days'),
+                'total' => __('Total'),
+                'activity_profitability' => __('Activity & Profitability'),
+                'number_of_shipments' => __('Number of Shipments'),
+                'active_customer' => __('Active Customer'),
+                'revenue' => __('Revenue'),
+                'carrier_cost' => __('Carrier Cost'),
+                'gross_margin' => __('Gross Margin'),
+                'margin_pct' => __('Margin %'),
+                'net_platform_commission' => __('Net Platform Commission'),
+                'cash_collection' => __('Cash & Collection'),
+                'cash_collected' => __('Cash Collected'),
+                'paid_to_carriers' => __('Paid to Carriers'),
+                'cash_gap' => __('Cash Gap'),
+            ];
+        @endphp
         <script>
+            const STAT_T = @json($statTranslations);
             window.addEventListener('load', function () {
                 $('.filter-select').each(function () {
                     const $this = $(this);
                     if (!$this.hasClass('select2-hidden-accessible')) {
                         $this.select2({
-                            placeholder: $this.attr('multiple') ? 'Select one or more...' : 'Select...',
+                            placeholder: $this.attr('multiple') ? STAT_T.select_one_or_more : STAT_T.select,
                             allowClear: true,
                             width: '100%'
                         });
@@ -241,17 +274,17 @@
                     autoUpdateInput: false,
                     locale: {
                         format: 'YYYY-MM-DD',
-                        applyLabel: 'تطبيق',
+                        applyLabel: STAT_T.apply,
                         cancelLabel: '{{ __("Cancel") }}',
-                        customRangeLabel: 'فترة مخصصة'
+                        customRangeLabel: STAT_T.custom_range
                     },
                     ranges: {
-                        'اليوم': [moment(), moment()],
-                        'الأمس': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-                        'آخر 7 أيام': [moment().subtract(6, 'days'), moment()],
-                        'آخر 30 يوم': [moment().subtract(29, 'days'), moment()],
-                        'هذا الشهر': [moment().startOf('month'), moment().endOf('month')],
-                        'الشهر السابق': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                        [STAT_T.today]: [moment(), moment()],
+                        [STAT_T.yesterday]: [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        [STAT_T.last_7_days]: [moment().subtract(6, 'days'), moment()],
+                        [STAT_T.last_30_days]: [moment().subtract(29, 'days'), moment()],
+                        [STAT_T.this_month]: [moment().startOf('month'), moment().endOf('month')],
+                        [STAT_T.last_month]: [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
                     }
                 });
 
@@ -275,24 +308,24 @@
                     }
 
                     let btn = $(this);
-                    btn.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i> جاري التحميل...');
+                    btn.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i> ' + STAT_T.loading);
 
                     $.ajax({
                         url: '{{ route("admin.reports.statistical.preview") }}',
                         type: 'POST',
                         data: form.serialize(),
                         success: function (response) {
-                            btn.prop('disabled', false).html('<i class="ti ti-eye me-1"></i> عرض التقرير');
+                            btn.prop('disabled', false).html('<i class="ti ti-eye me-1"></i> ' + STAT_T.view_report);
                             if (response.success) {
                                 renderTable(response.data);
                                 $('#reportResultsCard').removeClass('d-none');
                             } else {
-                                alert('حدث خطأ: ' + response.message);
+                                alert(STAT_T.error_prefix + ' ' + response.message);
                             }
                         },
                         error: function () {
-                            btn.prop('disabled', false).html('<i class="ti ti-eye me-1"></i> عرض التقرير');
-                            alert('خطأ في الاتصال بالخادم');
+                            btn.prop('disabled', false).html('<i class="ti ti-eye me-1"></i> ' + STAT_T.view_report);
+                            alert(STAT_T.server_connection_error);
                         }
                     });
                 });
@@ -334,13 +367,13 @@
                     let calcNetCommission = data.calc_net_commission;
 
                     // Header Row
-                    let headerRow = '<tr><th colspan="2" class="text-center bg-dark text-white sticky-col-1-2">المقاييس / الأيام</th>';
+                    let headerRow = '<tr><th colspan="2" class="text-center bg-dark text-white sticky-col-1-2">' + STAT_T.metrics_days + '</th>';
                     days.forEach(function (day) {
                         let parts = day.split('-');
                         let shortDate = parts[2] + '-' + parts[1]; // dd-mm
                         headerRow += '<th class="text-center">' + shortDate + '</th>';
                     });
-                    headerRow += '<th class="text-center fw-bold bg-primary text-white sticky-col-last">Total</th></tr>';
+                    headerRow += '<th class="text-center fw-bold bg-primary text-white sticky-col-last">' + STAT_T.total + '</th></tr>';
                     thead.append(headerRow);
 
                     let act = data.activity;
@@ -353,32 +386,32 @@
                     let rowSpanActivity = calcNetCommission ? 7 : 6;
 
                     // Row 1: Number of Shipments
-                    let tr1 = '<tr><td rowspan="' + rowSpanActivity + '" class="align-middle fw-bold text-center bg-label-primary sticky-col-1">النشاط والربحية</td>';
-                    tr1 += '<td class="fw-bold sticky-col-2">Number of Shipments</td>';
+                    let tr1 = '<tr><td rowspan="' + rowSpanActivity + '" class="align-middle fw-bold text-center bg-label-primary sticky-col-1">' + STAT_T.activity_profitability + '</td>';
+                    tr1 += '<td class="fw-bold sticky-col-2">' + STAT_T.number_of_shipments + '</td>';
                     days.forEach(day => { tr1 += '<td class="text-center">' + (act.shipments[day] || 0) + '</td>'; });
                     tr1 += '<td class="text-center fw-bold bg-label-primary sticky-col-last">' + calcTotal(act.shipments) + '</td></tr>';
                     tbody.append(tr1);
 
                     // Row 2: Active Customers
-                    let tr2 = '<tr><td class="fw-bold sticky-col-2">Active Customer</td>';
+                    let tr2 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.active_customer + '</td>';
                     days.forEach(day => { tr2 += '<td class="text-center">' + (act.active_customers[day] || 0) + '</td>'; });
                     tr2 += '<td class="text-center fw-bold bg-label-primary sticky-col-last">-</td></tr>'; // Total unique active customers across period is complex, skip or leave -
                     tbody.append(tr2);
 
                     // Row 3: Revenue
-                    let tr3 = '<tr><td class="fw-bold sticky-col-2">Revenue</td>';
+                    let tr3 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.revenue + '</td>';
                     days.forEach(day => { tr3 += '<td class="text-center">' + formatCurrency(act.revenue[day], showCurrency) + '</td>'; });
                     tr3 += '<td class="text-center fw-bold bg-label-primary sticky-col-last">' + formatCurrency(calcTotal(act.revenue), showCurrency) + '</td></tr>';
                     tbody.append(tr3);
 
                     // Row 4: Carrier Cost
-                    let tr4 = '<tr><td class="fw-bold sticky-col-2">Carrier Cost</td>';
+                    let tr4 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.carrier_cost + '</td>';
                     days.forEach(day => { tr4 += '<td class="text-center">' + formatCurrency(act.carrier_cost[day], showCurrency) + '</td>'; });
                     tr4 += '<td class="text-center fw-bold bg-label-primary sticky-col-last">' + formatCurrency(calcTotal(act.carrier_cost), showCurrency) + '</td></tr>';
                     tbody.append(tr4);
 
                     // Row 5: Gross Margin
-                    let tr5 = '<tr><td class="fw-bold sticky-col-2">Gross Margin</td>';
+                    let tr5 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.gross_margin + '</td>';
                     let totalGrossMargin = 0;
                     days.forEach(day => {
                         let margin = (act.revenue[day] || 0) - (act.carrier_cost[day] || 0);
@@ -389,7 +422,7 @@
                     tbody.append(tr5);
 
                     // Row 6: Margin %
-                    let tr6 = '<tr><td class="fw-bold sticky-col-2">Margin %</td>';
+                    let tr6 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.margin_pct + '</td>';
                     days.forEach(day => {
                         let margin = (act.revenue[day] || 0) - (act.carrier_cost[day] || 0);
                         let rev = act.revenue[day] || 0;
@@ -403,7 +436,7 @@
 
                     // Row 7 (Optional): Net Platform Commission
                     if (calcNetCommission) {
-                        let tr7 = '<tr><td class="fw-bold text-success sticky-col-2">Net Platform Commission</td>';
+                        let tr7 = '<tr><td class="fw-bold text-success sticky-col-2">' + STAT_T.net_platform_commission + '</td>';
                         days.forEach(day => { tr7 += '<td class="text-center text-success">' + formatCurrency(act.net_commission[day], showCurrency) + '</td>'; });
                         tr7 += '<td class="text-center fw-bold bg-label-success sticky-col-last">' + formatCurrency(calcTotal(act.net_commission), showCurrency) + '</td></tr>';
                         tbody.append(tr7);
@@ -411,20 +444,20 @@
 
                     // Cash Section
                     // Row 1: Cash Collected
-                    let trC1 = '<tr><td rowspan="3" class="align-middle fw-bold text-center bg-label-info sticky-col-1">النقدية والتحصيل</td>';
-                    trC1 += '<td class="fw-bold sticky-col-2">Cash Collected</td>';
+                    let trC1 = '<tr><td rowspan="3" class="align-middle fw-bold text-center bg-label-info sticky-col-1">' + STAT_T.cash_collection + '</td>';
+                    trC1 += '<td class="fw-bold sticky-col-2">' + STAT_T.cash_collected + '</td>';
                     days.forEach(day => { trC1 += '<td class="text-center">' + formatCurrency(cash.collected[day], showCurrency) + '</td>'; });
                     trC1 += '<td class="text-center fw-bold bg-label-info sticky-col-last">' + formatCurrency(calcTotal(cash.collected), showCurrency) + '</td></tr>';
                     tbody.append(trC1);
 
                     // Row 2: Paid to Carriers
-                    let trC2 = '<tr><td class="fw-bold sticky-col-2">Paid to Carriers</td>';
+                    let trC2 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.paid_to_carriers + '</td>';
                     days.forEach(day => { trC2 += '<td class="text-center">' + formatCurrency(cash.paid_to_carriers[day], showCurrency) + '</td>'; });
                     trC2 += '<td class="text-center fw-bold bg-label-info sticky-col-last">' + formatCurrency(calcTotal(cash.paid_to_carriers), showCurrency) + '</td></tr>';
                     tbody.append(trC2);
 
                     // Row 3: Cash Gap
-                    let trC3 = '<tr><td class="fw-bold sticky-col-2">Cash Gap</td>';
+                    let trC3 = '<tr><td class="fw-bold sticky-col-2">' + STAT_T.cash_gap + '</td>';
                     let totalCashGap = 0;
                     days.forEach(day => {
                         let gap = (cash.collected[day] || 0) - (cash.paid_to_carriers[day] || 0);

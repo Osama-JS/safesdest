@@ -30,10 +30,10 @@
             <i class="ti ti-file-spreadsheet me-1"></i> {{ __('Export Excel') }}
         </a>
         <a href="{{ route('investor.commission-withdrawals') }}" class="btn btn-label-secondary shadow-sm">
-            <i class="ti ti-history me-1"></i> طلبات السحب
+            <i class="ti ti-history me-1"></i> {{ __('Withdrawal Requests') }}
         </a>
         <button type="button" class="btn btn-warning shadow-sm text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#withdrawCommissionModal">
-            <i class="ti ti-cash-banknote me-1"></i> طلب سحب العمولة
+            <i class="ti ti-cash-banknote me-1"></i> {{ __('Request Commission Withdrawal') }}
         </button>
         @if(($personalWallet?->withdrawable_balance ?? 0) > 0)
         <button type="button" class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#reinvestProfitsModal">
@@ -142,7 +142,7 @@
                         @endif
                     </p>
                     <button type="button" class="btn btn-xs btn-label-success w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#withdrawCommissionModal">
-                        <i class="ti ti-cash-banknote me-1"></i> طلب سحب العمولة
+                        <i class="ti ti-cash-banknote me-1"></i> {{ __('Request Commission Withdrawal') }}
                     </button>
                 </div>
             </div>
@@ -447,7 +447,7 @@
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title d-flex align-items-center">
                         <i class="ti ti-cash-banknote text-warning me-2 ti-md"></i>
-                        طلب سحب من محفظة العمولات
+                        {{ __('Commission Wallet Withdrawal Request') }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -458,12 +458,12 @@
                             <div class="alert alert-warning d-flex align-items-start mb-4">
                                 <i class="ti ti-alert-triangle me-2 mt-1"></i>
                                 <div class="small">
-                                    <strong>لا يوجد رصيد متاح للسحب حالياً (0.00 ر.س).</strong>
+                                    <strong>{{ __('No withdrawable balance currently available (0.00 SAR).') }}</strong>
                                     <p class="mb-0 mt-1">
                                         @if($contract && $contract->contract_type === 'task_investment')
-                                            تصبح عمولات المهام متاحة للسحب بعد سداد العميل واسترداد رأس مال المهام الممولة إلى محفظة الاستثمار.
+                                            {{ __('Task commissions become withdrawable after customer payment and return of capital to the investment wallet.') }}
                                         @else
-                                            يجب توفر أرباح أو عمولات مسجلة في محفظتك لتتمكن من تقديم طلب السحب.
+                                            {{ __('Profits or commissions must be recorded in your wallet to submit a withdrawal request.') }}
                                         @endif
                                     </p>
                                 </div>
@@ -472,14 +472,14 @@
                             <div class="alert alert-warning d-flex align-items-start mb-4">
                                 <i class="ti ti-info-circle me-2 mt-1"></i>
                                 <div class="small">
-                                    <strong>تنبيه هام:</strong>
-                                    <p class="mb-0 mt-1">يتم تقديم الطلب للإدارة لمراجعته وإتمام التحويل لحسابك البنكي، وتوثيق إيصال السداد وخصمه من محفظة العمولات فور الاعتماد.</p>
+                                    <strong>{{ __('Important Notice:') }}</strong>
+                                    <p class="mb-0 mt-1">{{ __('The request is submitted to administration for review and transfer to your bank account, documenting the payment receipt and deducting it from your commission wallet upon approval.') }}</p>
                                 </div>
                             </div>
                         @endif
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">المبلغ المطلوب سحبه (ر.س) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold">{{ __('Requested Withdrawal Amount (SAR)') }} <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="number" name="amount" id="withdraw_amount" class="form-control"
                                     step="0.01" min="1"
@@ -489,33 +489,33 @@
                                     required>
                                 <button type="button" class="btn btn-label-secondary" id="withdrawMaxBtn" {{ $availWithdrawable <= 0 ? 'disabled' : '' }}>{{ __('Maximum') }}</button>
                             </div>
-                            <small class="text-muted">الرصيد المتاح للسحب حالياً: <strong class="{{ $availWithdrawable > 0 ? 'text-success' : 'text-danger' }}">{{ number_format($availWithdrawable, 2) }} ر.س</strong></small>
+                            <small class="text-muted">{{ __('Current Withdrawable Balance:') }} <strong class="{{ $availWithdrawable > 0 ? 'text-success' : 'text-danger' }}">{{ number_format($availWithdrawable, 2) }} {{ __('SAR') }}</strong></small>
                         </div>
 
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label small">اسم البنك</label>
-                                <input type="text" name="bank_name" class="form-control" value="{{ $investor->bank_name }}" placeholder="مثال: مصرف الراجحي" {{ $availWithdrawable <= 0 ? 'disabled' : '' }}>
+                                <label class="form-label small">{{ __('Bank Name') }}</label>
+                                <input type="text" name="bank_name" class="form-control" value="{{ $investor->bank_name }}" placeholder="{{ __('Example: Al Rajhi Bank') }}" {{ $availWithdrawable <= 0 ? 'disabled' : '' }}>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small">اسم المستفيد</label>
-                                <input type="text" name="account_holder" class="form-control" value="{{ $investor->name }}" placeholder="الاسم ثلاثي">
+                                <label class="form-label small">{{ __('Beneficiary Name') }}</label>
+                                <input type="text" name="account_holder" class="form-control" value="{{ $investor->name }}" placeholder="{{ __('Full name') }}">
                             </div>
                             <div class="col-md-12">
-                                <label class="form-label small">رقم الآيبان (IBAN) أو الحساب</label>
+                                <label class="form-label small">{{ __('IBAN or Account Number') }}</label>
                                 <input type="text" name="iban_number" class="form-control font-monospace" value="{{ $investor->iban_number ?: $investor->account_number }}" placeholder="SA0000000000000000000000" {{ $availWithdrawable <= 0 ? 'disabled' : '' }}>
                             </div>
                         </div>
 
                         <div class="mb-0">
-                            <label class="form-label small">ملاحظات للمسؤول (اختياري)</label>
-                            <textarea name="investor_notes" class="form-control" rows="2" placeholder="أي تفاصيل أو تعليمات إضافية بخصوص السحب..." {{ $availWithdrawable <= 0 ? 'disabled' : '' }}></textarea>
+                            <label class="form-label small">{{ __('Notes for Administrator (Optional)') }}</label>
+                            <textarea name="investor_notes" class="form-control" rows="2" placeholder="{{ __('Any additional details or instructions regarding the withdrawal...') }}" {{ $availWithdrawable <= 0 ? 'disabled' : '' }}></textarea>
                         </div>
                     </div>
                     <div class="modal-footer border-top">
                         <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
                         <button type="submit" class="btn btn-warning text-dark fw-bold" {{ $availWithdrawable <= 0 ? 'disabled' : '' }}>
-                            <i class="ti ti-send me-1"></i> تقديم طلب السحب
+                            <i class="ti ti-send me-1"></i> {{ __('Submit Withdrawal Request') }}
                         </button>
                     </div>
                 </form>

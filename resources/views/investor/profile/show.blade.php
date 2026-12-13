@@ -140,14 +140,14 @@
                                             <div class="input-group input-group-merge">
                                                 <span class="input-group-text"><i class="ti ti-world"></i></span>
                                                 <select name="phone_code" class="form-select @error('phone_code') is-invalid @enderror">
-                                                    <option value="+966" {{ old('phone_code', $investor->phone_code) === '+966' ? 'selected' : '' }}>السعودية (+966)</option>
-                                                    <option value="+971" {{ old('phone_code', $investor->phone_code) === '+971' ? 'selected' : '' }}>الإمارات (+971)</option>
-                                                    <option value="+965" {{ old('phone_code', $investor->phone_code) === '+965' ? 'selected' : '' }}>الكويت (+965)</option>
-                                                    <option value="+974" {{ old('phone_code', $investor->phone_code) === '+974' ? 'selected' : '' }}>قطر (+974)</option>
-                                                    <option value="+973" {{ old('phone_code', $investor->phone_code) === '+973' ? 'selected' : '' }}>البحرين (+973)</option>
-                                                    <option value="+968" {{ old('phone_code', $investor->phone_code) === '+968' ? 'selected' : '' }}>عمان (+968)</option>
-                                                    <option value="+962" {{ old('phone_code', $investor->phone_code) === '+962' ? 'selected' : '' }}>الأردن (+962)</option>
-                                                    <option value="+20"  {{ old('phone_code', $investor->phone_code) === '+20' ? 'selected' : '' }}>مصر (+20)</option>
+                                                    <option value="+966" {{ old('phone_code', $investor->phone_code) === '+966' ? 'selected' : '' }}>{{ __('Saudi Arabia') }} (+966)</option>
+                                                    <option value="+971" {{ old('phone_code', $investor->phone_code) === '+971' ? 'selected' : '' }}>{{ __('United Arab Emirates') }} (+971)</option>
+                                                    <option value="+965" {{ old('phone_code', $investor->phone_code) === '+965' ? 'selected' : '' }}>{{ __('Kuwait') }} (+965)</option>
+                                                    <option value="+974" {{ old('phone_code', $investor->phone_code) === '+974' ? 'selected' : '' }}>{{ __('Qatar') }} (+974)</option>
+                                                    <option value="+973" {{ old('phone_code', $investor->phone_code) === '+973' ? 'selected' : '' }}>{{ __('Bahrain') }} (+973)</option>
+                                                    <option value="+968" {{ old('phone_code', $investor->phone_code) === '+968' ? 'selected' : '' }}>{{ __('Oman') }} (+968)</option>
+                                                    <option value="+962" {{ old('phone_code', $investor->phone_code) === '+962' ? 'selected' : '' }}>{{ __('Jordan') }} (+962)</option>
+                                                    <option value="+20"  {{ old('phone_code', $investor->phone_code) === '+20' ? 'selected' : '' }}>{{ __('Egypt') }} (+20)</option>
                                                 </select>
                                             </div>
                                             @error('phone_code')<div class="text-danger small mt-1">{{ $message }}</div>@enderror

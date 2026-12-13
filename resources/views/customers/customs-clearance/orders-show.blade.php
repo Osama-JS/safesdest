@@ -796,9 +796,9 @@
                                         <div class="fw-bold text-success fs-5">
                                             @if ($data->total_price != 0)
                                                 {{ number_format($data->total_price - $data->commission, 2) }}
-                                                <small>SAR</small>
+                                                <small>{{ __('SAR') }}</small>
                                             @else
-                                                <span class="text-muted">Not specified</span>
+                                                <span class="text-muted">{{ __('Not specified') }}</span>
                                             @endif
                                         </div>
                                     </div>

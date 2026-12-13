@@ -24,7 +24,7 @@
                     </td>
                     <td>
                         <span class="fw-bold text-success fs-6">{{ number_format($payout->amount, 2) }}</span>
-                        <small class="text-dark fw-bold">ر.س</small>
+                        <small class="text-dark fw-bold">{{ __('SAR') }}</small>
                     </td>
                     <td>
                         <div class="d-flex flex-column small">

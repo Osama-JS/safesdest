@@ -512,12 +512,12 @@
                         <i class="tf-icons ti ti-clipboard-check me-2 fs-3 text-white bg-primary rounded p-1"></i>
                         {{ __('Available Customs Clearance Advertisements') }}
                     </h5>
-                    <p class="text-muted mb-0">Browse and submit offers for delivery Customs Clearance tasks </p>
+                    <p class="text-muted mb-0">{{ __('Browse and submit offers for delivery Customs Clearance tasks') }}</p>
                 </div>
                 <div class="d-flex gap-2">
                     <button class="btn btn-outline-secondary" id="refresh-ads">
                         <i class="ti ti-refresh me-1"></i>
-                        Refresh
+                        {{ __('Refresh') }}
                     </button>
 
                 </div>
@@ -538,7 +538,7 @@
                         </span>
                     </div>
                     <h5 class="mb-1" id="total-ads">0</h5>
-                    <small class="text-muted">Available Customs Clearance Ads</small>
+                    <small class="text-muted">{{ __('Available Customs Clearance Ads') }}</small>
                 </div>
             </div>
         </div>
@@ -551,7 +551,7 @@
                         </span>
                     </div>
                     <h5 class="mb-1" id="my-offers">0</h5>
-                    <small class="text-muted">My Offers</small>
+                    <small class="text-muted">{{ __('My Offers') }}</small>
                 </div>
             </div>
         </div>
@@ -564,7 +564,7 @@
                         </span>
                     </div>
                     <h5 class="mb-1" id="avg-price">0</h5>
-                    <small class="text-muted">Avg Price (SAR)</small>
+                    <small class="text-muted">{{ __('Avg Price (SAR)') }}</small>
                 </div>
             </div>
         </div>
@@ -575,9 +575,9 @@
     <div class="card mt-3" id="loading-card" style="display: none;">
         <div class="card-body text-center py-5">
             <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">{{ __('Loading...') }}</span>
             </div>
-            <p class="mt-3 text-muted">Loading advertisements...</p>
+            <p class="mt-3 text-muted">{{ __('Loading advertisements...') }}</p>
         </div>
     </div>
 
@@ -590,10 +590,9 @@
         <!-- Empty State -->
         <div id="empty-state" class="empty-state" style="display: none;">
             <i class="ti ti-speakerphone-off"></i>
-            <h5>No Advertisements Available</h5>
-            <p>There are currently no task advertisements matching your vehicle size available for your area.</p>
-            <small class="text-muted">Only ads for {{ auth()->user()->vehicleSize->name ?? 'your vehicle size' }} are
-                shown</small>
+            <h5>{{ __('No Advertisements Available') }}</h5>
+            <p>{{ __('There are currently no task advertisements matching your vehicle size available for your area.') }}</p>
+            <small class="text-muted">{{ __('Only ads for :size are shown', ['size' => auth()->user()->vehicleSize->name ?? __('your vehicle size')]) }}</small>
         </div>
 
         <!-- Pagination -->

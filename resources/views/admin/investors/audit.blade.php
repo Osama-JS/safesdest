@@ -2152,7 +2152,7 @@
         if (item.all_histories && item.all_histories.length > 0) {
             html += '<div class="p-3 border rounded bg-white" style="max-height: 250px; overflow-y: auto;">';
             item.all_histories.forEach(function(h) {
-                const uName = h.user ? h.user.name : 'نظام / غير محدد';
+                const uName = h.user ? h.user.name : '{{ __("System / Unspecified") }}';
                 const isPricing = (h.description || '').toLowerCase().includes('pricing') || (h.description || '').toLowerCase().includes('price') || (h.description || '').includes('سعر');
 
                 html += '<div class="timeline-audit-item">';

@@ -155,10 +155,10 @@
 
     @php
         $categoryNames = [
-            'financial' => ['title' => 'الأحداث والعمليات المالية والمحافظ', 'icon' => 'ti-wallet', 'color' => 'warning', 'desc' => 'طلبات سحب الرصيد، مصادقات دفعات الـ Payout، وتحديثات التحويل البنكي'],
-            'tasks'     => ['title' => 'أحداث المهام والرحلات والعروض', 'icon' => 'ti-package', 'color' => 'primary', 'desc' => 'إنشاء المهام، طلبات الإلغاء العاجلة، تحديث الحالات، وعروض الأسعار'],
-            'users'     => ['title' => 'أحداث المستخدمين والشركاء', 'icon' => 'ti-users', 'color' => 'info', 'desc' => 'تسجيل السائقين، تسجيل العملاء، وإنشاء فرق العمل'],
-            'system'    => ['title' => 'أحداث النظام والمستندات', 'icon' => 'ti-settings', 'color' => 'secondary', 'desc' => 'تنبيهات النظام العامة وإشعارات المستندات الإدارية'],
+            'financial' => ['title' => __('Financial Events, Operations & Wallets'), 'icon' => 'ti-wallet', 'color' => 'warning', 'desc' => __('Balance withdrawal requests, Payout batch approvals, and bank transfer updates')],
+            'tasks'     => ['title' => __('Tasks, Trips & Offers Events'), 'icon' => 'ti-package', 'color' => 'primary', 'desc' => __('Task creation, urgent cancellation requests, status updates, and price offers')],
+            'users'     => ['title' => __('Users & Partners Events'), 'icon' => 'ti-users', 'color' => 'info', 'desc' => __('Driver registration, customer registration, and team creation')],
+            'system'    => ['title' => __('System & Documents Events'), 'icon' => 'ti-settings', 'color' => 'secondary', 'desc' => __('General system alerts and administrative document notifications')],
         ];
     @endphp
 

@@ -219,15 +219,15 @@
                                             <div class="input-group mb-2">
                                                 <div class="form-control p-0" id="point-geocoder">
                                                 </div>
-                                                <button type="button" title="تحليل رابط موقع" id="point-toggle-link-input"
+                                                <button type="button" title="{{ __('Parse location link') }}" id="point-toggle-link-input"
                                                     class="input-group-text bg-white">
                                                     <i class="fas fa-link text-secondary"></i>
                                                 </button>
-                                                <button type="button" title="إدخال يدوي" id="point-manual-btn"
+                                                <button type="button" title="{{ __('Manual entry') }}" id="point-manual-btn"
                                                     class="input-group-text bg-white">
                                                     <i class="fas fa-globe text-secondary"></i>
                                                 </button>
-                                                <button type="button" title="موقعي الحالي" id="point-getCurrentLocation"
+                                                <button type="button" title="{{ __('My current location') }}" id="point-getCurrentLocation"
                                                     class="input-group-text bg-white">
                                                     <i class="fas fa-location-crosshairs text-secondary"></i>
                                                 </button>
@@ -235,9 +235,9 @@
                                             <div id="point-link-input-wrapper" class="mt-2" style="display: none;">
                                                 <div class="input-group">
                                                     <input type="text" id="point-map-link" class="form-control"
-                                                        placeholder="ألصق رابط الموقع هنا" />
+                                                        placeholder="{{ __('Paste location link here') }}" />
                                                     <button type="button" id="point-parse-link" class="btn btn-secondary">
-                                                        تحليل الرابط
+                                                        {{ __('Parse Link') }}
                                                     </button>
                                                 </div>
                                             </div>
@@ -249,12 +249,12 @@
                                                     <div class="col">
                                                         <input type="number" name="longitude" step="any"
                                                             id="point-longitude" class="form-control"
-                                                            placeholder="(Longitude)">
+                                                            placeholder="{{ __('(Longitude)') }}">
                                                     </div>
                                                     <div class="col">
                                                         <input type="number" name="latitude" step="any"
                                                             id="point-latitude" class="form-control"
-                                                            placeholder="(Latitude)">
+                                                            placeholder="{{ __('(Latitude)') }}">
                                                     </div>
 
                                                 </div>
@@ -276,7 +276,7 @@
                                         </div>
                                         <div class="border rounded p-3">
                                             <div class="divider text-start">
-                                                <div class="divider-text"><strong>Optional data</strong></div>
+                                                <div class="divider-text"><strong>{{ __('Optional data') }}</strong></div>
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label" for="point-customer">

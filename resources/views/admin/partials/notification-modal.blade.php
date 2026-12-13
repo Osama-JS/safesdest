@@ -5,7 +5,7 @@
             <div class="modal-header ">
                 <h5 class="modal-title" id="sendNotificationModalLabel">
                     <i class="ti ti-bell me-2"></i>
-                    إرسال إشعار
+                    {{ __('Send Notification') }}
                 </h5>
                 <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -19,7 +19,7 @@
                     <div class="mb-3">
                         <label for="notification_recipient" class="form-label fw-bold">
                             <i class="ti ti-user me-1"></i>
-                            المستلم
+                            {{ __('Recipient') }}
                         </label>
                         <input type="text" class="form-control" id="notification_recipient" readonly>
                     </div>
@@ -27,42 +27,42 @@
                     <div class="mb-3">
                         <label for="notification_title" class="form-label fw-bold">
                             <i class="ti ti-heading me-1"></i>
-                            عنوان الإشعار <span class="text-danger">*</span>
+                            {{ __('Notification Title') }} <span class="text-danger">*</span>
                         </label>
                         <input type="text" class="form-control" id="notification_title"
                                name="title" required maxlength="255"
-                               placeholder="أدخل عنوان الإشعار">
+                               placeholder="{{ __('Enter notification title') }}">
                         <div class="invalid-feedback">
-                            يرجى إدخال عنوان الإشعار
+                            {{ __('Please enter notification title') }}
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="notification_body" class="form-label fw-bold">
                             <i class="ti ti-align-left me-1"></i>
-                            محتوى الإشعار <span class="text-danger">*</span>
+                            {{ __('Notification Content') }} <span class="text-danger">*</span>
                         </label>
                         <textarea class="form-control" id="notification_body"
                                   name="body" rows="4" required maxlength="500"
-                                  placeholder="أدخل محتوى الإشعار"></textarea>
+                                  placeholder="{{ __('Enter notification content') }}"></textarea>
                         <small class="text-muted">
-                            <span id="char_count">0</span> / 500 حرف
+                            <span id="char_count">0</span> / 500 {{ __('characters') }}
                         </small>
                         <div class="invalid-feedback">
-                            يرجى إدخال محتوى الإشعار
+                            {{ __('Please enter notification content') }}
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="notification_type" class="form-label fw-bold">
                             <i class="ti ti-tag me-1"></i>
-                            نوع الإشعار
+                            {{ __('Notification Type') }}
                         </label>
                         <select class="form-select" id="notification_type" name="type">
-                            <option value="admin_message">رسالة إدارية</option>
-                            <option value="important">مهم</option>
-                            <option value="reminder">تذكير</option>
-                            <option value="warning">تحذير</option>
+                            <option value="admin_message">{{ __('Admin Message') }}</option>
+                            <option value="important">{{ __('Important') }}</option>
+                            <option value="reminder">{{ __('Reminder') }}</option>
+                            <option value="warning">{{ __('Warning') }}</option>
                         </select>
                     </div>
                 </form>
@@ -70,13 +70,13 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                     <i class="ti ti-x me-1"></i>
-                    إلغاء
+                    {{ __('Cancel') }}
                 </button>
                 <button type="button" class="btn btn-primary" id="sendNotificationBtn" onclick="sendNotification()">
                     <i class="ti ti-send me-1"></i>
-                    <span id="btnText">إرسال الإشعار</span>
+                    <span id="btnText">{{ __('Send Notification') }}</span>
                     <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status">
-                        <span class="visually-hidden">جاري الإرسال...</span>
+                        <span class="visually-hidden">{{ __('Sending...') }}</span>
                     </span>
                 </button>
             </div>
@@ -84,7 +84,17 @@
     </div>
 </div>
 
+@php
+    $notifModalTranslations = [
+        'not_specified' => __('Not specified'),
+        'message_to' => __('Message to'),
+        'sent_success' => __('Notification sent successfully'),
+        'send_error' => __('An error occurred while sending the notification'),
+        'send_error_retry' => __('An error occurred while sending the notification. Please try again.'),
+    ];
+@endphp
 <script>
+const NOTIF_MODAL_T = @json($notifModalTranslations);
 /**
  * فتح نافذة إرسال الإشعار
  * @param {number} targetId - معرف الهدف (سائق، عميل، مهمة)
@@ -101,11 +111,11 @@ window.openNotificationModal = function(targetId, targetType, targetName = '', e
     document.getElementById('notification_endpoint').value = endpoint;
 
     // تعيين اسم المستلم
-    document.getElementById('notification_recipient').value = targetName || 'غير محدد';
+    document.getElementById('notification_recipient').value = targetName || NOTIF_MODAL_T.not_specified;
 
     // تعيين عنوان افتراضي
     if (targetName) {
-        document.getElementById('notification_title').value = 'رسالة إلى ' + targetName;
+        document.getElementById('notification_title').value = NOTIF_MODAL_T.message_to + ' ' + targetName;
     } else {
         document.getElementById('notification_title').value = '';
     }
@@ -196,14 +206,14 @@ window.sendNotification = function() {
             }
 
             // عرض رسالة نجاح
-            showNotificationAlert('success', data.message || 'تم إرسال الإشعار بنجاح');
+            showNotificationAlert('success', data.message || NOTIF_MODAL_T.sent_success);
 
             // إعادة تعيين النموذج
             form.reset();
             form.classList.remove('was-validated');
         } else {
             // عرض رسالة خطأ
-            showNotificationAlert('error', data.message || 'حدث خطأ أثناء إرسال الإشعار');
+            showNotificationAlert('error', data.message || NOTIF_MODAL_T.send_error);
         }
     })
     .catch(error => {
@@ -215,7 +225,7 @@ window.sendNotification = function() {
         btnSpinner.classList.add('d-none');
 
         // عرض رسالة خطأ
-        showNotificationAlert('error', 'حدث خطأ أثناء إرسال الإشعار. يرجى المحاولة مرة أخرى.');
+        showNotificationAlert('error', NOTIF_MODAL_T.send_error_retry);
     });
 }
 

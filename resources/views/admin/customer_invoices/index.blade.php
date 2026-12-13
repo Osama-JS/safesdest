@@ -142,7 +142,7 @@
                         </h6>
                         <div class="text-dark small mt-1">
                             {{ __('There are') }} <strong class="text-danger fs-6" id="alertOverdueCount">{{ $stats['overdue_count'] }}</strong> {{ __('invoices past their maturity date with a total overdue balance of') }}
-                            <strong class="text-danger fs-6" id="alertOverdueAmount">{{ number_format($stats['overdue_amount'], 2) }} ر.س</strong>.
+                            <strong class="text-danger fs-6" id="alertOverdueAmount">{{ number_format($stats['overdue_amount'], 2) }} {{ __('SAR') }}</strong>.
                         </div>
                     </div>
                 </div>
@@ -165,7 +165,7 @@
                         </h6>
                         <div class="text-dark small mt-1">
                             {{ __('There are') }} <strong class="text-warning-emphasis fs-6" id="alertExpiringCount">{{ $stats['expiring_soon_count'] }}</strong> {{ __('invoices approaching their maturity date within the next 7 days, amounting to') }}
-                            <strong class="text-warning-emphasis fs-6" id="alertExpiringAmount">{{ number_format($stats['expiring_soon_amount'], 2) }} ر.س</strong>.
+                            <strong class="text-warning-emphasis fs-6" id="alertExpiringAmount">{{ number_format($stats['expiring_soon_amount'], 2) }} {{ __('SAR') }}</strong>.
                         </div>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
                         </h6>
                         <div class="text-dark small mt-1">
                             {{ __('There are') }} <strong class="text-info fs-6" id="alertDueTodayCount">{{ $stats['due_today_count'] }}</strong> {{ __('invoices due today with total amount of') }}
-                            <strong class="text-info fs-6" id="alertDueTodayAmount">{{ number_format($stats['due_today_amount'], 2) }} ر.س</strong>.
+                            <strong class="text-info fs-6" id="alertDueTodayAmount">{{ number_format($stats['due_today_amount'], 2) }} {{ __('SAR') }}</strong>.
                         </div>
                     </div>
                 </div>
@@ -211,7 +211,7 @@
                         <div>
                             <span class="text-muted d-block small mb-1">{{ __('Total Invoiced') }}</span>
                             <h5 class="mb-1 text-primary fw-bold" id="statTotalAmount">
-                                {{ number_format($stats['total_amount'], 2) }} <small class="fs-tiny">ر.س</small>
+                                {{ number_format($stats['total_amount'], 2) }} <small class="fs-tiny">{{ __('SAR') }}</small>
                             </h5>
                             <small class="text-muted">
                                 <span class="badge bg-label-primary font-monospace" id="statTotalCount">{{ $stats['total_count'] }}</span> {{ __('Invoices') }}
@@ -235,7 +235,7 @@
                                 <i class="ti ti-alert-triangle me-1"></i> {{ __('Overdue Invoices') }}
                             </span>
                             <h5 class="mb-1 text-danger fw-bold" id="statOverdueAmount">
-                                {{ number_format($stats['overdue_amount'], 2) }} <small class="fs-tiny">ر.س</small>
+                                {{ number_format($stats['overdue_amount'], 2) }} <small class="fs-tiny">{{ __('SAR') }}</small>
                             </h5>
                             <small class="text-muted">
                                 <span class="badge bg-label-danger font-monospace" id="statOverdueCount">{{ $stats['overdue_count'] }}</span> {{ __('Past due date') }}
@@ -259,7 +259,7 @@
                                 <i class="ti ti-hourglass-empty me-1"></i> {{ __('Expiring Soon') }}
                             </span>
                             <h5 class="mb-1 text-warning-emphasis fw-bold" id="statExpiringSoonAmount">
-                                {{ number_format($stats['expiring_soon_amount'], 2) }} <small class="fs-tiny">ر.س</small>
+                                {{ number_format($stats['expiring_soon_amount'], 2) }} <small class="fs-tiny">{{ __('SAR') }}</small>
                             </h5>
                             <small class="text-muted">
                                 <span class="badge bg-label-warning font-monospace" id="statExpiringSoonCount">{{ $stats['expiring_soon_count'] }}</span> {{ __('Due in 7 days') }}
@@ -283,7 +283,7 @@
                                 <i class="ti ti-wallet me-1"></i> {{ __('Remaining Amounts') }}
                             </span>
                             <h5 class="mb-1 text-info fw-bold" id="statRemainingAmount">
-                                {{ number_format($stats['remaining_amount'] ?? $stats['total_remaining'] ?? 0, 2) }} <small class="fs-tiny">ر.س</small>
+                                {{ number_format($stats['remaining_amount'] ?? $stats['total_remaining'] ?? 0, 2) }} <small class="fs-tiny">{{ __('SAR') }}</small>
                             </h5>
                             <small class="text-muted">
                                 <span class="badge bg-label-info font-monospace" id="statRemainingCount">{{ $stats['remaining_count'] ?? 0 }}</span> {{ __('Unpaid balance') }}
@@ -307,7 +307,7 @@
                                 <i class="ti ti-check me-1"></i> {{ __('Paid & Closed') }}
                             </span>
                             <h5 class="mb-1 text-success fw-bold" id="statTotalPaid">
-                                {{ number_format($stats['total_paid'], 2) }} <small class="fs-tiny">ر.س</small>
+                                {{ number_format($stats['total_paid'], 2) }} <small class="fs-tiny">{{ __('SAR') }}</small>
                             </h5>
                             <small class="text-muted">
                                 <span class="badge bg-label-success font-monospace" id="statPaidCount">{{ $stats['paid_approved_count'] }}</span> {{ __('Fully settled') }}
@@ -513,19 +513,19 @@
                         <div class="col-md-4 col-4">
                             <div class="p-3 border rounded text-center bg-light">
                                 <small class="text-muted d-block mb-1">{{ __('Total Amount') }}</small>
-                                <span class="fw-bold text-dark fs-5" id="viewInvoiceTotal">0.00</span> <small>ر.س</small>
+                                <span class="fw-bold text-dark fs-5" id="viewInvoiceTotal">0.00</span> <small>{{ __('SAR') }}</small>
                             </div>
                         </div>
                         <div class="col-md-4 col-4">
                             <div class="p-3 border rounded text-center bg-light">
                                 <small class="text-muted d-block mb-1">{{ __('Paid Amount') }}</small>
-                                <span class="fw-bold text-success fs-5" id="viewInvoicePaid">0.00</span> <small>ر.س</small>
+                                <span class="fw-bold text-success fs-5" id="viewInvoicePaid">0.00</span> <small>{{ __('SAR') }}</small>
                             </div>
                         </div>
                         <div class="col-md-4 col-4">
                             <div class="p-3 border rounded text-center bg-light">
                                 <small class="text-muted d-block mb-1">{{ __('Remaining Amount') }}</small>
-                                <span class="fw-bold text-danger fs-5" id="viewInvoiceRemaining">0.00</span> <small>ر.س</small>
+                                <span class="fw-bold text-danger fs-5" id="viewInvoiceRemaining">0.00</span> <small>{{ __('SAR') }}</small>
                             </div>
                         </div>
                     </div>

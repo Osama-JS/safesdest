@@ -227,7 +227,7 @@
                             <span class="fw-semibold">{{ __('Selected Transactions') }}:</span>
                             <span class="badge bg-primary ms-2" id="selected-count">0</span>
                             <span class="fw-semibold ms-3">{{ __('Total Amount') }}:</span>
-                            <span class="badge bg-success ms-2" id="selected-total">0.00 SAR</span>
+                            <span class="badge bg-success ms-2" id="selected-total">0.00 {{ __('SAR') }}</span>
                         </div>
                     </div>
                     <div class="col-md-6 text-end">
@@ -341,7 +341,7 @@
                                         <div class="col-md-6">
                                             <small class="text-muted">
                                                 <i class="ti ti-info-circle me-1"></i>{{ __('Maximum amount') }}:
-                                                <span class="fw-bold text-primary" id="maxAmountDisplay">0.00 SAR</span>
+                                                <span class="fw-bold text-primary" id="maxAmountDisplay">0.00 {{ __('SAR') }}</span>
                                             </small>
                                         </div>
                                         <div class="col-md-6 text-end">
@@ -370,14 +370,14 @@
                                                 <div class="d-flex flex-column">
                                                     <span class="text-muted small">{{ __('Original Total') }}</span>
                                                     <span class="fw-bold text-info fs-5" id="modal-original-total">0.00
-                                                        SAR</span>
+                                                        {{ __('SAR') }}</span>
                                                 </div>
                                             </div>
                                             <div class="col-md-4">
                                                 <div class="d-flex flex-column">
                                                     <span class="text-muted small">{{ __('Payment Total') }}</span>
                                                     <span class="fw-bold text-success fs-5" id="modal-payment-total">0.00
-                                                        SAR</span>
+                                                        {{ __('SAR') }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -459,7 +459,7 @@
                                         </label>
                                         <input type="text" name="beneficiary_name" id="driver_beneficiary_name_input" class="form-control"
                                             value="{{ \App\Services\HyperPayPayoutService::formatBeneficiaryName($data->driver->beneficiary_name ?? '') }}"
-                                            placeholder="e.g. Amal Salman Al Faifi">
+                                            placeholder="{{ __('e.g. Amal Salman Al Faifi') }}">
                                         <small class="text-muted d-block mt-1">{{ __('يجب أن يكون بالإنجليزية كما هو مسجل لدى البنك (تم تحويله تلقائياً ويمكنك تعديله)') }}</small>
                                     </div>
 

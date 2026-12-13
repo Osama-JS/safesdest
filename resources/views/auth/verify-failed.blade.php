@@ -8,7 +8,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Verify Email')
+@section('title', __('Verify Email'))
 
 @section('page-style')
     <!-- Page -->
@@ -31,17 +31,17 @@
                     </div>
                     <!-- /Logo -->
                     <div class="container py-5 text-center">
-                        <h2 class="text-danger mb-3">Verification Failed ❌</h2>
-                        <p class="lead">The verification link is invalid or has expired.</p>
-                        <p>If you're having trouble, you can request a new verification email.</p>
+                        <h2 class="text-danger mb-3">{{ __('Verification Failed') }} ❌</h2>
+                        <p class="lead">{{ __('The verification link is invalid or has expired.') }}</p>
+                        <p>{{ __("If you're having trouble, you can request a new verification email.") }}</p>
 
 
                     </div>
 
-                    <button type="submit" class="btn btn-warning w-100">Try to Resend Verification Email Again</button>
+                    <button type="submit" class="btn btn-warning w-100">{{ __('Try to Resend Verification Email Again') }}</button>
 
                     <a class="btn btn-primary w-100 my-6" href="{{ url('/login') }}">
-                        Go to Login Page
+                        {{ __('Go to Login Page') }}
                     </a>
                     @if (session('status'))
                         <div class="alert alert-success">

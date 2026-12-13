@@ -8,7 +8,7 @@
 
 @extends('layouts/blankLayout')
 
-@section('title', 'Register Page')
+@section('title', __('Register'))
 
 @section('page-style')
     <!-- Page -->
@@ -247,9 +247,9 @@
     <script type="text/template" id="vehicle-row-template">
       <div class="row vehicle-row mb-3 " data-index="{index}">
         <div class="col-md-4">
-          <label class="form-label">* Vehicle</label>
+          <label class="form-label">* {{ __('Vehicle') }}</label>
           <select class="form-select vehicle-select" name="vehicles[{index}][vehicle]">
-            <option value="">Select a vehicle</option>
+            <option value="">{{ __('Select a vehicle') }}</option>
             @foreach ($vehicles as $vehicle)
               <option value="{{ $vehicle->id }}">{{ $vehicle->name }}</option>
             @endforeach
@@ -257,16 +257,16 @@
 
         </div>
         <div class="col-md-4">
-          <label class="form-label">* Vehicle Type</label>
+          <label class="form-label">* {{ __('Vehicle Type') }}</label>
           <select class="form-select vehicle-type-select" name="vehicles[{index}][vehicle_type]" disabled>
-            <option value="">Select a vehicle type</option>
+            <option value="">{{ __('Select a vehicle type') }}</option>
           </select>
 
         </div>
         <div class="col-md-4">
-          <label class="form-label">* Vehicle Size</label>
+          <label class="form-label">* {{ __('Vehicle Size') }}</label>
           <select class="form-select vehicle-size-select" name="vehicle" disabled>
-            <option value="">Select a vehicle size</option>
+            <option value="">{{ __('Select a vehicle size') }}</option>
           </select>
           <span class="vehicle-error text-danger text-error"></span>
 
@@ -298,7 +298,7 @@
             <li>
                 <a class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}" href="{{ url('lang/ar') }}"
                     data-language="ar" data-text-direction="rtl">
-                    <span>Arabic</span>
+                    <span>{{ __('Arabic') }}</span>
                 </a>
             </li>
 
@@ -604,10 +604,9 @@
                                                     <input class="form-check-input @error('terms') is-invalid @enderror"
                                                         type="checkbox" id="terms" name="terms" />
                                                     <label class="form-check-label" for="terms">
-                                                        I agree to the
-                                                        <a href="{{ route('policy.show') }}" target="_blank">privacy
-                                                            policy</a> &
-                                                        <a href="{{ route('terms.show') }}" target="_blank">terms</a>
+                                                        {{ __('I agree to the') }}
+                                                        <a href="{{ route('policy.show') }}" target="_blank">{{ __('privacy policy') }}</a> &
+                                                        <a href="{{ route('terms.show') }}" target="_blank">{{ __('terms') }}</a>
                                                     </label>
                                                 </div>
                                                 @error('terms')
@@ -849,10 +848,9 @@
                                                     <input class="form-check-input @error('terms') is-invalid @enderror"
                                                         type="checkbox" id="terms" name="terms" />
                                                     <label class="form-check-label" for="terms">
-                                                        I agree to the
-                                                        <a href="{{ route('policy.show') }}" target="_blank">privacy
-                                                            policy</a> &
-                                                        <a href="{{ route('terms.show') }}" target="_blank">terms</a>
+                                                        {{ __('I agree to the') }}
+                                                        <a href="{{ route('policy.show') }}" target="_blank">{{ __('privacy policy') }}</a> &
+                                                        <a href="{{ route('terms.show') }}" target="_blank">{{ __('terms') }}</a>
                                                     </label>
                                                 </div>
                                                 @error('terms')
@@ -864,7 +862,7 @@
                                         @endif
                                     </div>
 
-                                    <button type="submit" class="btn btn-primary d-grid w-100">Sign up</button>
+                                    <button type="submit" class="btn btn-primary d-grid w-100">{{ __('Sign up') }}</button>
                                 </form>
                             </div>
 
@@ -1020,10 +1018,9 @@
                                                     <input class="form-check-input @error('terms') is-invalid @enderror"
                                                         type="checkbox" id="terms" name="terms" />
                                                     <label class="form-check-label" for="terms">
-                                                        I agree to the
-                                                        <a href="{{ route('policy.show') }}" target="_blank">privacy
-                                                            policy</a> &
-                                                        <a href="{{ route('terms.show') }}" target="_blank">terms</a>
+                                                        {{ __('I agree to the') }}
+                                                        <a href="{{ route('policy.show') }}" target="_blank">{{ __('privacy policy') }}</a> &
+                                                        <a href="{{ route('terms.show') }}" target="_blank">{{ __('terms') }}</a>
                                                     </label>
                                                 </div>
                                                 @error('terms')

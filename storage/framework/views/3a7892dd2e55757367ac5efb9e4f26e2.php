@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', __('User Wallet') . ' - ' . $user->name); ?>
 
 <?php $__env->startSection('vendor-style'); ?>
@@ -73,13 +71,16 @@
                         </div>
                         <div class="col-md-4 d-flex gap-2">
                             <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-filter me-1"></i> تصفية
+                                <i class="ti ti-filter me-1"></i> <?php echo e(__('Filter')); ?>
+
                             </button>
                             <a href="<?php echo e(route('admin.user-wallets.show', $user->id)); ?>" class="btn btn-outline-secondary">
-                                إعادة ضبط
+                                <?php echo e(__('Reset')); ?>
+
                             </a>
                             <a href="<?php echo e(route('admin.user-wallets.export', ['userId' => $user->id, 'from_date' => request('from_date'), 'to_date' => request('to_date')])); ?>" class="btn btn-success ms-auto">
-                                <i class="ti ti-file-spreadsheet me-1"></i> تصدير Excel
+                                <i class="ti ti-file-spreadsheet me-1"></i> <?php echo e(__('Export Excel')); ?>
+
                             </a>
                         </div>
                     </form>
@@ -418,7 +419,7 @@
                 <?php elseif($activeContract && $activeContract->contract_type === 'task_investment'): ?>
                 <button class="btn btn-success waves-effect waves-light mt-5 mx-2" id="calculateTasksBtn">
                     <i class="ti ti-calculator me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> احتساب عمولات المهام الممولة</span>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Calculate Funded Task Commissions')); ?></span>
                 </button>
                 <?php endif; ?>
                 <?php if(($withdrawableBalance ?? 0) > 0): ?>
@@ -431,7 +432,7 @@
                 <?php if($activeContract): ?>
                 <a href="<?php echo e(route('admin.user-wallets.tasks-funding', $user->id)); ?>" class="btn btn-secondary waves-effect waves-light mt-5 mx-2">
                     <i class="ti ti-cash me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> تمويل المهام (للمستثمر)</span>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Task Funding (for Investor)')); ?></span>
                 </a>
                 <?php endif; ?>
                 <?php if((isset($duplicateCommissions) && $duplicateCommissions->isNotEmpty()) || (isset($negativeCommissions) && $negativeCommissions->isNotEmpty())): ?>
@@ -440,7 +441,7 @@
                         <span class="d-none d-sm-inline-block"> <?php echo e(__('Check for Errors')); ?></span>
                     </button>
                 <?php else: ?>
-                    <button class="btn btn-outline-danger waves-effect waves-light mt-5 mx-2" onclick="Swal.fire('<?php echo e(__('No Errors')); ?>', 'لا توجد عمولات مكررة أو أخطاء في الخصم العكسي.', 'success')">
+                    <button class="btn btn-outline-danger waves-effect waves-light mt-5 mx-2" onclick="Swal.fire('<?php echo e(addslashes(__('No Errors'))); ?>', '<?php echo e(addslashes(__('No duplicate commissions or negative reversal errors found.'))); ?>', 'success')">
                         <i class="ti ti-shield-check me-0 me-sm-1 ti-xs"></i>
                         <span class="d-none d-sm-inline-block"> <?php echo e(__('Check for Errors')); ?></span>
                     </button>
@@ -449,23 +450,23 @@
             <?php if($isBroker): ?>
                 <button class="btn btn-warning waves-effect waves-light mt-5 mx-2" id="calculateBrokerBtn">
                     <i class="ti ti-user-check me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> احتساب عمولات الوسيط (مضارب) </span>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Calculate Broker Commissions')); ?> </span>
                 </button>
             <?php endif; ?>
             <?php if(!$isInvestor): ?>
                 <button class="btn btn-dark waves-effect waves-light mt-5 mx-2" id="calculateTruckBrokerBtn">
                     <i class="ti ti-truck me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> احتساب عمولات وسيط الشاحنات </span>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Calculate Truck Broker Commissions')); ?> </span>
                 </button>
             <?php endif; ?>
             <?php if(auth()->check() && auth()->user()->email === 'osama.samomy@gmail.com'): ?>
                 <button class="btn btn-secondary waves-effect waves-light mt-5 mx-2" id="calculateOldTruckBrokerBtn">
                     <i class="ti ti-history me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> عمولات النظام القديم (للمدير) </span>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Legacy System Commissions (Admin)')); ?> </span>
                 </button>
                 <button class="btn btn-info waves-effect waves-light mt-5 mx-2" id="previewAllOldTruckBrokerBtn">
                     <i class="ti ti-eye me-0 me-sm-1 ti-xs"></i>
-                    <span class="d-none d-sm-inline-block"> استعراض كافة عمولات النظام القديم </span>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Preview All Legacy System Commissions')); ?> </span>
                 </button>
             <?php endif; ?>
         </div>
@@ -492,7 +493,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">معاينة عمولات النظام القديم</h5>
+                    <h5 class="modal-title"><?php echo e(__('Preview Legacy System Commissions')); ?></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -500,14 +501,15 @@
                         <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden"><?php echo e(__('Loading...')); ?></span>
                         </div>
-                        <p class="mt-2">جاري البحث عن المهام المطابقة...</p>
+                        <p class="mt-2"><?php echo e(__('Searching for matching tasks...')); ?></p>
                     </div>
                     
                     <div id="oldBrokerContent" class="d-none">
                         <div class="alert alert-info d-flex align-items-center">
                             <i class="ti ti-info-circle me-2"></i>
                             <div>
-                                إجمالي العمولات المستحقة: <strong id="oldBrokerTotalCommission">0.00</strong> ريال
+                                <?php echo e(__('Total Due Commissions:')); ?> <strong id="oldBrokerTotalCommission">0.00</strong> <?php echo e(__('SAR')); ?>
+
                             </div>
                         </div>
 
@@ -518,7 +520,7 @@
                                         <th><?php echo e(__('Task Number')); ?></th>
                                         <th><?php echo e(__('Commission Type')); ?></th>
                                         <th><?php echo e(__('Total Price')); ?></th>
-                                        <th>العمولة المستحقة</th>
+                                        <th><?php echo e(__('Due Commission')); ?></th>
                                         <th><?php echo e(__('Date')); ?></th>
                                     </tr>
                                 </thead>
@@ -530,23 +532,25 @@
 
                         <hr>
                         <div class="mb-3">
-                            <label class="form-label text-danger">كلمة المرور لتأكيد الاحتساب</label>
-                            <input type="password" id="oldBrokerPassword" class="form-control" placeholder="أدخل كلمة المرور لتأكيد العملية" autocomplete="off">
+                            <label class="form-label text-danger"><?php echo e(__('Password to Confirm Calculation')); ?></label>
+                            <input type="password" id="oldBrokerPassword" class="form-control" placeholder="<?php echo e(__('Enter password to confirm operation')); ?>" autocomplete="off">
                         </div>
                     </div>
 
                     <div id="oldBrokerNoData" class="d-none text-center my-4">
                         <i class="ti ti-alert-triangle text-warning fs-1 mb-2"></i>
-                        <p>لا توجد مهام مطابقة لعمولات النظام القديم غير محتسبة حتى الآن.</p>
+                        <p><?php echo e(__('No matching uncalculated legacy system commission tasks found so far.')); ?></p>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal"><?php echo e(__('Close')); ?></button>
                     <a href="<?php echo e(route('admin.user-wallets.export-old-truck-broker', $user->id)); ?>" target="_blank" class="btn btn-info d-none" id="oldBrokerExportBtn">
-                        <i class="ti ti-download me-1"></i> تصدير Excel
+                        <i class="ti ti-download me-1"></i> <?php echo e(__('Export Excel')); ?>
+
                     </a>
                     <button type="button" class="btn btn-danger d-none" id="oldBrokerConfirmBtn">
-                        <i class="ti ti-calculator me-1"></i> تأكيد واحتساب
+                        <i class="ti ti-calculator me-1"></i> <?php echo e(__('Confirm & Calculate')); ?>
+
                     </button>
                 </div>
             </div>
@@ -558,7 +562,7 @@
         <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">استعراض كافة عمولات النظام القديم</h5>
+                    <h5 class="modal-title"><?php echo e(__('Preview All Legacy System Commissions')); ?></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -566,14 +570,15 @@
                         <div class="spinner-border text-info" role="status">
                             <span class="visually-hidden"><?php echo e(__('Loading...')); ?></span>
                         </div>
-                        <p class="mt-2">جاري البحث عن جميع المهام المطابقة في النظام...</p>
+                        <p class="mt-2"><?php echo e(__('Searching for all matching tasks in the system...')); ?></p>
                     </div>
                     
                     <div id="allOldBrokerContent" class="d-none">
                         <div class="alert alert-info d-flex align-items-center">
                             <i class="ti ti-info-circle me-2"></i>
                             <div>
-                                إجمالي العمولات لجميع المهام: <strong id="allOldBrokerTotalCommission">0.00</strong> ريال
+                                <?php echo e(__('Total Commissions for All Tasks:')); ?> <strong id="allOldBrokerTotalCommission">0.00</strong> <?php echo e(__('SAR')); ?>
+
                             </div>
                         </div>
 
@@ -582,9 +587,9 @@
                                 <thead class="table-light">
                                     <tr>
                                         <th><?php echo e(__('Task Number')); ?></th>
-                                        <th>الوسيط المرتبط</th>
+                                        <th><?php echo e(__('Linked Broker')); ?></th>
                                         <th><?php echo e(__('Total Price')); ?></th>
-                                        <th>العمولة المستحقة</th>
+                                        <th><?php echo e(__('Due Commission')); ?></th>
                                         <th><?php echo e(__('Date')); ?></th>
                                     </tr>
                                 </thead>
@@ -597,13 +602,14 @@
 
                     <div id="allOldBrokerNoData" class="d-none text-center my-4">
                         <i class="ti ti-alert-triangle text-warning fs-1 mb-2"></i>
-                        <p>لا توجد مهام مطابقة لعمولات النظام القديم.</p>
+                        <p><?php echo e(__('No matching tasks for legacy system commissions.')); ?></p>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal"><?php echo e(__('Close')); ?></button>
                     <a href="<?php echo e(route('admin.user-wallets.export-all-old-truck-broker')); ?>" target="_blank" class="btn btn-info d-none" id="allOldBrokerExportBtn">
-                        <i class="ti ti-download me-1"></i> تصدير Excel
+                        <i class="ti ti-download me-1"></i> <?php echo e(__('Export Excel')); ?>
+
                     </a>
                 </div>
             </div>
@@ -664,30 +670,33 @@
                                         <div class="mb-4" id="paymentMethodSection">
                                             <label class="form-label" for="payment_method">* <?php echo e(__('Payment Method')); ?></label>
                                             <select name="payment_method" id="payment_method" class="form-select">
-                                                <option value="manual">يدوي (تسوية خارج النظام)</option>
-                                                <option value="hyperpay">تحويل بنكي آلي (HyperPay Payout)</option>
+                                                <option value="manual"><?php echo e(__('Manual (external settlement)')); ?></option>
+                                                <option value="hyperpay"><?php echo e(__('Automated Bank Transfer (HyperPay Payout)')); ?></option>
                                             </select>
                                             <div class="form-text mt-2 text-warning d-none" id="hyperPayWarning">
-                                                <i class="ti ti-alert-triangle me-1"></i> سيتم تحويل المبلغ بشكل فوري إلى الحساب البنكي الخاص بهذا المستخدم باستخدام بوابة HyperPay.
+                                                <i class="ti ti-alert-triangle me-1"></i> <?php echo e(__('The amount will be transferred immediately to this user\'s bank account using HyperPay gateway.')); ?>
+
                                                 <div class="mt-3 p-3 bg-light border rounded text-dark">
-                                                    <strong>البيانات البنكية المسجلة للمضارب:</strong>
+                                                    <strong><?php echo e(__('Registered Broker Bank Details:')); ?></strong>
                                                     <ul class="list-unstyled mt-2 mb-0">
-                                                        <li><strong><?php echo e(__('Bank Name:')); ?></strong> <?php echo e($user->bank_name ?? 'غير محدد'); ?></li>
-                                                        <li><strong><?php echo e(__('IBAN Number:')); ?></strong> <span dir="ltr"><?php echo e($user->iban_number ?? 'غير محدد'); ?></span></li>
-                                                        <li><strong><?php echo e(__('SWIFT Code:')); ?></strong> <?php echo e($user->bic_code ?? 'غير محدد'); ?></li>
-                                                        <li><strong><?php echo e(__('Beneficiary Name:')); ?></strong> <?php echo e($user->beneficiary_name ?? 'غير محدد'); ?></li>
+                                                        <li><strong><?php echo e(__('Bank Name:')); ?></strong> <?php echo e($user->bank_name ?? __('Not specified')); ?></li>
+                                                        <li><strong><?php echo e(__('IBAN Number:')); ?></strong> <span dir="ltr"><?php echo e($user->iban_number ?? __('Not specified')); ?></span></li>
+                                                        <li><strong><?php echo e(__('SWIFT Code:')); ?></strong> <?php echo e($user->bic_code ?? __('Not specified')); ?></li>
+                                                        <li><strong><?php echo e(__('Beneficiary Name:')); ?></strong> <?php echo e($user->beneficiary_name ?? __('Not specified')); ?></li>
                                                     </ul>
                                                     <?php if(!$user->iban_number || !$user->bic_code || !$user->beneficiary_name): ?>
                                                         <div class="alert alert-danger mt-2 mb-0 py-2">
-                                                            <i class="ti ti-ban me-1"></i> لا يمكن إتمام التحويل الآلي لعدم اكتمال البيانات البنكية الأساسية (الآيبان، رمز السويفت، أو اسم المستفيد).
+                                                            <i class="ti ti-ban me-1"></i> <?php echo e(__('Automated transfer cannot be completed due to incomplete basic banking details (IBAN, SWIFT code, or beneficiary name).')); ?>
+
                                                         </div>
                                                     <?php endif; ?>
                                                 </div>
                                                 <div class="mt-3">
                                                     <label class="form-label text-danger fw-bold" for="hyperpay_password_user">
-                                                        <i class="ti ti-lock me-1"></i>كلمة مرور المشرف (مطلوبة لتأكيد التحويل)
+                                                        <i class="ti ti-lock me-1"></i><?php echo e(__('Admin Password (required to confirm transfer)')); ?>
+
                                                     </label>
-                                                    <input type="password" name="password" id="hyperpay_password_user" class="form-control border-danger" placeholder="أدخل كلمة المرور الخاصة بك لتأكيد عملية الدفع">
+                                                    <input type="password" name="password" id="hyperpay_password_user" class="form-control border-danger" placeholder="<?php echo e(__('Enter your password to confirm payment')); ?>">
                                                     <span class="password-error text-danger text-error"></span>
                                                 </div>
                                                 <div class="mt-3 payout-purpose-group">
@@ -709,34 +718,34 @@
                                                             input.name = '';
                                                         }
                                                     ">
-                                                        <optgroup label="رموز البنك الأهلي السعودي المعتمدة (SNB Purpose Codes - الموصى بها)">
-                                                            <option value="BA" selected>BA - رواتب ومستحقات عاملين (Payroll - المعتمد للرواتب)</option>
-                                                            <option value="BC">BC - مصاريف تشغيلية (Operating Expenses)</option>
-                                                            <option value="BD">BD - حوافز وبدلات (Incentives and Allowances)</option>
-                                                            <option value="BB">BB - شراء بضائع وخدمات (Buying Goods)</option>
-                                                            <option value="BF">BF - تسوية مطالبات (Claims)</option>
-                                                            <option value="BE">BE - توزيع أرباح (Dividends)</option>
+                                                        <optgroup label="<?php echo e(__('Approved SNB Purpose Codes (Recommended)')); ?>">
+                                                            <option value="BA" selected><?php echo e(__('BA - Payroll & Employee Dues (Approved for Salaries)')); ?></option>
+                                                            <option value="BC"><?php echo e(__('BC - Operating Expenses')); ?></option>
+                                                            <option value="BD"><?php echo e(__('BD - Incentives and Allowances')); ?></option>
+                                                            <option value="BB"><?php echo e(__('BB - Buying Goods and Services')); ?></option>
+                                                            <option value="BF"><?php echo e(__('BF - Claims Settlement')); ?></option>
+                                                            <option value="BE"><?php echo e(__('BE - Dividends Distribution')); ?></option>
                                                         </optgroup>
-                                                        <optgroup label="رموز مؤسسة النقد القياسية (SAMA / ISO 20022)">
-                                                            <option value="SALA">SALA - رواتب ومسيرات (Salary / Payroll)</option>
-                                                            <option value="COMM">COMM - عمولات وأتعاب (Commission)</option>
-                                                            <option value="OTHR">OTHR - مدفوعات أخرى (Other Payments)</option>
-                                                            <option value="GDSV">GDSV - سلع وخدمات (Goods & Services)</option>
-                                                            <option value="SUPP">SUPP - مستحقات موردين وشركاء (Supplier Payment)</option>
-                                                            <option value="BONU">BONU - مكافآت وبدلات (Bonus)</option>
-                                                            <option value="DIVI">DIVI - توزيعات أرباح (Dividends)</option>
-                                                            <option value="INVS">INVS - عوائد استثمارية (Investment)</option>
+                                                        <optgroup label="<?php echo e(__('SAMA / ISO 20022 Standard Codes')); ?>">
+                                                            <option value="SALA"><?php echo e(__('SALA - Salary / Payroll')); ?></option>
+                                                            <option value="COMM"><?php echo e(__('COMM - Commission & Fees')); ?></option>
+                                                            <option value="OTHR"><?php echo e(__('OTHR - Other Payments')); ?></option>
+                                                            <option value="GDSV"><?php echo e(__('GDSV - Goods & Services')); ?></option>
+                                                            <option value="SUPP"><?php echo e(__('SUPP - Supplier & Partner Payments')); ?></option>
+                                                            <option value="BONU"><?php echo e(__('BONU - Bonuses & Allowances')); ?></option>
+                                                            <option value="DIVI"><?php echo e(__('DIVI - Dividends')); ?></option>
+                                                            <option value="INVS"><?php echo e(__('INVS - Investment Returns')); ?></option>
                                                         </optgroup>
-                                                        <optgroup label="الرموز الرقمية (HyperSplits Sandbox)">
-                                                            <option value="10">10 - تحويل رواتب ومستحقات (Salary Transfer)</option>
-                                                            <option value="11">11 - تسوية عامة (Settlement / Payout)</option>
+                                                        <optgroup label="<?php echo e(__('Numeric Codes (HyperSplits Sandbox)')); ?>">
+                                                            <option value="10"><?php echo e(__('10 - Salary Transfer')); ?></option>
+                                                            <option value="11"><?php echo e(__('11 - General Settlement / Payout')); ?></option>
                                                         </optgroup>
-                                                        <option value="custom">✏️ إدخال رمز مخصص يدوي (Custom Code)...</option>
+                                                        <option value="custom">✏️ <?php echo e(__('Enter Custom Code...')); ?></option>
                                                     </select>
                                                     <div class="custom-purpose-box mt-2" style="display: none;">
-                                                        <input type="text" class="form-control custom-purpose-text" placeholder="اكتب رمز الغرض المطلوب من البنك (مثال: BA أو SALA أو BC)">
+                                                        <input type="text" class="form-control custom-purpose-text" placeholder="<?php echo e(__('Enter bank purpose code (e.g., BA, SALA, or BC)')); ?>">
                                                     </div>
-                                                    <small class="text-muted d-block mt-1">اختر الرمز المعتمد في بوابة هايبرباي الخاصة بحسابكم (الافتراضي: 11 أو SALA أو 10)</small>
+                                                    <small class="text-muted d-block mt-1"><?php echo e(__('Choose the approved code in your HyperPay portal (default: 11, SALA, or 10)')); ?></small>
                                                 </div>
                                             </div>
                                         </div>
@@ -867,7 +876,7 @@
                 <div class="modal-body">
                     
                     <?php if(isset($duplicateCommissions) && $duplicateCommissions->isNotEmpty()): ?>
-                    <h6 class="text-danger fw-bold mb-2">العمولات المكررة (Duplicate Commissions)</h6>
+                    <h6 class="text-danger fw-bold mb-2"><?php echo e(__('Duplicate Commissions')); ?></h6>
                     <div class="alert alert-warning mb-4">
                         <i class="ti ti-info-circle me-2"></i>
                         <?php echo e(__('The following tasks have multiple commissions recorded in your wallet. Please review and delete the duplicates. You can only keep one commission per task.')); ?>
@@ -893,9 +902,9 @@
 
                                                 <?php if($transaction->task): ?>
                                                     <?php if($transaction->task->investor_id == $user->id): ?>
-                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;">ممولة منه</span>
+                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;"><?php echo e(__('Funded by them')); ?></span>
                                                     <?php else: ?>
-                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;">مستثمر عام</span>
+                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;"><?php echo e(__('General Investor')); ?></span>
                                                     <?php endif; ?>
                                                 <?php endif; ?>
                                             </td>
@@ -920,10 +929,11 @@
                     <?php endif; ?>
 
                     <?php if(isset($negativeCommissions) && $negativeCommissions->isNotEmpty()): ?>
-                    <h6 class="text-danger fw-bold mb-2 mt-4">أخطاء الخصم العكسي (Negative / Mismatched Commissions)</h6>
+                    <h6 class="text-danger fw-bold mb-2 mt-4"><?php echo e(__('Negative / Mismatched Commission Reversal Errors')); ?></h6>
                     <div class="alert alert-danger mb-4">
                         <i class="ti ti-info-circle me-2"></i>
-                        يوجد خلل في المهام التالية حيث أن إجمالي الخصم (Debit) يفوق الإيداع (Credit) مما سبب خللاً في الرصيد. يرجى مراجعتها وحذف الخصم الزائد لتصحيح الرصيد.
+                        <?php echo e(__('There is an issue in the following tasks where total Debit exceeds Credit, causing a balance discrepancy. Please review them and delete the excess debit to correct the balance.')); ?>
+
                     </div>
 
                     <div class="table-responsive">
@@ -946,9 +956,9 @@
 
                                                 <?php if($transaction->task): ?>
                                                     <?php if($transaction->task->investor_id == $user->id): ?>
-                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;">ممولة منه</span>
+                                                        <br><span class="badge bg-label-info mt-1" style="font-size: 0.7rem;"><?php echo e(__('Funded by them')); ?></span>
                                                     <?php else: ?>
-                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;">مستثمر عام</span>
+                                                        <br><span class="badge bg-label-secondary mt-1" style="font-size: 0.7rem;"><?php echo e(__('General Investor')); ?></span>
                                                     <?php endif; ?>
                                                 <?php endif; ?>
                                             </td>
@@ -958,7 +968,7 @@
                                             </td>
                                             <td>
                                                 <span class="badge <?php echo e($transaction->transaction_type == 'credit' ? 'bg-label-success' : 'bg-label-danger'); ?>">
-                                                    <?php echo e($transaction->transaction_type == 'credit' ? 'إيداع' : 'خصم'); ?>
+                                                    <?php echo e($transaction->transaction_type == 'credit' ? __('Credit') : __('Debit')); ?>
 
                                                 </span>
                                             </td>
@@ -1219,18 +1229,18 @@
                                                             (<?php echo e(__('Optional')); ?>)</label>
                                                         <select name="bank_name" id="userBankName" class="form-select">
                                                             <option value=""><?php echo e(__('Select Bank')); ?></option>
-                                                            <option value="البنك الأهلي السعودي">البنك الأهلي السعودي</option>
-                                                            <option value="بنك الراجحي">بنك الراجحي</option>
-                                                            <option value="بنك الرياض">بنك الرياض</option>
-                                                            <option value="البنك السعودي للاستثمار">البنك السعودي للاستثمار</option>
-                                                            <option value="البنك السعودي الفرنسي">البنك السعودي الفرنسي</option>
-                                                            <option value="البنك السعودي البريطاني">البنك السعودي البريطاني (ساب)</option>
-                                                            <option value="بنك العربي الوطني">بنك العربي الوطني</option>
-                                                            <option value="بنك سامبا">بنك سامبا</option>
-                                                            <option value="البنك الأول">البنك الأول</option>
-                                                            <option value="بنك الجزيرة">بنك الجزيرة</option>
-                                                            <option value="بنك الإنماء">بنك الإنماء</option>
-                                                            <option value="البنك العربي">البنك العربي</option>
+                                                            <option value="البنك الأهلي السعودي"><?php echo e(__('Saudi National Bank')); ?></option>
+                                                            <option value="بنك الراجحي"><?php echo e(__('Al Rajhi Bank')); ?></option>
+                                                            <option value="بنك الرياض"><?php echo e(__('Riyad Bank')); ?></option>
+                                                            <option value="البنك السعودي للاستثمار"><?php echo e(__('Saudi Investment Bank')); ?></option>
+                                                            <option value="البنك السعودي الفرنسي"><?php echo e(__('Banque Saudi Fransi')); ?></option>
+                                                            <option value="البنك السعودي البريطاني"><?php echo e(__('Saudi British Bank (SABB)')); ?></option>
+                                                            <option value="بنك العربي الوطني"><?php echo e(__('Arab National Bank')); ?></option>
+                                                            <option value="بنك سامبا"><?php echo e(__('Samba Bank')); ?></option>
+                                                            <option value="البنك الأول"><?php echo e(__('Alawwal Bank')); ?></option>
+                                                            <option value="بنك الجزيرة"><?php echo e(__('Bank AlJazira')); ?></option>
+                                                            <option value="بنك الإنماء"><?php echo e(__('Alinma Bank')); ?></option>
+                                                            <option value="البنك العربي"><?php echo e(__('Arab Bank')); ?></option>
                                                             <option value="other"><?php echo e(__('Other')); ?></option>
                                                         </select>
                                                         <input type="text" class="form-control mt-2" id="userCustomBankName"

@@ -26,8 +26,8 @@
                     </div>
                     <ul class="list-unstyled mb-0">
                         <li><strong><?php echo e(__('Customer')); ?>:</strong> <span id="resCustomerName"></span></li>
-                        <li><strong><?php echo e(__('Total Price')); ?>:</strong> <span id="resTotalPrice"></span> ريال</li>
-                        <li><strong><?php echo e(__('Platform Commission')); ?>:</strong> <span id="resPlatformCut"></span> ريال</li>
+                        <li><strong><?php echo e(__('Total Price')); ?>:</strong> <span id="resTotalPrice"></span> <?php echo e(__('SAR')); ?></li>
+                        <li><strong><?php echo e(__('Platform Commission')); ?>:</strong> <span id="resPlatformCut"></span> <?php echo e(__('SAR')); ?></li>
                     </ul>
                     <hr>
                     <div id="taskEligibilityMsg" class="alert mb-0"></div>

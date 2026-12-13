@@ -1,9 +1,8 @@
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+pdfjsLib.GlobalWorkerOptions.workerSrc = `${typeof baseUrl !== 'undefined' ? baseUrl : '/'}assets/vendor/pdfjs/pdf.worker.min.js`;
 
 /**
  * استوديو معالجة واقتصاص الصور وملفات PDF في صفحة السائقين قبل الحفظ (بصيغة WebP).

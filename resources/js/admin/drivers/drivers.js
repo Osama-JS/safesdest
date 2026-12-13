@@ -4,9 +4,11 @@
 
 'use strict';
 import { deleteRecord, showAlert, generateFields, showFormModal } from '../../ajax';
+import { initDriverDocumentStudio } from './document-studio';
 
 // Datatable (jquery)
 $(function () {
+  initDriverDocumentStudio();
   var dt_data_table = $('.datatables-users'),
     userView = baseUrl + 'admin/drivers/account/';
   console.log(templateId);
@@ -331,6 +333,7 @@ $(function () {
                     </li>
                     <li><a href="javascript:;" class="dropdown-item wallet-record" data-id="${full.id}" data-name="${full.name}" >${__('Create Wallet')}</a></li>
                     <li><a href="javascript:;" class="dropdown-item signature-record" data-id="${full.id}" data-name="${full.name}"><i class="ti ti-signature me-2"></i>${__('Manage Signature')}</a></li>
+                    <li><a href="javascript:;" class="dropdown-item driver-doc-download-record" data-id="${full.id}" data-name="${full.name}"><i class="ti ti-file-certificate me-2"></i>تحميل ملف الفسح أو التصريح</a></li>
                   </ul>
                 </div>
               </div>`;
@@ -656,6 +659,30 @@ $(function () {
     if (window.signatureModalManager) {
       window.signatureModalManager.open('driver', id);
     }
+  });
+
+  $(document).on('click', '.driver-doc-download-record', function () {
+    const id = $(this).data('id');
+    const name = $(this).data('name') || '';
+
+    Swal.fire({
+      title: 'تحميل ملف السائق',
+      html: `<div class="text-muted small mb-2">السائق: <strong>${$('<div>').text(name).html()}</strong></div><div class="small">اختر نوع الملف المطلوب تحميله (بيانات ومرفقات السائق فقط):</div>`,
+      icon: 'question',
+      showCancelButton: true,
+      showDenyButton: true,
+      confirmButtonText: '<i class="ti ti-file-certificate me-1"></i> تحميل ملف الفسح',
+      denyButtonText: '<i class="ti ti-file-check me-1"></i> تحميل ملف التصريح',
+      cancelButtonText: 'إلغاء',
+      confirmButtonColor: '#696cff',
+      denyButtonColor: '#198754'
+    }).then(result => {
+      if (result.isConfirmed) {
+        window.open(`${baseUrl}admin/drivers/${id}/document-download?type=clearance`, '_blank');
+      } else if (result.isDenied) {
+        window.open(`${baseUrl}admin/drivers/${id}/document-download?type=permit`, '_blank');
+      }
+    });
   });
 
   window.refreshDataTable = function () {

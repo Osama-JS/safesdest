@@ -313,7 +313,7 @@
                     "name": "Notification Settings",
                     "icon": "menu-icon tf-icons ti ti-bell-ringing",
                     "slug": "admin.settings.notifications.index",
-                    "permission": "general_settings"
+                    "permission": "view_notification_settings"
                 }
             ]
         },

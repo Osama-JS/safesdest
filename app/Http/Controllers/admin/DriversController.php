@@ -19,12 +19,13 @@ use App\Models\Settings;
 use App\Helpers\FileHelper;
 use App\Models\Task;
 use App\Models\Wallet;
+use App\Services\DriverDocumentService;
 
 class DriversController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:view_drivers', ['only' => ['index', 'getData', 'edit']]);
+        $this->middleware('permission:view_drivers', ['only' => ['index', 'getData', 'edit', 'downloadDocument']]);
         $this->middleware('permission:save_drivers', ['only' => ['store']]);
         $this->middleware('permission:status_drivers', ['only' => ['chang_status']]);
         $this->middleware('permission:delete_drivers', ['only' => ['destroy']]);
@@ -979,6 +980,23 @@ class DriversController extends Controller
             'code' => 200,
             'data' => $data,
         ]);
+    }
+
+    /**
+     * تحميل ملف الفسح أو التصريح للسائق مباشرة (بيانات وملفات السائق فقط بدون مهمة).
+     */
+    public function downloadDocument(Request $request, $id, DriverDocumentService $docService)
+    {
+        $type = $request->query('type', 'clearance');
+        abort_unless(in_array($type, ['clearance', 'permit'], true), 422, 'نوع الملف غير صالح');
+
+        $driver = Driver::findOrFail($id);
+        $pdf = $docService->buildPdf(null, $driver, $type);
+        $filename = $type . '_driver_' . $driver->id . '.pdf';
+
+        return response($pdf)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 }
 

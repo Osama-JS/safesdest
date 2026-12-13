@@ -531,7 +531,7 @@ export function generateFields(fields, storedData = {}, targetSelector = '#addit
       case 'file':
         inputField = `
         ${storedValue ? `<div class="mb-1"><a href="${baseUrl + 'storage/' + storedValue}" target="_blank" class="badge bg-label-info"><i class="ti ti-download me-1"></i>${storedValue.split('/').pop()}</a></div>` : ''}
-        <input type="file" name="additional_fields[${field.name}]" class="form-control">`;
+        <input type="file" name="additional_fields[${field.name}]" class="form-control" data-field-id="${field.id}" data-has-ocr="${field.ocr_prompt ? 1 : 0}">`;
         break;
       // حقل ملف مع تاريخ انتهاء صلاحية
       case 'file_expiration_date':
@@ -551,6 +551,7 @@ export function generateFields(fields, storedData = {}, targetSelector = '#addit
           ${fileDisplay}
           <div class="">
             <input type="file" name="additional_fields[${field.name}_file]" class="form-control"
+                   data-field-id="${field.id}" data-has-ocr="${field.ocr_prompt ? 1 : 0}"
                    accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.jpeg,.png,.jpg,.webp,.gif">
           </div>
           <div class="mb-3">
@@ -581,6 +582,7 @@ export function generateFields(fields, storedData = {}, targetSelector = '#addit
           <div class="mb-3">
             <label class="form-label">Upload File</label>
             <input type="file" name="additional_fields[${field.name}_file]" class="form-control"
+                   data-field-id="${field.id}" data-has-ocr="${field.ocr_prompt ? 1 : 0}"
                    accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.jpeg,.png,.jpg,.webp,.gif">
             <small class="text-muted">Max size: 10MB. Allowed types: PDF, DOC, DOCX, XLS, XLSX, TXT, CSV, Images</small>
           </div>
@@ -601,7 +603,7 @@ export function generateFields(fields, storedData = {}, targetSelector = '#addit
       case 'image':
         inputField = `
         ${storedValue ? `<div class="mb-1"><a href="${baseUrl + 'storage/' + storedValue}" target="_blank"><img src="${baseUrl + 'storage/' + storedValue}" style="max-height:60px" class="rounded border"></a></div>` : ''}
-        <input type="file" name="additional_fields[${field.name}]" class="form-control" accept="image/*">`;
+        <input type="file" name="additional_fields[${field.name}]" class="form-control" accept="image/*" data-field-id="${field.id}" data-has-ocr="${field.ocr_prompt ? 1 : 0}">`;
         break;
 
       // حقل قائمة اختيار

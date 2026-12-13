@@ -234,13 +234,13 @@
 
     <div class="modal fade " id="submitModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
+            <div class="modal-content bg-white">
+                <div class="modal-header bg-white border-bottom">
                     <h5 class="modal-title" id="modelTitle"><?php echo e(__('Add new Driver')); ?></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php echo e(__('Close')); ?>"></button>
+                    <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="<?php echo e(__('Close')); ?>"></button>
                 </div>
                 <form class="add-new-user pt-0 form_submit" method="POST" action="<?php echo e(route('drivers.create')); ?>">
-                    <div class="modal-body">
+                    <div class="modal-body bg-white">
                         <div class="nav-align-top mb-4">
                             <ul class="nav nav-tabs" role="tablist">
                                 <li class="nav-item">
@@ -681,8 +681,8 @@
                                 </div>
                             </div>
                         </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-label-secondary"
+                    <div class="modal-footer bg-white border-top">
+                        <button type="button" class="btn btn-outline-secondary bg-white"
                             data-bs-dismiss="modal"><?php echo e(__('Close')); ?></button>
                         <button type="submit" class="btn btn-primary me-3 data-submit"><?php echo e(__('Submit')); ?></button>
 
@@ -698,6 +698,103 @@
 
     
     <?php echo $__env->make('admin.partials.signature-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+    
+    <div class="modal fade" id="driverDocumentStudioModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" style="z-index: 1090;">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="ti ti-crop fs-2 text-primary"></i>
+                        <div>
+                            <h5 class="modal-title mb-0 fw-bold">استوديو معالجة واقتصاص الوثائق (WebP)</h5>
+                            <small class="text-muted" id="studio-field-title">قص وتدوير الوثيقة وحفظها بصيغة WebP خفيفة وعالية الوضوح</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close" id="studio-btn-close-x"></button>
+                </div>
+
+                <div class="modal-body p-3">
+                    
+                    <div id="studio-pdf-bar" class="border rounded p-2 mb-3 bg-white d-none">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fw-semibold small text-dark">
+                                <i class="ti ti-file-type-pdf text-danger me-1"></i>
+                                صفحات ملف PDF (<span id="studio-pdf-count">0</span>) — اختر الصفحة المطلوب قصها:
+                            </span>
+                            <span class="badge bg-label-primary" id="studio-pdf-active-badge">صفحة 1</span>
+                        </div>
+                        <div id="studio-pdf-pages" class="d-flex gap-2 overflow-auto pb-1"></div>
+                    </div>
+
+                    
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 p-2 border rounded bg-white">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary" id="studio-rotate-left" title="تدوير لليسار 90°">
+                                <i class="ti ti-rotate-2"></i> -90°
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="studio-rotate-right" title="تدوير لليمين 90°">
+                                <i class="ti ti-rotate-clockwise-2"></i> +90°
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="studio-flip-h" title="قلب أفقي">
+                                <i class="ti ti-flip-horizontal"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="studio-flip-v" title="قلب عمودي">
+                                <i class="ti ti-flip-vertical"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="studio-zoom-in" title="تكبير">
+                                <i class="ti ti-zoom-in"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="studio-zoom-out" title="تصغير">
+                                <i class="ti ti-zoom-out"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="studio-reset" title="إعادة ضبط">
+                                <i class="ti ti-refresh"></i> إعادة ضبط
+                            </button>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Aspect Ratio">
+                                <button type="button" class="btn btn-outline-primary active studio-ratio-btn" data-ratio="NaN">قص حر</button>
+                                <button type="button" class="btn btn-outline-primary studio-ratio-btn" data-ratio="1.586">بطاقة / هوية</button>
+                                <button type="button" class="btn btn-outline-primary studio-ratio-btn" data-ratio="0.707">A4 عمودي</button>
+                                <button type="button" class="btn btn-outline-primary studio-ratio-btn" data-ratio="1.414">A4 أفقي</button>
+                            </div>
+                            <div class="d-flex align-items-center gap-1 ms-2">
+                                <label class="small text-muted mb-0" for="studio-webp-quality">الجودة:</label>
+                                <select id="studio-webp-quality" class="form-select form-select-sm" style="width: auto;">
+                                    <option value="0.92">عالية جداً (92%)</option>
+                                    <option value="0.88" selected>ممتازة (88%)</option>
+                                    <option value="0.80">متوازنة (80%)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="border rounded bg-dark d-flex align-items-center justify-content-center position-relative" style="height: 460px; overflow: hidden;">
+                        <div id="studio-loading" class="position-absolute top-50 start-50 translate-middle text-white text-center d-none" style="z-index: 5;">
+                            <div class="spinner-border text-light mb-2"></div>
+                            <div class="small">جاري تجهيز الملف...</div>
+                        </div>
+                        <img id="studio-crop-image" src="" alt="Preview" style="max-width: 100%; max-height: 100%; display: block;">
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-white border-top py-3 d-flex justify-content-between flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-secondary bg-white" id="studio-use-original">
+                        <i class="ti ti-file me-1"></i> استخدام الملف الأصلي بدون قص
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary bg-white" data-bs-dismiss="modal" id="studio-cancel">إلغاء</button>
+                        <button type="button" class="btn btn-primary" id="studio-apply-crop">
+                            <i class="ti ti-check me-1"></i> اعتماد وحفظ بصيغة WebP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts/layoutMaster', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\safedestssss\resources\views/admin/drivers/index.blade.php ENDPATH**/ ?>

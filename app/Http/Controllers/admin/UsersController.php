@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\JsonResponse;
 use App\Helpers\FileHelper;
+use App\Services\AdminNotificationDispatcher;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class UsersController extends Controller
@@ -459,12 +461,18 @@ class UsersController extends Controller
 
             $structuredFields = [];
             $oldAdditionalData = [];
+            $oldCommissionStartDate = null;
+            $isUpdate = $req->filled('id');
 
-            if ($req->filled('id')) {
+            if ($isUpdate) {
                 $user = User::findOrFail($req->id);
                 if (!$user) {
                     return response()->json(['status' => 2, 'error' => __('Can not find the selected user')]);
                 }
+
+                $oldCommissionStartDate = $user->commission_start_date
+                    ? Carbon::parse($user->commission_start_date)->format('Y-m-d')
+                    : null;
 
                 $oldAdditionalData = $user->additional_data ?? [];
 
@@ -590,6 +598,29 @@ class UsersController extends Controller
 
             DB::commit();
 
+            $newCommissionStartDate = $req->filled('commission_start_date')
+                ? Carbon::parse($req->commission_start_date)->format('Y-m-d')
+                : null;
+
+            if ($isUpdate && $oldCommissionStartDate !== $newCommissionStartDate) {
+                $actorName = Auth::user()?->name ?? 'النظام';
+                $oldLabel = $oldCommissionStartDate ?: 'غير محدد';
+                $newLabel = $newCommissionStartDate ?: 'غير محدد';
+                AdminNotificationDispatcher::dispatch(
+                    'user_commission_start_date_updated',
+                    "تعديل تاريخ بدء احتساب العمولة: {$user->name}",
+                    "قام {$actorName} بتعديل تاريخ بدء احتساب العمولة للمستخدم ({$user->name}) من [{$oldLabel}] إلى [{$newLabel}].",
+                    url('admin/users/' . $user->id . '/wallet'),
+                    'ti ti-calendar-dollar',
+                    [
+                        'user_id'   => $user->id,
+                        'old_date'  => $oldCommissionStartDate,
+                        'new_date'  => $newCommissionStartDate,
+                        'actor_id'  => Auth::id(),
+                    ]
+                );
+            }
+
             foreach ($filesToDelete as $file) {
                 FileHelper::deleteFileIfExists($file);
             }
@@ -623,6 +654,29 @@ class UsersController extends Controller
                 return response()->json(['status' => 2, 'error' => __('Error to delete User')]);
             }
             DB::commit();
+
+            $newCommissionStartDate = $req->filled('commission_start_date')
+                ? Carbon::parse($req->commission_start_date)->format('Y-m-d')
+                : null;
+
+            if ($isUpdate && $oldCommissionStartDate !== $newCommissionStartDate) {
+                $actorName = Auth::user()?->name ?? 'النظام';
+                $oldLabel = $oldCommissionStartDate ?: 'غير محدد';
+                $newLabel = $newCommissionStartDate ?: 'غير محدد';
+                AdminNotificationDispatcher::dispatch(
+                    'user_commission_start_date_updated',
+                    "تعديل تاريخ بدء احتساب العمولة: {$user->name}",
+                    "قام {$actorName} بتعديل تاريخ بدء احتساب العمولة للمستخدم ({$user->name}) من [{$oldLabel}] إلى [{$newLabel}].",
+                    url('admin/users/' . $user->id . '/wallet'),
+                    'ti ti-calendar-dollar',
+                    [
+                        'user_id'   => $user->id,
+                        'old_date'  => $oldCommissionStartDate,
+                        'new_date'  => $newCommissionStartDate,
+                        'actor_id'  => Auth::id(),
+                    ]
+                );
+            }
             return response()->json(['status' => 1, 'success' => __('User deleted')]);
         } catch (Exception $ex) {
             DB::rollBack();

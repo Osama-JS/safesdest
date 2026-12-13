@@ -409,17 +409,17 @@ $(function () {
   });
   $(document).on('click', '#clearWalletBtn', function () {
     Swal.fire({
-      title: 'Ø·Ù„Ø¨ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø³Ø±ÙŠØ©',
-      text: 'Ø§Ù„Ø±Ø¬Ø§Ø¡ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ù„ÙƒÙ„Ù…Ø© Ø§Ù„Ø³Ø±ÙŠØ© Ù„ØªØ£ÙƒÙŠØ¯ Ø¹Ù…Ù„ÙŠØ© ØªØµÙÙŠØ© Ø§Ù„Ù…Ø­ÙØ¸Ø© Ø¨Ø§Ù„ÙƒØ§Ù…Ù„:',
+      title: 'طلب كلمة المرور السرية',
+      text: 'الرجاء إدخال الكلمة السرية لتأكيد عملية تصفية المحفظة بالكامل:',
       input: 'password',
-      inputPlaceholder: 'Ø£Ø¯Ø®Ù„ Ø§Ù„ÙƒÙ„Ù…Ø© Ø§Ù„Ø³Ø±ÙŠØ©...',
+      inputPlaceholder: 'أدخل الكلمة السرية...',
       inputAttributes: {
         autocapitalize: 'off',
         autocorrect: 'off'
       },
       showCancelButton: true,
-      confirmButtonText: 'ØªØ­Ù‚Ù‚ ÙˆØªØµÙÙŠØ© Ø§Ù„Ù…Ø­ÙØ¸Ø©',
-      cancelButtonText: 'Ø¥Ù„ØºØ§Ø¡',
+      confirmButtonText: 'تحقق وتصفية المحفظة',
+      cancelButtonText: 'إلغاء',
       customClass: {
         confirmButton: 'btn btn-danger me-3',
         cancelButton: 'btn btn-label-secondary'
@@ -429,8 +429,8 @@ $(function () {
       if (result.isConfirmed) {
         if (result.value !== 'OsamaAlsamomy@1998') {
           Swal.fire({
-            title: 'Ø®Ø·Ø£ ÙÙŠ Ø§Ù„ØªØ­Ù‚Ù‚!',
-            text: 'Ø§Ù„ÙƒÙ„Ù…Ø© Ø§Ù„Ø³Ø±ÙŠØ© Ø§Ù„Ù…Ø¯Ø®Ù„Ø© ØºÙŠØ± ØµØ­ÙŠØ­Ø©ØŒ Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø¥ØªÙ…Ø§Ù… Ø¹Ù…Ù„ÙŠØ© Ø§Ù„ØªØµÙÙŠØ©.',
+            title: 'خطأ في التحقق!',
+            text: 'الكلمة السرية المدخلة غير صحيحة، لا يمكن إتمام عملية التصفية.',
             icon: 'error',
             customClass: {
               confirmButton: 'btn btn-primary'
@@ -439,14 +439,13 @@ $(function () {
           return;
         }
 
-        // ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± ØµØ­ÙŠØ­Ø©ØŒ Ù†Ù‚ÙˆÙ… Ø¨Ø·Ù„Ø¨ Ø§Ù„ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ù†Ù‡Ø§Ø¦ÙŠ Ø£Ùˆ Ø§Ù„Ø¨Ø¯Ø¡ Ø§Ù„ÙÙˆØ±ÙŠ
         Swal.fire({
-          title: 'Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ Ù†Ù‡Ø§Ø¦ÙŠØ§Ù‹ØŸ',
-          text: 'Ø³ÙŠØªÙ… Ù…Ø³Ø­ ÙƒØ§ÙØ© Ø§Ù„Ø­Ø±ÙƒØ§Øª Ø§Ù„Ù…Ø§Ù„ÙŠØ© Ù…Ù† Ø§Ù„Ù…Ø­ÙØ¸Ø© Ù†Ù‡Ø§Ø¦ÙŠØ§Ù‹ ÙˆØªØµÙÙŠØ± Ø§Ù„Ø±ØµÙŠØ¯!',
+          title: 'هل أنت متأكد نهائياً؟',
+          text: 'سيتم مسح كافة الحركات المالية من المحفظة نهائياً وتصفير الرصيد!',
           icon: 'warning',
           showCancelButton: true,
-          confirmButtonText: 'Ù†Ø¹Ù…ØŒ Ù…Ø³Ø­ ÙˆØªØµÙÙŠØ©!',
-          cancelButtonText: 'ØªØ±Ø§Ø¬Ø¹',
+          confirmButtonText: 'نعم، مسح وتصفية!',
+          cancelButtonText: 'تراجع',
           customClass: {
             confirmButton: 'btn btn-danger me-3',
             cancelButton: 'btn btn-label-secondary'
@@ -464,7 +463,7 @@ $(function () {
                 if (response.status === 1) {
                   Swal.fire({
                     icon: 'success',
-                    title: 'ØªÙ…Øª Ø§Ù„ØªØµÙÙŠØ©!',
+                    title: 'تمت التصفية!',
                     text: response.success,
                     customClass: {
                       confirmButton: 'btn btn-success'
@@ -474,7 +473,7 @@ $(function () {
                   });
                 } else {
                   Swal.fire({
-                    title: 'Ø®Ø·Ø£!',
+                    title: 'خطأ!',
                     text: response.error,
                     icon: 'error',
                     customClass: {
@@ -485,8 +484,8 @@ $(function () {
               },
               error: function () {
                 Swal.fire({
-                  title: 'Ø®Ø·Ø£!',
-                  text: 'Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ Ù…Ø­Ø§ÙˆÙ„Ø© ØªØµÙÙŠØ© Ø§Ù„Ù…Ø­ÙØ¸Ø©.',
+                  title: 'خطأ!',
+                  text: 'حدث خطأ أثناء محاولة تصفية المحفظة.',
                   icon: 'error',
                   customClass: {
                     confirmButton: 'btn btn-primary'

@@ -813,6 +813,8 @@ Route::middleware('rate.limit')->group(function () {
                 Route::get('/drivers/edit/{id}', [DriversController::class, 'edit'])->name('drivers.edit');
                 Route::delete('/drivers/delete/{id}', [DriversController::class, 'destroy'])->name('drivers.delete');
                 Route::post('/drivers/wallet/create', [DriversController::class, 'createWallet'])->name('drivers.wallet.create');
+                Route::get('/drivers/{id}/document-download', [DriversController::class, 'downloadDocument'])->name('drivers.document.download');
+                Route::post('/ocr/extract', [\App\Http\Controllers\Api\DriverOcrController::class, 'extract'])->name('admin.ocr.extract');
 
 
                 // Basic Teams CRUD Routes
@@ -963,6 +965,8 @@ Route::middleware('rate.limit')->group(function () {
                 Route::get('tasks/{id}/driver-document/recipients', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'recipients'])->name('tasks.driver_document.recipients');
                 Route::get('tasks/{id}/driver-document/preview', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'preview'])->name('tasks.driver_document.preview');
                 Route::post('tasks/{id}/driver-document/send', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'send'])->name('tasks.driver_document.send');
+                Route::get('tasks/open-driver-export/list', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'openTasksForExport'])->name('tasks.open_driver_export.list');
+                Route::post('tasks/open-driver-export/excel', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'exportDriversExcel'])->name('tasks.open_driver_export.excel');
                 Route::post('tasks/{id}/broadcast-whatsapp', [TasksController::class, 'broadcastTaskToDriversWhatsApp'])->name('tasks.broadcast_whatsapp');
                 Route::post('tasks/{id}/gotech-submit', [TasksController::class, 'submitTaskToGoTech'])->name('tasks.gotech.submit');
                 Route::get('tasks/{id}/gotech-status', [TasksController::class, 'checkGoTechTaskStatus'])->name('tasks.gotech.status');
@@ -1191,6 +1195,11 @@ Route::middleware(['auth:web', 'investor'])
             Route::post('delete', [App\Http\Controllers\investor\InvestorSignatureController::class, 'delete'])->name('delete');
         });
     });
+
+// Signed secure driver clearance / permit PDF download (for Excel export links)
+Route::get('driver-documents/secure/{task}/{driver}/{type}', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'signedDownload'])
+    ->middleware('signed')
+    ->name('signed.driver_document.pdf');
 
 // Firebase Testing Routes
 Route::prefix('test-firebase')->group(function () {

@@ -2632,6 +2632,283 @@ $(function () {
     });
   });
 
+  // =========================================================================
+  // Export Open Tasks Drivers to Excel (DRIVER DETAIL + Secured Link)
+  // =========================================================================
+  let deeTasks = [];
+  let deeTemplates = [];
+  let deeSelectedIds = new Set();
+  let deeSavedMapping = null;
+
+  const deeDefaultFieldSets = {
+    iqama_number: [['ld_number'], ['iqama_number'], ['id_number'], ['iqama']],
+    truck_no: [['vehicle_number', 'right_letter', 'middle_letter', 'left_letter'], ['truck_no'], ['plate_number']],
+    license_expiry: [['license_id'], ['license_expiry'], ['license_date']],
+    owner_id: [['car_owner'], ['owner_id'], ['owner']],
+    sequence_no: [['driver_issue'], ['sequence_no'], ['sequnce_no'], ['truck_id']],
+    nationality: [['nationality'], ['country']]
+  };
+
+  function deeEsc(str) {
+    return $('<div>').text(str == null ? '' : String(str)).html();
+  }
+
+  function deePopulateFieldMappings(templateId) {
+    const tpl = deeTemplates.find(t => String(t.id) === String(templateId));
+    const fields = tpl ? tpl.fields : [];
+
+    $('.dee-map-select').each(function () {
+      const $sel = $(this);
+      const mapKey = $sel.data('key');
+
+      if ($sel.hasClass('select2-hidden-accessible')) {
+        $sel.select2('destroy');
+      }
+
+      let html = '';
+      fields.forEach(f => {
+        html += `<option value="${deeEsc(f.name)}">${deeEsc(f.label || f.name)} (${deeEsc(f.name)})</option>`;
+      });
+      $sel.html(html);
+
+      // Determine selected fields (saved array/string first, else smart multi-field guess)
+      let chosen = [];
+      if (deeSavedMapping && deeSavedMapping.mapping && deeSavedMapping.mapping[mapKey] !== undefined) {
+        const rawSaved = deeSavedMapping.mapping[mapKey];
+        const savedArr = Array.isArray(rawSaved) ? rawSaved : (rawSaved ? [rawSaved] : []);
+        chosen = savedArr.filter(name => fields.some(f => f.name === name));
+      }
+      if (!chosen.length && deeDefaultFieldSets[mapKey]) {
+        for (const candidateSet of deeDefaultFieldSets[mapKey]) {
+          const matched = candidateSet.filter(name => fields.some(f => f.name === name));
+          if (matched.length) {
+            chosen = matched;
+            break;
+          }
+        }
+      }
+
+      $sel.val(chosen);
+      $sel.select2({
+        dropdownParent: $('#driverExcelExportModal'),
+        width: '100%',
+        placeholder: '-- غير محدد (فارغ) --',
+        allowClear: true,
+        closeOnSelect: false
+      });
+    });
+  }
+
+  function deeGetFilteredTasks() {
+    const q = ($('#dee_search_input').val() || '').trim().toLowerCase();
+    const driverFilter = $('#dee_driver_filter').val();
+
+    return deeTasks.filter(t => {
+      if (driverFilter === 'with_driver' && !t.has_driver) return false;
+      if (!q) return true;
+      const hay = `${t.id} ${t.status} ${t.customer_name} ${t.driver_name || ''} ${t.driver_phone || ''} ${t.vehicle_name}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function deeUpdateSelectedCount() {
+    const cnt = deeSelectedIds.size;
+    $('#dee_selected_count, #dee_btn_count').text(cnt);
+    $('#btnConfirmDriverExcelExport').prop('disabled', cnt === 0);
+  }
+
+  function deeRenderTasksTable() {
+    const rows = deeGetFilteredTasks();
+    if (!rows.length) {
+      $('#dee_tasks_tbody').html('<tr><td colspan="7" class="text-center py-4 text-muted">لا توجد مهام مطابقة للبحث.</td></tr>');
+      $('#dee_master_checkbox').prop('checked', false);
+      return;
+    }
+
+    let html = '';
+    let selectableVisible = 0;
+    let checkedVisible = 0;
+
+    rows.forEach(t => {
+      const checked = t.has_driver && deeSelectedIds.has(t.id);
+      if (t.has_driver) {
+        selectableVisible++;
+        if (checked) checkedVisible++;
+      }
+      const driverCell = t.has_driver
+        ? `<span class="fw-semibold text-dark">${deeEsc(t.driver_name)}</span>`
+        : `<span class="badge bg-label-warning">بدون سائق</span>`;
+
+      html += `
+        <tr class="${t.has_driver ? '' : 'table-light text-muted'}">
+          <td class="text-center">
+            <input type="checkbox" class="form-check-input dee-task-checkbox" value="${t.id}"
+              ${checked ? 'checked' : ''} ${t.has_driver ? '' : 'disabled'}>
+          </td>
+          <td class="fw-bold">#${t.id}</td>
+          <td><span class="badge bg-label-info">${deeEsc(t.status)}</span></td>
+          <td>${deeEsc(t.customer_name)}</td>
+          <td>${driverCell}</td>
+          <td dir="ltr">${deeEsc(t.driver_phone || '—')}</td>
+          <td class="small">${deeEsc(t.vehicle_name)}</td>
+        </tr>
+      `;
+    });
+
+    $('#dee_tasks_tbody').html(html);
+    $('#dee_master_checkbox').prop('checked', selectableVisible > 0 && selectableVisible === checkedVisible);
+  }
+
+  $(document).on('click', '#btnOpenDriverExcelModal', function () {
+    deeSelectedIds.clear();
+    deeUpdateSelectedCount();
+    $('#dee_search_input').val('');
+    $('#dee_tasks_tbody').html('<tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>جاري تحميل المهام غير المغلقة...</td></tr>');
+    $('#driverExcelExportModal').modal('show');
+
+    fetch(`${baseUrl}admin/tasks/open-driver-export/list`, {
+      headers: { Accept: 'application/json' }
+    })
+      .then(r => r.json())
+      .then(j => {
+        deeTasks = j.tasks || [];
+        deeTemplates = j.templates || [];
+        let localSaved = null;
+        try {
+          localSaved = JSON.parse(localStorage.getItem('driver_excel_export_mapping_v2') || 'null');
+        } catch (_) {}
+        deeSavedMapping = localSaved || j.saved_mapping || null;
+
+        let tplHtml = '';
+        deeTemplates.forEach(tpl => {
+          tplHtml += `<option value="${tpl.id}">${deeEsc(tpl.name)}</option>`;
+        });
+        $('#dee_template_id').html(tplHtml);
+
+        const preferredTplId = (deeSavedMapping && deeSavedMapping.template_id) || j.default_template_id || (deeTemplates[0]?.id || '');
+        if (preferredTplId) $('#dee_template_id').val(String(preferredTplId));
+        if (deeSavedMapping && deeSavedMapping.doc_type) $('#dee_doc_type').val(deeSavedMapping.doc_type);
+        if (deeSavedMapping && deeSavedMapping.link_ttl_days !== undefined) $('#dee_link_ttl').val(String(deeSavedMapping.link_ttl_days));
+
+        deePopulateFieldMappings($('#dee_template_id').val());
+        deeRenderTasksTable();
+      })
+      .catch(err => {
+        console.error(err);
+        $('#dee_tasks_tbody').html('<tr><td colspan="7" class="text-center py-4 text-danger">تعذر تحميل المهام، حاول مرة أخرى.</td></tr>');
+      });
+  });
+
+  $(document).on('change', '#dee_template_id', function () {
+    deePopulateFieldMappings($(this).val());
+  });
+
+  $(document).on('input', '#dee_search_input', deeRenderTasksTable);
+  $(document).on('change', '#dee_driver_filter', deeRenderTasksTable);
+
+  $(document).on('change', '.dee-task-checkbox', function () {
+    const id = parseInt($(this).val(), 10);
+    if ($(this).is(':checked')) deeSelectedIds.add(id);
+    else deeSelectedIds.delete(id);
+    deeUpdateSelectedCount();
+    deeRenderTasksTable();
+  });
+
+  $(document).on('change', '#dee_master_checkbox', function () {
+    const check = $(this).is(':checked');
+    deeGetFilteredTasks().forEach(t => {
+      if (!t.has_driver) return;
+      if (check) deeSelectedIds.add(t.id);
+      else deeSelectedIds.delete(t.id);
+    });
+    deeUpdateSelectedCount();
+    deeRenderTasksTable();
+  });
+
+  $(document).on('click', '#dee_select_all_btn', function () {
+    deeGetFilteredTasks().forEach(t => {
+      if (t.has_driver) deeSelectedIds.add(t.id);
+    });
+    deeUpdateSelectedCount();
+    deeRenderTasksTable();
+  });
+
+  $(document).on('click', '#dee_deselect_all_btn', function () {
+    deeSelectedIds.clear();
+    deeUpdateSelectedCount();
+    deeRenderTasksTable();
+  });
+
+  $(document).on('click', '#btnConfirmDriverExcelExport', function () {
+    const taskIds = Array.from(deeSelectedIds);
+    if (!taskIds.length) return;
+
+    const mapping = {};
+    $('.dee-map-select').each(function () {
+      const val = $(this).val();
+      mapping[$(this).data('key')] = Array.isArray(val) ? val : (val ? [val] : []);
+    });
+
+    const payload = {
+      task_ids: taskIds,
+      template_id: $('#dee_template_id').val(),
+      doc_type: $('#dee_doc_type').val(),
+      link_ttl_days: parseInt($('#dee_link_ttl').val(), 10),
+      mapping
+    };
+
+    try {
+      localStorage.setItem('driver_excel_export_mapping_v2', JSON.stringify({
+        template_id: payload.template_id,
+        doc_type: payload.doc_type,
+        link_ttl_days: payload.link_ttl_days,
+        mapping: payload.mapping
+      }));
+    } catch (_) {}
+
+    const $btn = $(this);
+    const origHtml = $btn.html();
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> جاري التصدير...');
+
+    fetch(`${baseUrl}admin/tasks/open-driver-export/excel`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      body: JSON.stringify(payload)
+    })
+      .then(async res => {
+        if (!res.ok) {
+          let errMsg = 'تعذر استخراج ملف Excel.';
+          try {
+            const j = await res.json();
+            if (j.message) errMsg = j.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+        const disp = res.headers.get('Content-Disposition') || '';
+        const match = disp.match(/filename="?([^"]+)"?/i);
+        const filename = match ? match[1] : 'DRIVER_DETAIL_EXPORT.xlsx';
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        $('#driverExcelExportModal').modal('hide');
+      })
+      .catch(err => {
+        Swal.fire({ title: 'تعذر التصدير', text: err.message, icon: 'error' });
+      })
+      .finally(() => {
+        $btn.prop('disabled', deeSelectedIds.size === 0).html(origHtml);
+      });
+  });
+
   // Bulk share handler
   $(document).on('click', '#shareSelectedWhatsapp', function () {
     const selectedIds = [];

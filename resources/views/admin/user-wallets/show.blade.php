@@ -389,10 +389,12 @@
                 <i class="ti ti-plus me-0 me-sm-1 ti-xs"></i>
                 <span class="d-none d-sm-inline-block"> {{ __('Add Transaction') }}</span>
             </button>
+            @can('clear_user_wallet')
             <button class="clear-wallet btn btn-danger waves-effect waves-light mt-5 mx-2" id="clearWalletBtn">
                 <i class="ti ti-trash me-0 me-sm-1 ti-xs"></i>
                 <span class="d-none d-sm-inline-block"> {{ __('Clear Wallet') }}</span>
             </button>
+            @endcan
             @if($isInvestor)
                 <button class="btn btn-info waves-effect waves-light mt-5 mx-2" data-bs-toggle="modal"
                     data-bs-target="#manualCommissionModal">

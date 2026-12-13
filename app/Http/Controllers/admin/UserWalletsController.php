@@ -39,6 +39,7 @@ class UserWalletsController extends Controller
         'reinvestProfits',
       ]
     ]);
+    $this->middleware('permission:clear_user_wallet', ['only' => ['clearWallet']]);
     $this->middleware('permission:generate_user_payment_request', ['only' => ['getPaymentRequestData', 'logPaymentRequest']]);
     $this->middleware('permission:view_user_payment_requests_logs', ['only' => ['getPaymentRequestLogs']]);
   }
@@ -911,10 +912,18 @@ class UserWalletsController extends Controller
         return response()->json(['status' => 2, 'error' => 'المحفظة غير موجودة.']);
       }
 
-      // حذف جميع الحركات المرتبطة بالمحفظة
-      UserWalletTransaction::where('user_wallet_id', $wallet->id)->delete();
+      $deletedCount = DB::transaction(function () use ($wallet) {
+        return UserWalletTransaction::where('user_wallet_id', $wallet->id)->delete();
+      });
 
-      return response()->json(['status' => 1, 'success' => 'تمت تصفية المحفظة بنجاح (حذف جميع الحركات).']);
+      Log::warning('Admin cleared user wallet transactions', [
+        'admin_id'      => Auth::id(),
+        'target_user_id'=> $user->id,
+        'wallet_id'     => $wallet->id,
+        'deleted_count' => $deletedCount,
+      ]);
+
+      return response()->json(['status' => 1, 'success' => "تمت تصفية المحفظة بنجاح (تم حذف {$deletedCount} حركة)."]);
     } catch (Exception $e) {
       return response()->json(['status' => 2, 'error' => $e->getMessage()]);
     }

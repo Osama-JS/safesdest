@@ -12,7 +12,8 @@ class NotificationSettingsController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:general_settings');
+        $this->middleware('permission:view_notification_settings', ['only' => ['index']]);
+        $this->middleware('permission:manage_notification_settings', ['only' => ['toggleChannel', 'update']]);
     }
 
     /**
@@ -80,15 +81,24 @@ class NotificationSettingsController extends Controller
             'priority'        => 'required|in:high,normal,low',
         ]);
 
-        $setting->update([
-            'in_app_enabled'  => $request->boolean('in_app_enabled'),
-            'email_enabled'   => $request->boolean('email_enabled'),
-            'webpush_enabled' => $request->boolean('webpush_enabled'),
+        $updateData = [
             'target_roles'    => $request->input('target_roles', []),
             'target_user_ids' => $request->input('target_user_ids', []),
             'custom_emails'   => $request->input('custom_emails'),
             'priority'        => $request->input('priority', 'normal'),
-        ]);
+        ];
+
+        if ($request->has('in_app_enabled')) {
+            $updateData['in_app_enabled'] = $request->boolean('in_app_enabled');
+        }
+        if ($request->has('email_enabled')) {
+            $updateData['email_enabled'] = $request->boolean('email_enabled');
+        }
+        if ($request->has('webpush_enabled')) {
+            $updateData['webpush_enabled'] = $request->boolean('webpush_enabled');
+        }
+
+        $setting->update($updateData);
 
         return response()->json([
             'success' => true,

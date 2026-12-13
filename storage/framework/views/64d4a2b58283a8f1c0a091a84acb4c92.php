@@ -140,7 +140,7 @@
         <div class="platform-info" style="margin-top: 8px;">
           <div>تاريخ الإصدار: <?php echo e($issuedAt->format('Y-m-d H:i')); ?></div>
           <?php if($issuedBy): ?><div>أصدره: <?php echo e($issuedBy); ?></div><?php endif; ?>
-          <div>رقم المهمة: #<?php echo e($task->id); ?></div>
+          <?php if($task): ?><div>رقم المهمة: #<?php echo e($task->id); ?></div><?php endif; ?>
         </div>
       </td>
     </tr>
@@ -194,6 +194,7 @@
   </div>
 
   
+  <?php if($task): ?>
   <div class="section">
     <div class="section-title">بيانات المهمة</div>
     <table class="info-table">
@@ -210,6 +211,7 @@
       </tr>
     </table>
   </div>
+  <?php endif; ?>
 
   
   <?php

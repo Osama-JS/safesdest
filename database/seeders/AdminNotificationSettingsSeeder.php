@@ -76,6 +76,18 @@ class AdminNotificationSettingsSeeder extends Seeder
                 'target_roles'   => ['Owner', 'Admin'],
                 'priority'       => 'high',
             ],
+            [
+                'event_key'      => 'user_commission_start_date_updated',
+                'category'       => 'financial',
+                'name_ar'        => 'تعديل تاريخ بدء احتساب العمولة لمستخدم',
+                'name_en'        => 'User Commission Calculation Start Date Updated',
+                'description_ar' => 'يُطلق عند تعديل حقل تاريخ بدء احتساب العمولة (Commission Calculation Start Date) لأحد المستخدمين في صفحة المستخدمين.',
+                'in_app_enabled' => true,
+                'email_enabled'  => true,
+                'webpush_enabled'=> false,
+                'target_roles'   => ['Owner', 'Admin'],
+                'priority'       => 'high',
+            ],
 
             // ==========================================
             // 2. أحداث المهام والرحلات (Tasks)

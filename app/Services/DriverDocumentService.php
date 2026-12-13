@@ -116,9 +116,11 @@ class DriverDocumentService
      *
      * @return array{pdf: string, unmerged: array}
      */
-    public function buildPdfBundle(Task $task, Driver $driver, string $type): array
+    public function buildPdfBundle(?Task $task, Driver $driver, string $type): array
     {
-        $task->loadMissing(['customer', 'pickup', 'delivery', 'vehicle_size.type.vehicle']);
+        if ($task) {
+            $task->loadMissing(['customer', 'pickup', 'delivery', 'vehicle_size.type.vehicle']);
+        }
         $driver->loadMissing(['team', 'vehicle_size.type.vehicle']);
 
         $images   = $this->collectDriverImages($driver);
@@ -139,7 +141,7 @@ class DriverDocumentService
     /**
      * توليد محتوى الـ PDF الخام (للمعاينة المباشرة).
      */
-    public function buildPdf(Task $task, Driver $driver, string $type): string
+    public function buildPdf(?Task $task, Driver $driver, string $type): string
     {
         return $this->buildPdfBundle($task, $driver, $type)['pdf'];
     }

@@ -140,7 +140,7 @@
         <div class="platform-info" style="margin-top: 8px;">
           <div>تاريخ الإصدار: {{ $issuedAt->format('Y-m-d H:i') }}</div>
           @if($issuedBy)<div>أصدره: {{ $issuedBy }}</div>@endif
-          <div>رقم المهمة: #{{ $task->id }}</div>
+          @if($task)<div>رقم المهمة: #{{ $task->id }}</div>@endif
         </div>
       </td>
     </tr>
@@ -194,6 +194,7 @@
   </div>
 
   {{-- بيانات المهمة (قسيمة المهمة) --}}
+  @if($task)
   <div class="section">
     <div class="section-title">بيانات المهمة</div>
     <table class="info-table">
@@ -210,6 +211,7 @@
       </tr>
     </table>
   </div>
+  @endif
 
   {{-- فهرس المستندات والصور --}}
   @php

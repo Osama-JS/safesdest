@@ -236,7 +236,10 @@ class DriversController extends Controller
         $data->img = $data->image ? url($data->image) : null;
         $data->vehicle_type = $data->vehicle_size->vehicle_type_id;
         $data->vehicle = $data->vehicle_size->type->vehicle_id;
-        $fields = Form_Field::where('form_template_id', $data->form_template_id)->get();
+        $fields = Form_Field::where('form_template_id', $data->form_template_id)
+            ->orderBy('order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get();
 
         $data->fields = $fields;
 

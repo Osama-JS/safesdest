@@ -125,7 +125,7 @@ class TemplateController extends Controller
 
   public function getFields(Request $req)
   {
-    $data = Form_Field::where('form_template_id', $req->id)->orderBy('order', 'ASC')->get();
+    $data = Form_Field::where('form_template_id', $req->id)->orderBy('order', 'ASC')->orderBy('id', 'ASC')->get();
     if ($data->count() <= 0) {
       return response()->json(['status' => 2, 'error' => __('no fields in this template')]);
     }
@@ -134,7 +134,7 @@ class TemplateController extends Controller
 
   public function getPricing(Request $req)
   {
-    $fields = Form_Field::where('form_template_id', $req->id)->get();
+    $fields = Form_Field::where('form_template_id', $req->id)->orderBy('order', 'ASC')->orderBy('id', 'ASC')->get();
 
     $data = Pricing::where('pricing_template_id', $req->id)->where('status', 1)->get();
     if ($fields->count() <= 0) {

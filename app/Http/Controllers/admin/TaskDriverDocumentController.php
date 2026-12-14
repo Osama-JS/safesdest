@@ -19,6 +19,8 @@ class TaskDriverDocumentController extends Controller
             ->except(['signedDownload', 'signedDriverOnlyDownload', 'openTasksForExport', 'exportDriversExcel']);
         $this->middleware('permission:view_tasks')
             ->only(['openTasksForExport', 'exportDriversExcel']);
+        $this->middleware('permission:export_drivers_excel')
+            ->only(['openTasksForExport', 'exportDriversExcel']);
     }
 
     /**

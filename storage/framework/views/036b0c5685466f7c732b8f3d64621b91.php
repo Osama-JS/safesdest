@@ -202,10 +202,12 @@
             </h5>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view_drivers')): ?>
+                <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('export_drivers_excel')): ?>
                 <button type="button" class="btn btn-outline-primary shadow-sm" id="btnOpenDriversExcelModal">
                     <i class="ti ti-file-spreadsheet me-1"></i> <?php echo e(__('استخراج بيانات السائقين (Excel)')); ?>
 
                 </button>
+                <?php endif; ?>
                 <?php endif; ?>
                 <button class="add-new btn btn-primary waves-effect waves-light" data-bs-toggle="modal"
                     data-bs-target="#submitModal">

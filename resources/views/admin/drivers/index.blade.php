@@ -202,9 +202,11 @@
             </h5>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 @can('view_drivers')
+                @can('export_drivers_excel')
                 <button type="button" class="btn btn-outline-primary shadow-sm" id="btnOpenDriversExcelModal">
                     <i class="ti ti-file-spreadsheet me-1"></i> {{ __('استخراج بيانات السائقين (Excel)') }}
                 </button>
+                @endcan
                 @endcan
                 <button class="add-new btn btn-primary waves-effect waves-light" data-bs-toggle="modal"
                     data-bs-target="#submitModal">

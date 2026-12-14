@@ -26,6 +26,7 @@ class DriversController extends Controller
     public function __construct()
     {
         $this->middleware('permission:view_drivers', ['only' => ['index', 'getData', 'edit', 'downloadDocument', 'driversForExcelExport', 'exportDriversExcel']]);
+        $this->middleware('permission:export_drivers_excel', ['only' => ['driversForExcelExport', 'exportDriversExcel']]);
         $this->middleware('permission:save_drivers', ['only' => ['store']]);
         $this->middleware('permission:status_drivers', ['only' => ['chang_status']]);
         $this->middleware('permission:delete_drivers', ['only' => ['destroy']]);

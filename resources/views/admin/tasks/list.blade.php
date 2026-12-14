@@ -470,10 +470,12 @@
 
                 <!-- Button: Export Open Tasks Drivers to Excel -->
                 @can('view_tasks')
+                @can('export_drivers_excel')
                 <button type="button" class="btn btn-outline-primary shadow-sm"
                     id="btnOpenDriverExcelModal">
                     <i class="ti ti-file-spreadsheet me-1"></i> {{ __('استخراج بيانات السائقين (Excel)') }}
                 </button>
+                @endcan
                 @endcan
 
                 <!-- Button: Open Go-Tech Funding Modal -->

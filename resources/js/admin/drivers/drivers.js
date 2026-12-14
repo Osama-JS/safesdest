@@ -690,6 +690,353 @@ $(function () {
       dt_data.draw();
     }
   };
+
+  // =========================================================================
+  // Export Drivers Directly to Excel (DRIVER DETAIL + Secured Link)
+  // =========================================================================
+  let dxeCurrentPageDrivers = [];
+  let dxeTemplates = [];
+  let dxeSelectedIds = new Set();
+  let dxeSavedMapping = null;
+  let dxeCurrentPage = 1;
+  let dxeSearchTimer = null;
+
+  const dxeDefaultFieldSets = {
+    iqama_number: [['ld_number'], ['iqama_number'], ['id_number'], ['iqama']],
+    truck_no: [['vehicle_number', 'right_letter', 'middle_letter', 'left_letter'], ['truck_no'], ['plate_number']],
+    license_expiry: [['license_id'], ['license_expiry'], ['license_date']],
+    owner_id: [['car_owner'], ['owner_id'], ['owner']],
+    sequence_no: [['driver_issue'], ['sequence_no'], ['sequnce_no'], ['truck_id']],
+    nationality: [['nationality'], ['country']]
+  };
+
+  function dxeEsc(str) {
+    return $('<div>').text(str == null ? '' : String(str)).html();
+  }
+
+  function dxePopulateFieldMappings(templateId) {
+    const tpl = dxeTemplates.find(t => String(t.id) === String(templateId));
+    const fields = tpl ? tpl.fields : [];
+
+    $('.dxe-map-select').each(function () {
+      const $sel = $(this);
+      const mapKey = $sel.data('key');
+
+      if ($sel.hasClass('select2-hidden-accessible')) {
+        $sel.select2('destroy');
+      }
+
+      let html = '';
+      fields.forEach(f => {
+        html += `<option value="${dxeEsc(f.name)}">${dxeEsc(f.label || f.name)} (${dxeEsc(f.name)})</option>`;
+      });
+      $sel.html(html);
+
+      let chosen = [];
+      if (dxeSavedMapping && dxeSavedMapping.mapping && dxeSavedMapping.mapping[mapKey] !== undefined) {
+        const rawSaved = dxeSavedMapping.mapping[mapKey];
+        const savedArr = Array.isArray(rawSaved) ? rawSaved : (rawSaved ? [rawSaved] : []);
+        chosen = savedArr.filter(name => fields.some(f => f.name === name));
+      }
+      if (!chosen.length && dxeDefaultFieldSets[mapKey]) {
+        for (const candidateSet of dxeDefaultFieldSets[mapKey]) {
+          const matched = candidateSet.filter(name => fields.some(f => f.name === name));
+          if (matched.length) {
+            chosen = matched;
+            break;
+          }
+        }
+      }
+
+      $sel.val(chosen);
+      $sel.select2({
+        dropdownParent: $('#driversExcelExportModal'),
+        width: '100%',
+        placeholder: '-- غير محدد (فارغ) --',
+        allowClear: true,
+        closeOnSelect: false
+      });
+    });
+  }
+
+  function dxeUpdateSelectedCount() {
+    const cnt = dxeSelectedIds.size;
+    $('#dxe_selected_count, #dxe_btn_count').text(cnt);
+    $('#btnConfirmDriversExcelExport').prop('disabled', cnt === 0);
+  }
+
+  function dxeRenderDriversTable() {
+    const rows = dxeCurrentPageDrivers;
+    if (!rows.length) {
+      $('#dxe_drivers_tbody').html('<tr><td colspan="7" class="text-center py-4 text-muted">لا يوجد سائقون مطابقون للبحث.</td></tr>');
+      $('#dxe_master_checkbox').prop('checked', false);
+      return;
+    }
+
+    let html = '';
+    let checkedVisible = 0;
+
+    rows.forEach(d => {
+      const checked = dxeSelectedIds.has(d.id);
+      if (checked) checkedVisible++;
+      const statusBadge = d.status === 'active'
+        ? '<span class="badge bg-label-success">نشط</span>'
+        : `<span class="badge bg-label-secondary">${dxeEsc(d.status)}</span>`;
+
+      html += `
+        <tr>
+          <td class="text-center">
+            <input type="checkbox" class="form-check-input dxe-driver-checkbox" value="${d.id}" ${checked ? 'checked' : ''}>
+          </td>
+          <td class="fw-bold">${dxeEsc(d.driver_code)}</td>
+          <td class="fw-semibold text-dark">${dxeEsc(d.name)}</td>
+          <td dir="ltr">${dxeEsc(d.phone || '—')}</td>
+          <td>${dxeEsc(d.team_name)}</td>
+          <td class="small">${dxeEsc(d.vehicle_name)}</td>
+          <td>${statusBadge}</td>
+        </tr>
+      `;
+    });
+
+    $('#dxe_drivers_tbody').html(html);
+    $('#dxe_master_checkbox').prop('checked', rows.length > 0 && rows.length === checkedVisible);
+  }
+
+  function dxeRenderPagination(pg) {
+    if (!pg) return;
+    $('#dxe_pagination_info').text(`عرض ${pg.from} إلى ${pg.to} من أصل ${pg.total} سائق`);
+
+    const cur = pg.current_page;
+    const last = pg.last_page;
+    if (last <= 1) {
+      $('#dxe_pagination').html('');
+      return;
+    }
+
+    let html = `
+      <li class="page-item ${cur <= 1 ? 'disabled' : ''}">
+        <a class="page-link dxe-page-link" href="javascript:;" data-page="${cur - 1}">السابق</a>
+      </li>
+    `;
+
+    const start = Math.max(1, cur - 2);
+    const end = Math.min(last, cur + 2);
+    if (start > 1) {
+      html += `<li class="page-item"><a class="page-link dxe-page-link" href="javascript:;" data-page="1">1</a></li>`;
+      if (start > 2) html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+    }
+    for (let p = start; p <= end; p++) {
+      html += `<li class="page-item ${p === cur ? 'active' : ''}"><a class="page-link dxe-page-link" href="javascript:;" data-page="${p}">${p}</a></li>`;
+    }
+    if (end < last) {
+      if (end < last - 1) html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+      html += `<li class="page-item"><a class="page-link dxe-page-link" href="javascript:;" data-page="${last}">${last}</a></li>`;
+    }
+
+    html += `
+      <li class="page-item ${cur >= last ? 'disabled' : ''}">
+        <a class="page-link dxe-page-link" href="javascript:;" data-page="${cur + 1}">التالي</a>
+      </li>
+    `;
+    $('#dxe_pagination').html(html);
+  }
+
+  function dxeLoadDriversPage(page = 1, includeTemplates = false) {
+    dxeCurrentPage = page;
+    const params = new URLSearchParams({
+      page: String(page),
+      per_page: $('#dxe_per_page').val() || '25',
+      search: ($('#dxe_search_input').val() || '').trim(),
+      status: $('#dxe_status_filter').val() || 'all',
+      include_templates: includeTemplates ? '1' : '0'
+    });
+
+    $('#dxe_drivers_tbody').html('<tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>جاري تحميل السائقين...</td></tr>');
+
+    fetch(`${baseUrl}admin/drivers/excel-export/list?${params.toString()}`, {
+      headers: { Accept: 'application/json' }
+    })
+      .then(r => r.json())
+      .then(j => {
+        dxeCurrentPageDrivers = j.drivers || [];
+        if (includeTemplates && j.templates) {
+          dxeTemplates = j.templates || [];
+          try {
+            dxeSavedMapping = JSON.parse(localStorage.getItem('driver_excel_export_mapping_v2') || 'null');
+          } catch (_) {
+            dxeSavedMapping = null;
+          }
+
+          let tplHtml = '';
+          dxeTemplates.forEach(tpl => {
+            tplHtml += `<option value="${tpl.id}">${dxeEsc(tpl.name)}</option>`;
+          });
+          $('#dxe_template_id').html(tplHtml);
+
+          const preferredTplId = (dxeSavedMapping && dxeSavedMapping.template_id) || j.default_template_id || (dxeTemplates[0]?.id || '');
+          if (preferredTplId) $('#dxe_template_id').val(String(preferredTplId));
+          if (dxeSavedMapping && dxeSavedMapping.doc_type) $('#dxe_doc_type').val(dxeSavedMapping.doc_type);
+          if (dxeSavedMapping && dxeSavedMapping.link_ttl_days !== undefined) $('#dxe_link_ttl').val(String(dxeSavedMapping.link_ttl_days));
+
+          dxePopulateFieldMappings($('#dxe_template_id').val());
+        }
+
+        dxeRenderDriversTable();
+        dxeRenderPagination(j.pagination);
+      })
+      .catch(err => {
+        console.error(err);
+        $('#dxe_drivers_tbody').html('<tr><td colspan="7" class="text-center py-4 text-danger">تعذر تحميل السائقين، حاول مرة أخرى.</td></tr>');
+      });
+  }
+
+  $(document).on('click', '#btnOpenDriversExcelModal', function () {
+    dxeSelectedIds.clear();
+    dxeUpdateSelectedCount();
+    $('#dxe_search_input').val('');
+    $('#driversExcelExportModal').modal('show');
+    dxeLoadDriversPage(1, true);
+  });
+
+  $(document).on('change', '#dxe_template_id', function () {
+    dxePopulateFieldMappings($(this).val());
+  });
+
+  $(document).on('input', '#dxe_search_input', function () {
+    clearTimeout(dxeSearchTimer);
+    dxeSearchTimer = setTimeout(() => dxeLoadDriversPage(1, false), 300);
+  });
+
+  $(document).on('change', '#dxe_status_filter, #dxe_per_page', function () {
+    dxeLoadDriversPage(1, false);
+  });
+
+  $(document).on('click', '.dxe-page-link', function () {
+    const page = parseInt($(this).data('page'), 10);
+    if (!Number.isNaN(page) && page >= 1) {
+      dxeLoadDriversPage(page, false);
+    }
+  });
+
+  $(document).on('change', '.dxe-driver-checkbox', function () {
+    const id = parseInt($(this).val(), 10);
+    if ($(this).is(':checked')) dxeSelectedIds.add(id);
+    else dxeSelectedIds.delete(id);
+    dxeUpdateSelectedCount();
+    dxeRenderDriversTable();
+  });
+
+  $(document).on('change', '#dxe_master_checkbox', function () {
+    const check = $(this).is(':checked');
+    dxeCurrentPageDrivers.forEach(d => {
+      if (check) dxeSelectedIds.add(d.id);
+      else dxeSelectedIds.delete(d.id);
+    });
+    dxeUpdateSelectedCount();
+    dxeRenderDriversTable();
+  });
+
+  $(document).on('click', '#dxe_select_page_btn', function () {
+    dxeCurrentPageDrivers.forEach(d => dxeSelectedIds.add(d.id));
+    dxeUpdateSelectedCount();
+    dxeRenderDriversTable();
+  });
+
+  $(document).on('click', '#dxe_select_all_btn', function () {
+    const params = new URLSearchParams({
+      search: ($('#dxe_search_input').val() || '').trim(),
+      status: $('#dxe_status_filter').val() || 'all',
+      ids_only: '1'
+    });
+    const $btn = $(this);
+    $btn.prop('disabled', true);
+    fetch(`${baseUrl}admin/drivers/excel-export/list?${params.toString()}`, {
+      headers: { Accept: 'application/json' }
+    })
+      .then(r => r.json())
+      .then(j => {
+        (j.ids || []).forEach(id => dxeSelectedIds.add(parseInt(id, 10)));
+        dxeUpdateSelectedCount();
+        dxeRenderDriversTable();
+      })
+      .finally(() => $btn.prop('disabled', false));
+  });
+
+  $(document).on('click', '#dxe_deselect_all_btn', function () {
+    dxeSelectedIds.clear();
+    dxeUpdateSelectedCount();
+    dxeRenderDriversTable();
+  });
+
+  $(document).on('click', '#btnConfirmDriversExcelExport', function () {
+    const driverIds = Array.from(dxeSelectedIds);
+    if (!driverIds.length) return;
+
+    const mapping = {};
+    $('.dxe-map-select').each(function () {
+      const val = $(this).val();
+      mapping[$(this).data('key')] = Array.isArray(val) ? val : (val ? [val] : []);
+    });
+
+    const payload = {
+      driver_ids: driverIds,
+      template_id: $('#dxe_template_id').val(),
+      doc_type: $('#dxe_doc_type').val(),
+      link_ttl_days: parseInt($('#dxe_link_ttl').val(), 10),
+      mapping
+    };
+
+    try {
+      localStorage.setItem('driver_excel_export_mapping_v2', JSON.stringify({
+        template_id: payload.template_id,
+        doc_type: payload.doc_type,
+        link_ttl_days: payload.link_ttl_days,
+        mapping: payload.mapping
+      }));
+    } catch (_) {}
+
+    const $btn = $(this);
+    const origHtml = $btn.html();
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> جاري التصدير...');
+
+    fetch(`${baseUrl}admin/drivers/excel-export/download`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      body: JSON.stringify(payload)
+    })
+      .then(async res => {
+        if (!res.ok) {
+          let errMsg = 'تعذر استخراج ملف Excel.';
+          try {
+            const j = await res.json();
+            if (j.message) errMsg = j.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+        const disp = res.headers.get('Content-Disposition') || '';
+        const match = disp.match(/filename="?([^"]+)"?/i);
+        const filename = match ? match[1] : 'DRIVER_DETAIL_EXPORT.xlsx';
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        $('#driversExcelExportModal').modal('hide');
+      })
+      .catch(err => {
+        Swal.fire({ title: 'تعذر التصدير', text: err.message, icon: 'error' });
+      })
+      .finally(() => {
+        $btn.prop('disabled', dxeSelectedIds.size === 0).html(origHtml);
+      });
+  });
 });
 /* ================  Select Vehicles Code   =============== */
 let vehicleIndex = 0;

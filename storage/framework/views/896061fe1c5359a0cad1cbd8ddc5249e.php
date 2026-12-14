@@ -7,7 +7,7 @@
 
 
 
-<?php $__env->startSection('title', 'Login'); ?>
+<?php $__env->startSection('title', __('Login')); ?>
 
 <?php $__env->startSection('page-style'); ?>
     <!-- Page -->
@@ -39,7 +39,7 @@
             <li>
                 <a class="dropdown-item <?php echo e(app()->getLocale() === 'ar' ? 'active' : ''); ?>" href="<?php echo e(url('lang/ar')); ?>"
                     data-language="ar" data-text-direction="rtl">
-                    <span>Arabic</span>
+                    <span><?php echo e(__('Arabic')); ?></span>
                 </a>
             </li>
 
@@ -185,7 +185,7 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>"
-                                    name="captcha" placeholder="Enter captcha code" required>
+                                    name="captcha" placeholder="<?php echo e(__('Enter captcha code')); ?>" required>
                                 <?php $__errorArgs = ['captcha'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

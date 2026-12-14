@@ -6,7 +6,7 @@
 ?>
 
 
-<?php $__env->startSection('title', 'Login Basic - Pages'); ?>
+<?php $__env->startSection('title', __('Login')); ?>
 
 <?php $__env->startSection('vendor-style'); ?>
     <?php echo app('Illuminate\Foundation\Vite')(['resources/assets/vendor/libs/@form-validation/form-validation.scss']); ?>
@@ -311,7 +311,7 @@
                 <li>
                     <a class="dropdown-item <?php echo e(app()->getLocale() === 'ar' ? 'active' : ''); ?>" href="<?php echo e(url('lang/ar')); ?>"
                         data-language="ar" data-text-direction="rtl">
-                        <span>Arabic</span>
+                        <span><?php echo e(__('Arabic')); ?></span>
                     </a>
                 </li>
 
@@ -474,7 +474,7 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>"
-                                    id="login-email" name="email" placeholder="Email Address" autocomplete="email"
+                                    id="login-email" name="email" placeholder="<?php echo e(__('Email Address')); ?>" autocomplete="email"
                                     autofocus value="<?php echo e(old('email')); ?>" required>
                                 <label for="login-email">
                                     <i class="ti ti-mail me-2"></i><?php echo e(__('Email Address')); ?>
@@ -510,7 +510,7 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" name="password"
-                                    placeholder="Password" autocomplete="current-password" required />
+                                    placeholder="<?php echo e(__('Password')); ?>" autocomplete="current-password" required />
 
                                 <label for="login-password">
                                     <i class="ti ti-lock me-2"></i><?php echo e(__('Password')); ?>
@@ -578,7 +578,7 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>"
-                                        name="captcha" placeholder="Enter captcha code" required>
+                                        name="captcha" placeholder="<?php echo e(__('Enter captcha code')); ?>" required>
                                     <?php $__errorArgs = ['captcha'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

@@ -25,7 +25,7 @@ class DriversController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:view_drivers', ['only' => ['index', 'getData', 'edit', 'downloadDocument']]);
+        $this->middleware('permission:view_drivers', ['only' => ['index', 'getData', 'edit', 'downloadDocument', 'driversForExcelExport', 'exportDriversExcel']]);
         $this->middleware('permission:save_drivers', ['only' => ['store']]);
         $this->middleware('permission:status_drivers', ['only' => ['chang_status']]);
         $this->middleware('permission:delete_drivers', ['only' => ['destroy']]);
@@ -1000,6 +1000,122 @@ class DriversController extends Controller
         return response($pdf)
             ->header('Content-Type', 'application/pdf')
             ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+    }
+
+    /**
+     * جلب قائمة السائقين (مع Pagination وبحث وفلترة من الخادم) وقوالبهم لتهيئة نافذة التصدير إلى Excel.
+     */
+    public function driversForExcelExport(Request $request)
+    {
+        $perPage = min(100, max(10, (int) $request->query('per_page', 25)));
+        $search  = trim((string) $request->query('search', ''));
+        $status  = (string) $request->query('status', 'all');
+
+        $query = Driver::with(['team:id,name', 'vehicle_size.type.vehicle'])
+            ->select(['id', 'name', 'driver_code', 'phone', 'phone_code', 'status', 'team_id', 'vehicle_size_id', 'form_template_id'])
+            ->orderByDesc('id');
+
+        if ($status === 'active') {
+            $query->where('status', 'active');
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $like = "%{$search}%";
+                $q->where('name', 'ILIKE', $like)
+                    ->orWhere('driver_code', 'ILIKE', $like)
+                    ->orWhere('phone', 'ILIKE', $like)
+                    ->orWhereHas('team', fn($tq) => $tq->where('name', 'ILIKE', $like));
+                if (is_numeric($search)) {
+                    $q->orWhere('id', (int) $search);
+                }
+            });
+        }
+
+        if ($request->boolean('ids_only')) {
+            return response()->json([
+                'status' => 1,
+                'ids'    => $query->pluck('id')->values(),
+            ]);
+        }
+
+        $paginated = $query->paginate($perPage);
+
+        $drivers = $paginated->getCollection()->map(function ($d) {
+            $vehicleName = trim(($d->vehicle_size?->type?->vehicle?->name ?? '') . ' ' . ($d->vehicle_size?->type?->name ?? '') . ' ' . ($d->vehicle_size?->name ?? ''));
+            return [
+                'id'           => $d->id,
+                'driver_code'  => $d->driver_code ?: ('#' . $d->id),
+                'name'         => $d->name,
+                'phone'        => trim(($d->phone_code ? $d->phone_code . ' ' : '') . ($d->phone ?? '')),
+                'team_name'    => $d->team?->name ?? 'سائق فردي',
+                'vehicle_name' => $vehicleName ?: '—',
+                'status'       => $d->status,
+            ];
+        })->values();
+
+        $payload = [
+            'status'     => 1,
+            'drivers'    => $drivers,
+            'pagination' => [
+                'current_page' => $paginated->currentPage(),
+                'last_page'    => $paginated->lastPage(),
+                'per_page'     => $paginated->perPage(),
+                'total'        => $paginated->total(),
+                'from'         => $paginated->firstItem() ?? 0,
+                'to'           => $paginated->lastItem() ?? 0,
+            ],
+        ];
+
+        if ($request->boolean('include_templates', true)) {
+            $payload['templates'] = Form_Template::with(['fields' => fn($q) => $q->orderBy('order', 'ASC')->orderBy('id', 'ASC')])
+                ->orderBy('id')
+                ->get()
+                ->map(fn($tpl) => [
+                    'id'     => $tpl->id,
+                    'name'   => $tpl->name,
+                    'fields' => $tpl->fields->map(fn($f) => [
+                        'name'  => $f->name,
+                        'label' => $f->label,
+                        'type'  => $f->type,
+                    ])->values(),
+                ])->values();
+            $payload['default_template_id'] = (int) Settings::getValue('driver_template', 2);
+        }
+
+        return response()->json($payload);
+    }
+
+    /**
+     * تصدير بيانات السائقين المحددين إلى Excel مع رابط ملف الفسح أو التصريح المؤمّن (بدون مهمة).
+     */
+    public function exportDriversExcel(Request $request, DriverDocumentService $docService)
+    {
+        $request->validate([
+            'driver_ids'    => 'required|array|min:1',
+            'driver_ids.*'  => 'integer',
+            'doc_type'      => 'required|in:clearance,permit',
+            'link_ttl_days' => 'nullable|integer|in:0,7,30,90',
+            'mapping'       => 'nullable|array',
+        ]);
+
+        $drivers = Driver::whereIn('id', $request->input('driver_ids', []))
+            ->orderByDesc('id')
+            ->get();
+
+        if ($drivers->isEmpty()) {
+            return response()->json([
+                'status'  => 0,
+                'message' => 'لم يتم العثور على سائقين ضمن التحديد.',
+            ], 422);
+        }
+
+        return $docService->buildDriversExcelResponse(
+            $drivers,
+            $request->input('doc_type', 'clearance'),
+            (int) $request->input('link_ttl_days', 30),
+            $request->input('mapping', [])
+        );
     }
 }
 

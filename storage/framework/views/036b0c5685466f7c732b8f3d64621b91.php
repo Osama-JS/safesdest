@@ -200,11 +200,19 @@
                 <?php echo e(__('Drivers')); ?>
 
             </h5>
-            <button class="add-new btn btn-primary waves-effect waves-light" data-bs-toggle="modal"
-                data-bs-target="#submitModal">
-                <i class="ti ti-plus me-0 me-sm-1 ti-xs"></i>
-                <span class="d-none d-sm-inline-block"> <?php echo e(__('Add New Driver')); ?></span>
-            </button>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view_drivers')): ?>
+                <button type="button" class="btn btn-outline-primary shadow-sm" id="btnOpenDriversExcelModal">
+                    <i class="ti ti-file-spreadsheet me-1"></i> <?php echo e(__('استخراج بيانات السائقين (Excel)')); ?>
+
+                </button>
+                <?php endif; ?>
+                <button class="add-new btn btn-primary waves-effect waves-light" data-bs-toggle="modal"
+                    data-bs-target="#submitModal">
+                    <i class="ti ti-plus me-0 me-sm-1 ti-xs"></i>
+                    <span class="d-none d-sm-inline-block"> <?php echo e(__('Add New Driver')); ?></span>
+                </button>
+            </div>
         </div>
         <div class="card-datatable table-responsive">
             <table class="datatables-users table">
@@ -634,9 +642,9 @@
                                                                 for="driver-bank-country"><?php echo e(__('Bank Country')); ?></label>
                                                             <select name="bank_country" id="driver-bank-country"
                                                                 class="form-select">
-                                                                <option value="SA" selected>Saudi Arabia (SA)</option>
-                                                                <option value="AE">United Arab Emirates (AE)</option>
-                                                                <option value="EG">Egypt (EG)</option>
+                                                                <option value="SA" selected><?php echo e(__('Saudi Arabia')); ?> (SA)</option>
+                                                                <option value="AE"><?php echo e(__('United Arab Emirates')); ?> (AE)</option>
+                                                                <option value="EG"><?php echo e(__('Egypt')); ?> (EG)</option>
                                                             </select>
                                                             <span class="bank_country-error text-danger text-error"></span>
                                                         </div>
@@ -698,6 +706,155 @@
 
     
     <?php echo $__env->make('admin.partials.signature-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+    
+    <div class="modal fade" id="driversExcelExportModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-white border-0 shadow-lg">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="ti ti-file-spreadsheet fs-2 text-primary"></i>
+                        <div>
+                            <h5 class="modal-title mb-0 fw-bold">استخراج بيانات السائقين (Excel)</h5>
+                            <small class="text-muted">اختر السائقين مباشرة (بدون ارتباط بمهام) مع عمود رابط ملف الفسح أو التصريح المؤمّن</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body bg-white p-4">
+                    <div class="card border bg-white mb-3 shadow-none">
+                        <div class="card-header bg-white py-2 px-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="fw-bold text-dark"><i class="ti ti-adjustments me-1 text-primary"></i>إعدادات القالب وربط بيانات السائق الإضافية</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary bg-white" data-bs-toggle="collapse" data-bs-target="#dxeMappingCollapse" aria-expanded="true">
+                                <i class="ti ti-chevron-down me-1"></i>إظهار / إخفاء ربط الحقول
+                            </button>
+                        </div>
+                        <div class="card-body bg-white p-3">
+                            <div class="row g-3 mb-2">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold small">قالب بيانات السائق (Template)</label>
+                                    <select id="dxe_template_id" class="form-select form-select-sm"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold small">نوع الملف في عمود الرابط المؤمّن</label>
+                                    <select id="dxe_doc_type" class="form-select form-select-sm">
+                                        <option value="clearance">ملف الفسح (Clearance Link)</option>
+                                        <option value="permit">ملف التصريح (Permit Link)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold small">صلاحية الرابط المؤمّن</label>
+                                    <select id="dxe_link_ttl" class="form-select form-select-sm">
+                                        <option value="7">7 أيام</option>
+                                        <option value="30" selected>30 يوماً (موصى به)</option>
+                                        <option value="90">90 يوماً</option>
+                                        <option value="0">دائم بتوقيع آمن</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="collapse show" id="dxeMappingCollapse">
+                                <hr class="my-2">
+                                <div class="text-muted small mb-2"><i class="ti ti-info-circle me-1"></i>يمكنك اختيار أكثر من حقل لدمج قيمها معاً في نفس العمود.</div>
+                                <div class="row g-2">
+                                    <div class="col-md-4 col-sm-6">
+                                        <label class="form-label small mb-1">عمود <code>Iqama Number</code></label>
+                                        <select class="form-select form-select-sm dxe-map-select" data-key="iqama_number" multiple="multiple"></select>
+                                    </div>
+                                    <div class="col-md-4 col-sm-6">
+                                        <label class="form-label small mb-1">عمود <code>Truck No</code></label>
+                                        <select class="form-select form-select-sm dxe-map-select" data-key="truck_no" multiple="multiple"></select>
+                                    </div>
+                                    <div class="col-md-4 col-sm-6">
+                                        <label class="form-label small mb-1">عمود <code>License Expiry</code></label>
+                                        <select class="form-select form-select-sm dxe-map-select" data-key="license_expiry" multiple="multiple"></select>
+                                    </div>
+                                    <div class="col-md-4 col-sm-6">
+                                        <label class="form-label small mb-1">عمود <code>Owner I'D</code></label>
+                                        <select class="form-select form-select-sm dxe-map-select" data-key="owner_id" multiple="multiple"></select>
+                                    </div>
+                                    <div class="col-md-4 col-sm-6">
+                                        <label class="form-label small mb-1">عمود <code>Sequnce No</code></label>
+                                        <select class="form-select form-select-sm dxe-map-select" data-key="sequence_no" multiple="multiple"></select>
+                                    </div>
+                                    <div class="col-md-4 col-sm-6">
+                                        <label class="form-label small mb-1">عمود <code>Nationality</code></label>
+                                        <select class="form-select form-select-sm dxe-map-select" data-key="nationality" multiple="multiple"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 520px;">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="ti ti-search"></i></span>
+                                <input type="text" id="dxe_search_input" class="form-control" placeholder="ابحث باسم السائق، الرمز، الهاتف، الفريق...">
+                            </div>
+                            <select id="dxe_status_filter" class="form-select form-select-sm" style="max-width: 175px;">
+                                <option value="active">النشطين فقط</option>
+                                <option value="all" selected>جميع السائقين</option>
+                            </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-label-primary">المحدد: <span id="dxe_selected_count">0</span></span>
+                            <button type="button" class="btn btn-sm btn-outline-primary bg-white" id="dxe_select_page_btn">تحديد الصفحة</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary bg-white" id="dxe_select_all_btn">تحديد الكل</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary bg-white" id="dxe_deselect_all_btn">إلغاء التحديد</button>
+                        </div>
+                    </div>
+
+                    <div class="border rounded bg-white" style="max-height: 330px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle mb-0 bg-white">
+                            <thead class="bg-white sticky-top border-bottom">
+                                <tr>
+                                    <th style="width: 42px;" class="text-center">
+                                        <input type="checkbox" class="form-check-input" id="dxe_master_checkbox">
+                                    </th>
+                                    <th style="width: 90px;">الرمز</th>
+                                    <th>اسم السائق</th>
+                                    <th>الهاتف</th>
+                                    <th>الفريق</th>
+                                    <th>المركبة</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dxe_drivers_tbody">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">جاري تحميل السائقين...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                        <div class="d-flex align-items-center gap-2 small text-muted">
+                            <span id="dxe_pagination_info">عرض 0 إلى 0 من 0</span>
+                            <select id="dxe_per_page" class="form-select form-select-sm" style="width: auto;">
+                                <option value="15">15</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        <nav aria-label="Drivers pagination">
+                            <ul class="pagination pagination-sm mb-0" id="dxe_pagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-white border-top py-3">
+                    <button type="button" class="btn btn-outline-secondary bg-white" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary" id="btnConfirmDriversExcelExport" disabled>
+                        <i class="ti ti-file-spreadsheet me-1"></i> استخراج إلى Excel (<span id="dxe_btn_count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     
     <div class="modal fade" id="driverDocumentStudioModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" style="z-index: 1090;">

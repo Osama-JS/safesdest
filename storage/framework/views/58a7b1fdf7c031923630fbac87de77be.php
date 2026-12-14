@@ -791,7 +791,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content shadow-lg">
             <div class="modal-header border-0">
-                <h5 class="modal-title mx-auto">اختر نوع المهمة</h5>
+                <h5 class="modal-title mx-auto"><?php echo e(__('Choose Task Type')); ?></h5>
                 <button type="button" class="btn-close position-absolute end-0 me-3 mt-2" data-bs-dismiss="modal"
                     aria-label="Close"></button>
             </div>
@@ -803,7 +803,7 @@
                     class="task_type_template btn btn-outline-primary d-flex align-items-center justify-content-center gap-2 px-4 py-2 rounded-pill"
                     data-template="<?php echo e($task_template?->value); ?>">
                     <i class="fas fa-tasks"></i>
-                    <span>إنشاء مهمة داخلية</span>
+                    <span><?php echo e(__('Create Internal Task')); ?></span>
                 </button>
 
                 <?php if(($task_to_template->value ?? null) !== null): ?>
@@ -812,7 +812,7 @@
                         class="task_type_template btn btn-outline-success d-flex align-items-center justify-content-center gap-2 px-4 py-2 rounded-pill"
                         data-template="<?php echo e($task_to_template?->value); ?>">
                         <i class="fas fa-ship"></i>
-                        <span>إنشاء مهمة تصدير عبر الميناء</span>
+                        <span><?php echo e(__('Create Port Export Task')); ?></span>
                     </button>
                 <?php endif; ?>
 
@@ -824,7 +824,7 @@
                         class="task_type_template btn btn-outline-warning d-flex align-items-center justify-content-center gap-2 px-4 py-2 rounded-pill text-dark"
                         data-template="<?php echo e($task_from_template?->value); ?>">
                         <i class="fas fa-dolly-flatbed"></i>
-                        <span>إنشاء مهمة استيراد من الميناء</span>
+                        <span><?php echo e(__('Create Port Import Task')); ?></span>
                     </button>
                 <?php endif; ?>
 
@@ -833,7 +833,7 @@
                     class="btn btn-outline-info d-flex align-items-center justify-content-center gap-2 px-4 py-2 rounded-pill"
                     data-bs-toggle="modal" data-bs-target="#b2bTaskModal" data-bs-dismiss="modal">
                     <i class="fas fa-building"></i>
-                    <span>إنشاء مهمة شركة (B2B)</span>
+                    <span><?php echo e(__('Create Company Task (B2B)')); ?></span>
                 </button>
 
 

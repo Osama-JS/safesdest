@@ -814,6 +814,8 @@ Route::middleware('rate.limit')->group(function () {
                 Route::delete('/drivers/delete/{id}', [DriversController::class, 'destroy'])->name('drivers.delete');
                 Route::post('/drivers/wallet/create', [DriversController::class, 'createWallet'])->name('drivers.wallet.create');
                 Route::get('/drivers/{id}/document-download', [DriversController::class, 'downloadDocument'])->name('drivers.document.download');
+                Route::get('/drivers/excel-export/list', [DriversController::class, 'driversForExcelExport'])->name('drivers.excel_export.list');
+                Route::post('/drivers/excel-export/download', [DriversController::class, 'exportDriversExcel'])->name('drivers.excel_export.download');
                 Route::post('/ocr/extract', [\App\Http\Controllers\Api\DriverOcrController::class, 'extract'])->name('admin.ocr.extract');
 
 
@@ -1200,6 +1202,9 @@ Route::middleware(['auth:web', 'investor'])
 Route::get('driver-documents/secure/{task}/{driver}/{type}', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'signedDownload'])
     ->middleware('signed')
     ->name('signed.driver_document.pdf');
+Route::get('driver-documents/driver-only/{driver}/{type}', [App\Http\Controllers\admin\TaskDriverDocumentController::class, 'signedDriverOnlyDownload'])
+    ->middleware('signed')
+    ->name('signed.driver_only_document.pdf');
 
 // Firebase Testing Routes
 Route::prefix('test-firebase')->group(function () {

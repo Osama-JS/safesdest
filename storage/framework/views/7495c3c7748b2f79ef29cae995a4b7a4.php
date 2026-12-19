@@ -20,46 +20,159 @@
         labelColor = config.colors.textMuted;
         borderColor = config.colors.borderColor;
 
-        // Profit Chart
-        const profitChartEl = document.querySelector('#profitChart'),
-            profitChartConfig = {
-                series: [{
-                    name: '<?php echo e(__('Profits (SAR)')); ?>',
-                    data: <?php echo json_encode($chartData['data'], 15, 512) ?>
-                }],
+        // Profit Growth Grouped Bar Chart (Cumulative Capital vs Cumulative Earned Commissions)
+        let currentChartData = <?php echo json_encode($chartData, 15, 512) ?>;
+        const profitChartEl = document.querySelector('#profitChart');
+        let profitChart = null;
+
+        function buildProfitChartOptions(cd) {
+            return {
+                series: [
+                    {
+                        name: <?php echo json_encode(__('Base Capital'), 15, 512) ?>,
+                        data: cd.capital || []
+                    },
+                    {
+                        name: <?php echo json_encode(__('Total Earned Commissions'), 15, 512) ?>,
+                        data: cd.commissions || []
+                    }
+                ],
                 chart: {
-                    height: 250,
-                    type: 'area',
+                    height: 300,
+                    type: 'bar',
                     toolbar: { show: false }
                 },
-                dataLabels: { enabled: false },
-                stroke: { curve: 'smooth', width: 2 },
-                grid: {
-                    borderColor: borderColor,
-                    padding: { top: 0, bottom: -10, left: 20, right: 20 }
-                },
-                fill: {
-                    type: 'gradient',
-                    gradient: {
-                        shadeIntensity: 1,
-                        opacityFrom: 0.5,
-                        opacityTo: 0.1,
-                        stops: [0, 90, 100]
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '58%',
+                        borderRadius: 5,
+                        borderRadiusApplication: 'end',
+                        dataLabels: { position: 'top' }
                     }
                 },
+                dataLabels: {
+                    enabled: true,
+                    formatter: function (val, opts) {
+                        if (opts.seriesIndex === 1) {
+                            const pct = (cd.percentages && cd.percentages[opts.dataPointIndex]) ?? 0;
+                            return pct + '%';
+                        }
+                        return '';
+                    },
+                    offsetY: -18,
+                    style: {
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        colors: [config.colors.success]
+                    }
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                grid: {
+                    borderColor: borderColor,
+                    padding: { top: 22, bottom: 0, left: 10, right: 10 }
+                },
+                legend: {
+                    show: true,
+                    position: 'top',
+                    horizontalAlign: 'center',
+                    labels: { colors: headingColor }
+                },
                 xaxis: {
-                    categories: <?php echo json_encode($chartData['labels'], 15, 512) ?>,
+                    categories: cd.labels || [],
                     axisBorder: { show: false },
                     axisTicks: { show: false },
-                    labels: { style: { colors: labelColor, fontSize: '13px' } }
+                    labels: { style: { colors: labelColor, fontSize: '12px' } }
                 },
-                yaxis: { labels: { show: false } },
-                colors: [config.colors.success]
+                yaxis: {
+                    labels: {
+                        style: { colors: labelColor, fontSize: '12px' },
+                        formatter: function (val) {
+                            return Number(val).toLocaleString();
+                        }
+                    }
+                },
+                tooltip: {
+                    shared: true,
+                    intersect: false,
+                    y: {
+                        formatter: function (val, opts) {
+                            const idx = opts.dataPointIndex;
+                            const formatted = Number(val).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            if (opts.seriesIndex === 0) {
+                                const d = (cd.capital_delta && cd.capital_delta[idx]) ?? 0;
+                                const sign = d >= 0 ? '+' : '';
+                                return formatted + ' <?php echo e(__('SAR')); ?> (تغيّر الشهر: ' + sign + Number(d).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')';
+                            } else {
+                                const d = (cd.profit_delta && cd.profit_delta[idx]) ?? 0;
+                                const pct = (cd.percentages && cd.percentages[idx]) ?? 0;
+                                const sign = d >= 0 ? '+' : '';
+                                return formatted + ' <?php echo e(__('SAR')); ?> (' + pct + '% من رأس المال | الشهر: ' + sign + Number(d).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')';
+                            }
+                        }
+                    }
+                },
+                colors: [config.colors.primary, config.colors.success]
             };
-        if (typeof profitChartEl !== undefined && profitChartEl !== null) {
-            const profitChart = new ApexCharts(profitChartEl, profitChartConfig);
+        }
+
+        if (profitChartEl) {
+            profitChart = new ApexCharts(profitChartEl, buildProfitChartOptions(currentChartData));
             profitChart.render();
         }
+
+        function reloadGrowthChart(fromMonth, toMonth) {
+            const btn = document.getElementById('btnFilterGrowthChart');
+            if (btn) btn.disabled = true;
+
+            const params = new URLSearchParams({
+                chart_only: '1',
+                from_month: fromMonth,
+                to_month: toMonth
+            });
+
+            fetch(`<?php echo e(route('investor.dashboard')); ?>?${params.toString()}`, {
+                headers: { Accept: 'application/json' }
+            })
+                .then(r => r.json())
+                .then(data => {
+                    currentChartData = data;
+                    document.getElementById('chart_from_month').value = data.from_month;
+                    document.getElementById('chart_to_month').value = data.to_month;
+                    if (profitChart) {
+                        profitChart.updateOptions(buildProfitChartOptions(data), true, true);
+                    }
+                })
+                .catch(err => console.error('Growth chart error:', err))
+                .finally(() => {
+                    if (btn) btn.disabled = false;
+                });
+        }
+
+        const filterForm = document.getElementById('growthChartFilterForm');
+        if (filterForm) {
+            filterForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const fromVal = document.getElementById('chart_from_month').value;
+                const toVal = document.getElementById('chart_to_month').value;
+                reloadGrowthChart(fromVal, toVal);
+            });
+        }
+
+        document.querySelectorAll('.growth-preset-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const months = parseInt(this.dataset.months, 10);
+                const now = new Date();
+                const toStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                const fromDate = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+                const fromStr = `${fromDate.getFullYear()}-${String(fromDate.getMonth() + 1).padStart(2, '0')}`;
+                reloadGrowthChart(fromStr, toStr);
+            });
+        });
 
         // ROI Donut Chart
         const investmentChartEl = document.querySelector('#investmentRadialChart'),
@@ -298,10 +411,23 @@
         
         <div class="col-lg-8 col-12">
             <div class="card h-100">
-                <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
                     <div class="card-title mb-0">
-                        <h5 class="m-0 me-2 text-muted"><?php echo e(__('Profit Growth (last 6 months)')); ?></h5>
+                        <h5 class="m-0 me-2 text-muted"><?php echo e(__('Profit Growth')); ?></h5>
+                        <small class="text-muted">نمو تراكمي لرأس المال الفعلي مقابل العمولات المكتسبة (افتراضياً آخر 6 أشهر)</small>
                     </div>
+                    <form id="growthChartFilterForm" class="d-flex align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-1">
+                            <input type="month" id="chart_from_month" class="form-control form-control-sm" value="<?php echo e($chartData['from_month']); ?>" style="width: 145px;">
+                            <span class="text-muted small">إلى</span>
+                            <input type="month" id="chart_to_month" class="form-control form-control-sm" value="<?php echo e($chartData['to_month']); ?>" style="width: 145px;">
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary" id="btnFilterGrowthChart">تطبيق</button>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary growth-preset-btn" data-months="6">6 أشهر</button>
+                            <button type="button" class="btn btn-outline-secondary growth-preset-btn" data-months="12">12 شهراً</button>
+                        </div>
+                    </form>
                 </div>
                 <div class="card-body">
                     <div id="profitChart"></div>

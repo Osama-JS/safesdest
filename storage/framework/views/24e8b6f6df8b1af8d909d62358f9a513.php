@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>" dir="<?php echo e(app()->getLocale() === 'ar' ? 'rtl' : 'ltr'); ?>">
 
 <head>
     <meta charset="utf-8">
@@ -23,7 +23,7 @@
             <h2> <?php echo $__env->yieldContent('message'); ?></h2>
             <p><?php echo $__env->yieldContent('desc'); ?></p>
             <?php echo $__env->yieldContent('content'); ?>
-            <a href="<?php echo e(url('/')); ?>">Go To Home Page</a>
+            <a href="<?php echo e(url('/')); ?>"><?php echo e(__('Go To Home Page')); ?></a>
         </div>
     </div>
 

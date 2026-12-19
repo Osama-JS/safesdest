@@ -5,11 +5,12 @@ namespace App\Http\Controllers\investor;
 use App\Http\Controllers\Controller;
 use App\Models\InvestorWalletTransaction;
 use App\Models\Task;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class InvestorDashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $investor = auth()->user()->load([
             'investorWallet',
@@ -89,25 +90,14 @@ class InvestorDashboardController extends Controller
             'deposited_capital'  => $depositedCapital,
             'capital_withdrawn'  => $withdrawnCapital,
             'base_capital'       => $baseCapital,
-            'roi_percentage'     => $totalInvested > 0 ? round(($totalCommissions / $totalInvested) * 100, 2) : 0,
+            'roi_percentage'     => $baseCapital > 0 ? round(($totalCommissions / $baseCapital) * 100, 2) : 0,
         ];
 
-        // البيانات للرسم البياني (أرباح آخر 6 أشهر)
-        $chartData = [
-            'labels' => [],
-            'data' => []
-        ];
-        
-        for ($i = 5; $i >= 0; $i--) {
-            $month = now()->subMonths($i);
-            $amount = $personalWallet?->transactions()
-                ->where('transaction_type', 'credit')
-                ->whereMonth('created_at', $month->month)
-                ->whereYear('created_at', $month->year)
-                ->sum('amount') ?? 0;
-            
-            $chartData['labels'][] = $month->translatedFormat('M');
-            $chartData['data'][] = (float) $amount;
+        // بناء بيانات الرسم البياني التراكمي (رأس المال مقابل العمولات المكتسبة) مع فلتر الفترة الزمنية
+        $chartData = $this->buildGrowthChartData($investorWallet, $personalWallet, $request);
+
+        if ($request->boolean('chart_only')) {
+            return response()->json($chartData);
         }
 
         $recentActivity = $investorWallet
@@ -116,5 +106,134 @@ class InvestorDashboardController extends Controller
             : collect();
 
         return view('investor.dashboard', compact('investor', 'stats', 'recentActivity', 'contract', 'chartData'));
+    }
+
+    protected function buildGrowthChartData($investorWallet, $personalWallet, Request $request): array
+    {
+        $defaultTo   = now()->startOfMonth();
+        $defaultFrom = now()->subMonths(5)->startOfMonth();
+
+        try {
+            $from = $request->filled('from_month')
+                ? Carbon::createFromFormat('Y-m', $request->query('from_month'))->startOfMonth()
+                : $defaultFrom;
+        } catch (\Throwable $e) {
+            $from = $defaultFrom;
+        }
+
+        try {
+            $to = $request->filled('to_month')
+                ? Carbon::createFromFormat('Y-m', $request->query('to_month'))->startOfMonth()
+                : $defaultTo;
+        } catch (\Throwable $e) {
+            $to = $defaultTo;
+        }
+
+        if ($from->gt($to)) {
+            [$from, $to] = [$to, $from];
+        }
+
+        // حد أقصى 36 شهراً لحماية الأداء
+        if ($from->diffInMonths($to) > 35) {
+            $from = $to->copy()->subMonths(35)->startOfMonth();
+        }
+
+        $labels = [];
+        $capitalSeries = [];
+        $commissionsSeries = [];
+        $monthlyCapitalDelta = [];
+        $monthlyProfitDelta = [];
+        $percentages = [];
+
+        $cursor = $from->copy();
+        while ($cursor->lte($to)) {
+            $monthStart = $cursor->copy()->startOfMonth();
+            $monthEnd   = $cursor->copy()->endOfMonth();
+
+            // رأس المال التراكمي حتى نهاية هذا الشهر
+            $depUpTo = (float) ($investorWallet?->transactions()
+                ->where('transaction_type', 'credit')
+                ->whereIn('source_type', ['capital', 'hyperpay'])
+                ->where('created_at', '<=', $monthEnd)
+                ->sum('amount') ?? 0);
+
+            $wdUpTo = (float) ($investorWallet?->transactions()
+                ->where('transaction_type', 'debit')
+                ->whereNull('task_id')
+                ->where('created_at', '<=', $monthEnd)
+                ->sum('amount') ?? 0);
+
+            $cumCapital = max(0.00, $depUpTo - $wdUpTo);
+
+            // تغيّر رأس المال خلال هذا الشهر فقط
+            $depMonth = (float) ($investorWallet?->transactions()
+                ->where('transaction_type', 'credit')
+                ->whereIn('source_type', ['capital', 'hyperpay'])
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->sum('amount') ?? 0);
+
+            $wdMonth = (float) ($investorWallet?->transactions()
+                ->where('transaction_type', 'debit')
+                ->whereNull('task_id')
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->sum('amount') ?? 0);
+
+            $capDelta = $depMonth - $wdMonth;
+
+            // العمولات المكتسبة التراكمية (صافي) حتى نهاية هذا الشهر
+            $grossUpTo = (float) ($personalWallet?->transactions()
+                ->where('transaction_type', 'credit')
+                ->where('created_at', '<=', $monthEnd)
+                ->sum('amount') ?? 0);
+
+            $revUpTo = (float) ($personalWallet?->transactions()
+                ->where('transaction_type', 'debit')
+                ->where(function ($q) {
+                    $q->whereNotNull('task_id')
+                      ->orWhere('description', 'LIKE', 'خصم عكسي%');
+                })
+                ->where('created_at', '<=', $monthEnd)
+                ->sum('amount') ?? 0);
+
+            $cumCommissions = max(0.00, $grossUpTo - $revUpTo);
+
+            // زيادة العمولات خلال هذا الشهر فقط
+            $grossMonth = (float) ($personalWallet?->transactions()
+                ->where('transaction_type', 'credit')
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->sum('amount') ?? 0);
+
+            $revMonth = (float) ($personalWallet?->transactions()
+                ->where('transaction_type', 'debit')
+                ->where(function ($q) {
+                    $q->whereNotNull('task_id')
+                      ->orWhere('description', 'LIKE', 'خصم عكسي%');
+                })
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->sum('amount') ?? 0);
+
+            $profDelta = $grossMonth - $revMonth;
+            $pct = $cumCapital > 0 ? round(($cumCommissions / $cumCapital) * 100, 2) : 0;
+
+            $labels[]              = $cursor->translatedFormat('M Y');
+            $capitalSeries[]       = round($cumCapital, 2);
+            $commissionsSeries[]   = round($cumCommissions, 2);
+            $monthlyCapitalDelta[] = round($capDelta, 2);
+            $monthlyProfitDelta[]  = round($profDelta, 2);
+            $percentages[]         = $pct;
+
+            $cursor->addMonth();
+        }
+
+        return [
+            'from_month'     => $from->format('Y-m'),
+            'to_month'       => $to->format('Y-m'),
+            'labels'         => $labels,
+            'capital'        => $capitalSeries,
+            'commissions'    => $commissionsSeries,
+            'capital_delta'  => $monthlyCapitalDelta,
+            'profit_delta'   => $monthlyProfitDelta,
+            'percentages'    => $percentages,
+        ];
     }
 }

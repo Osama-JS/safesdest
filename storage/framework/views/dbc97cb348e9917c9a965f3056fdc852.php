@@ -360,15 +360,15 @@
                                             <div class="col-md-6">
                                                 <label class="form-label" for="user-bank-country"><?php echo e(__('Country')); ?></label>
                                                 <select id="user-bank-country" name="bank_country" class="form-select">
-                                                    <option value="السعودية">🇸🇦 المملكة العربية السعودية</option>
-                                                    <option value="الإمارات">🇦🇪 الإمارات العربية المتحدة</option>
-                                                    <option value="الكويت">🇰🇼 الكويت</option>
-                                                    <option value="عمان">🇴🇲 عمان</option>
-                                                    <option value="البحرين">🇧🇭 البحرين</option>
-                                                    <option value="قطر">🇶🇦 قطر</option>
-                                                    <option value="مصر">🇪🇬 مصر</option>
-                                                    <option value="الأردن">🇯🇴 الأردن</option>
-                                                    <option value="أخرى">🌐 أخرى</option>
+                                                    <option value="السعودية">🇸🇦 <?php echo e(__('Saudi Arabia')); ?></option>
+                                                    <option value="الإمارات">🇦🇪 <?php echo e(__('United Arab Emirates')); ?></option>
+                                                    <option value="الكويت">🇰🇼 <?php echo e(__('Kuwait')); ?></option>
+                                                    <option value="عمان">🇴🇲 <?php echo e(__('Oman')); ?></option>
+                                                    <option value="البحرين">🇧🇭 <?php echo e(__('Bahrain')); ?></option>
+                                                    <option value="قطر">🇶🇦 <?php echo e(__('Qatar')); ?></option>
+                                                    <option value="مصر">🇪🇬 <?php echo e(__('Egypt')); ?></option>
+                                                    <option value="الأردن">🇯🇴 <?php echo e(__('Jordan')); ?></option>
+                                                    <option value="أخرى">🌐 <?php echo e(__('Other')); ?></option>
                                                 </select>
                                                 <span class="bank_country-error text-danger text-error"></span>
                                             </div>

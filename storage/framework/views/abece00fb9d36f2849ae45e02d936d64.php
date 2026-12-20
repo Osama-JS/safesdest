@@ -452,9 +452,9 @@
                                                             for="user-bank-country"><?php echo e(__('Bank Country')); ?></label>
                                                         <select name="bank_country" id="user-bank-country"
                                                             class="form-select">
-                                                            <option value="SA" selected>Saudi Arabia (SA)</option>
-                                                            <option value="AE">United Arab Emirates (AE)</option>
-                                                            <option value="EG">Egypt (EG)</option>
+                                                            <option value="SA" selected><?php echo e(__('Saudi Arabia')); ?> (SA)</option>
+                                                            <option value="AE"><?php echo e(__('United Arab Emirates')); ?> (AE)</option>
+                                                            <option value="EG"><?php echo e(__('Egypt')); ?> (EG)</option>
                                                         </select>
                                                         <span
                                                             class="bank_country-error text-danger text-error"></span>

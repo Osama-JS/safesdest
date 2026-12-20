@@ -634,49 +634,51 @@ class UsersController extends Controller
 
     public function destroy(Request $req)
     {
+        if ((int) $req->id === 1) {
+            return response()->json(['status' => 2, 'error' => 'لا يمكن حذف المستخدم الرئيسي (Owner).']);
+        }
+
         DB::beginTransaction();
 
-        if ($req->id === 1) {
-            return response()->json(['status' => 2, 'error' => 'this User can not be deleted']);
-        }
         try {
             $find = User::findOrFail($req->id);
-            if (!$find) {
-                return response()->json(['status' => 2, 'error' => __('Can not find the selected user')]);
-            }
-            if ($find->teams->count() !== 0) {
+
+            if ($find->teams()->count() !== 0) {
+                DB::rollBack();
                 return response()->json(['status' => 2, 'error' => __('The selected User has teams to mange. you can not delete hem right now')]);
             }
 
-            $done = User::where('id', $req->id)->delete();
+            if ($find->userWallet()->exists()) {
+                DB::rollBack();
+                return response()->json([
+                    'status' => 2,
+                    'error'  => 'لا يمكن حذف هذا المستخدم لأنه مرتبط بمحفظة عمولات. يمكنك تعطيل حسابه بدلاً من الحذف.',
+                ]);
+            }
+
+            if ($find->investorWallet()->exists()) {
+                DB::rollBack();
+                return response()->json([
+                    'status' => 2,
+                    'error'  => 'لا يمكن حذف هذا المستخدم لأنه مرتبط بمحفظة استثمارية. يمكنك تعطيل حسابه بدلاً من الحذف.',
+                ]);
+            }
+
+            $done = $find->delete();
             if (!$done) {
                 DB::rollBack();
                 return response()->json(['status' => 2, 'error' => __('Error to delete User')]);
             }
+
+            \Illuminate\Support\Facades\Log::warning('Admin soft-deleted user', [
+                'actor_id'   => Auth::id(),
+                'deleted_id' => $find->id,
+                'name'       => $find->name,
+                'email'      => $find->email,
+                'ip'         => $req->ip(),
+            ]);
+
             DB::commit();
-
-            $newCommissionStartDate = $req->filled('commission_start_date')
-                ? Carbon::parse($req->commission_start_date)->format('Y-m-d')
-                : null;
-
-            if ($isUpdate && $oldCommissionStartDate !== $newCommissionStartDate) {
-                $actorName = Auth::user()?->name ?? 'النظام';
-                $oldLabel = $oldCommissionStartDate ?: 'غير محدد';
-                $newLabel = $newCommissionStartDate ?: 'غير محدد';
-                AdminNotificationDispatcher::dispatch(
-                    'user_commission_start_date_updated',
-                    "تعديل تاريخ بدء احتساب العمولة: {$user->name}",
-                    "قام {$actorName} بتعديل تاريخ بدء احتساب العمولة للمستخدم ({$user->name}) من [{$oldLabel}] إلى [{$newLabel}].",
-                    url('admin/users/' . $user->id . '/wallet'),
-                    'ti ti-calendar-dollar',
-                    [
-                        'user_id'   => $user->id,
-                        'old_date'  => $oldCommissionStartDate,
-                        'new_date'  => $newCommissionStartDate,
-                        'actor_id'  => Auth::id(),
-                    ]
-                );
-            }
             return response()->json(['status' => 1, 'success' => __('User deleted')]);
         } catch (Exception $ex) {
             DB::rollBack();

@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', __('Backup Management')); ?>
 
 <?php $__env->startSection('vendor-style'); ?>
@@ -148,29 +146,32 @@
                                         <input class="form-check-input" type="checkbox" name="destinations[]" value="local" id="destLocal" checked>
                                         <label class="form-check-label" for="destLocal">
                                             <i class="ti ti-device-floppy text-primary me-1"></i>
-                                            حفظ محلياً بالسيرفر
+                                            <?php echo e(__('Save locally on server')); ?>
+
                                         </label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" name="destinations[]" value="telegram" id="destTelegram">
                                         <label class="form-check-label" for="destTelegram">
                                             <i class="ti ti-brand-telegram text-info me-1"></i>
-                                            إرسال فوري إلى تليجرام
-                                            <span class="badge bg-label-info ms-1">حتى 50MB</span>
+                                            <?php echo e(__('Instant send to Telegram')); ?>
+
+                                            <span class="badge bg-label-info ms-1"><?php echo e(__('Up to 50MB')); ?></span>
                                         </label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" name="destinations[]" value="email" id="destEmail">
                                         <label class="form-check-label" for="destEmail">
                                             <i class="ti ti-mail text-danger me-1"></i>
-                                            إرسال فوري إلى البريد الإلكتروني
-                                            <span class="badge bg-label-danger ms-1">حتى 20MB</span>
+                                            <?php echo e(__('Instant send to Email')); ?>
+
+                                            <span class="badge bg-label-danger ms-1"><?php echo e(__('Up to 20MB')); ?></span>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="alert alert-warning py-2 px-3 mt-2 mb-0 d-flex align-items-center">
                                     <i class="ti ti-info-circle me-2 fs-5"></i>
-                                    <small><strong>تنبيه الحجم:</strong> يقبل البريد الإلكتروني مرفقات حتى 20MB وتليجرام حتى 50MB. في النسخ الكبيرة (مثل Full Backup)، يُرجى حفظها محلياً واستخدام التنزيل المباشر.</small>
+                                    <small><strong><?php echo e(__('Size Notice:')); ?></strong> <?php echo e(__('Email accepts attachments up to 20MB and Telegram up to 50MB. For large backups (such as Full Backup), please save them locally and use direct download.')); ?></small>
                                 </div>
                             </div>
 
@@ -180,12 +181,13 @@
                                     <input class="form-check-input" type="checkbox" id="is_encrypted" name="is_encrypted" value="1">
                                     <label class="form-check-label fw-bold" for="is_encrypted">
                                         <i class="ti ti-lock me-1"></i>
-                                        تشفير النسخة الاحتياطية (AES-256)
+                                        <?php echo e(__('Encrypt Backup (AES-256)')); ?>
+
                                     </label>
                                 </div>
                                 <div class="mt-2" id="passwordInputContainer" style="display: none;">
-                                    <input type="password" name="password" class="form-control" placeholder="أدخل كلمة مرور للتشفير (اختياري - سيتم توليد كلمة مرور آمنة تلقائياً)">
-                                    <small class="text-muted">إذا تركتها فارغة سيقوم النظام بتوليد وحفظ كلمة مرور معقدة مشفرة تلقائياً.</small>
+                                    <input type="password" name="password" class="form-control" placeholder="<?php echo e(__('Enter encryption password (optional - a secure password will be generated automatically)')); ?>">
+                                    <small class="text-muted"><?php echo e(__('If left empty, the system will automatically generate and store an encrypted complex password.')); ?></small>
                                 </div>
                             </div>
                         </div>
@@ -224,7 +226,7 @@
                     <!-- Progress Running Body -->
                     <div id="backupProgressRunningBody">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-semibold text-dark fs-6" id="backupProgressTitle">جاري تهيئة وبدء العملية...</span>
+                            <span class="fw-semibold text-dark fs-6" id="backupProgressTitle"><?php echo e(__('Initializing and starting process...')); ?></span>
                             <span class="badge bg-primary fs-6" id="backupProgressPercent">2%</span>
                         </div>
 
@@ -238,7 +240,7 @@
                                  aria-valuemax="100"></div>
                         </div>
 
-                        <p class="text-muted small mb-3" id="backupProgressDetails">يرجى الانتظار، تتم معالجة الأرشيف والبيانات في الخلفية دون انقطاع...</p>
+                        <p class="text-muted small mb-3" id="backupProgressDetails"><?php echo e(__('Please wait, the archive and data are being processed in the background without interruption...')); ?></p>
 
                         <div class="d-flex justify-content-center align-items-center gap-3 text-muted small">
                             <span class="badge bg-label-secondary py-2 px-3 rounded-pill">
@@ -300,19 +302,22 @@
                             <li class="nav-item">
                                 <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-auto-schedule">
                                     <i class="ti ti-calendar-time me-1"></i>
-                                    الجدولة التلقائية
+                                    <?php echo e(__('Auto Schedule')); ?>
+
                                 </button>
                             </li>
                             <li class="nav-item">
                                 <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-telegram">
                                     <i class="ti ti-brand-telegram me-1"></i>
-                                    تليجرام (Telegram)
+                                    <?php echo e(__('Telegram')); ?>
+
                                 </button>
                             </li>
                             <li class="nav-item">
                                 <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-email">
                                     <i class="ti ti-mail me-1"></i>
-                                    البريد الإلكتروني
+                                    <?php echo e(__('Email')); ?>
+
                                 </button>
                             </li>
                         </ul>
@@ -323,45 +328,47 @@
                                 <div class="form-check form-switch mb-3 p-2 bg-label-warning rounded">
                                     <input class="form-check-input ms-0 me-2" type="checkbox" id="cfg_backup_auto_enabled" name="backup_auto_enabled" value="1">
                                     <label class="form-check-label fw-bold text-dark" for="cfg_backup_auto_enabled">
-                                        تفعيل النسخ الاحتياطي التلقائي المجدول (Cron Scheduler)
+                                        <?php echo e(__('Enable Scheduled Auto Backup (Cron Scheduler)')); ?>
+
                                     </label>
                                 </div>
 
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="form-label">تكرار النسخ</label>
+                                        <label class="form-label"><?php echo e(__('Backup Frequency')); ?></label>
                                         <select class="form-select" name="backup_schedule_frequency" id="cfg_backup_schedule_frequency">
-                                            <option value="daily">يومياً (Daily)</option>
-                                            <option value="weekly">أسبوعياً (Weekly)</option>
+                                            <option value="daily"><?php echo e(__('Daily')); ?></option>
+                                            <option value="weekly"><?php echo e(__('Weekly')); ?></option>
                                         </select>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">وقت التنفيذ اليومي</label>
+                                        <label class="form-label"><?php echo e(__('Daily Execution Time')); ?></label>
                                         <input type="time" class="form-control" name="backup_schedule_time" id="cfg_backup_schedule_time" value="02:00">
-                                        <small class="text-muted">الوقت بتوقيت الخادم (يفضل أثناء فترات هدوء النشاط مثل 02:00 ص)</small>
+                                        <small class="text-muted"><?php echo e(__('Time in server timezone (preferably during low-activity hours such as 02:00 AM)')); ?></small>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">أقصى عدد نسخ للاحتفاظ بها بالسيرفر (Retention)</label>
+                                        <label class="form-label"><?php echo e(__('Maximum Backups to Retain on Server (Retention)')); ?></label>
                                         <input type="number" class="form-control" name="backup_max_retention_count" id="cfg_backup_max_retention_count" min="1" max="100" value="15">
-                                        <small class="text-muted">يقوم النظام بحذف وتدوير النسخ القديمة الزائدة تلقائياً لتوفير المساحة.</small>
+                                        <small class="text-muted"><?php echo e(__('The system automatically deletes and rotates excess old backups to save space.')); ?></small>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">وجهات الإرسال التلقائي</label>
+                                        <label class="form-label"><?php echo e(__('Auto-Send Destinations')); ?></label>
                                         <input type="text" class="form-control" name="backup_auto_destinations" id="cfg_backup_auto_destinations" value="local,telegram" placeholder="local,telegram,email">
-                                        <small class="text-muted">قيم مفصولة بفاصلة: <code>local</code>, <code>telegram</code>, <code>email</code></small>
+                                        <small class="text-muted"><?php echo e(__('Comma-separated values:')); ?> <code>local</code>, <code>telegram</code>, <code>email</code></small>
                                     </div>
                                     <div class="col-12">
                                         <div class="form-check form-switch mt-2">
                                             <input class="form-check-input" type="checkbox" id="cfg_backup_auto_encrypt" name="backup_auto_encrypt" value="1">
                                             <label class="form-check-label" for="cfg_backup_auto_encrypt">
-                                                تشفير النسخ التلقائية تلقائياً (AES-256)
+                                                <?php echo e(__('Automatically Encrypt Scheduled Backups (AES-256)')); ?>
+
                                             </label>
                                         </div>
                                     </div>
                                     <div class="col-12">
                                         <div class="alert alert-info py-2 px-3 mt-2 mb-0 d-flex align-items-center">
                                             <i class="ti ti-rotate-clockwise me-2 fs-5"></i>
-                                            <small><strong>سياسة النسخ الدوري:</strong> في الجدولة التلقائية، يتم إرسال النسخة سحابياً ثم تفريغها من السيرفر فوراً لحفظ المساحة، مع إرسال إشعار فوري للمدراء بنتيجة العملية (سواء نجحت أم فشلت).</small>
+                                            <small><strong><?php echo e(__('Periodic Backup Policy:')); ?></strong> <?php echo e(__('In auto-scheduling, the backup is uploaded to the cloud and immediately cleared from the server to save space, with an instant notification sent to admins with the result (whether succeeded or failed).')); ?></small>
                                         </div>
                                     </div>
                                 </div>
@@ -372,38 +379,40 @@
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" id="cfg_telegram_backup_enabled" name="telegram_backup_enabled" value="1">
                                     <label class="form-check-label fw-bold" for="cfg_telegram_backup_enabled">
-                                        تفعيل وجهة تليجرام السحابية
-                                        <span class="badge bg-label-info ms-1">حتى 50MB</span>
+                                        <?php echo e(__('Enable Telegram Cloud Destination')); ?>
+
+                                        <span class="badge bg-label-info ms-1"><?php echo e(__('Up to 50MB')); ?></span>
                                     </label>
                                 </div>
 
                                 <div class="row g-3">
                                     <div class="col-12">
-                                        <label class="form-label fw-bold">رمز البوت (Telegram Bot Token)</label>
-                                        <input type="text" class="form-control" name="backup_telegram_bot_token" id="cfg_backup_telegram_bot_token" placeholder="مثال: 123456789:ABCdefGhIJKlmNoPQRstuvWXyz">
+                                        <label class="form-label fw-bold"><?php echo e(__('Telegram Bot Token')); ?></label>
+                                        <input type="text" class="form-control" name="backup_telegram_bot_token" id="cfg_backup_telegram_bot_token" placeholder="<?php echo e(__('Example: 123456789:ABCdefGhIJKlmNoPQRstuvWXyz')); ?>">
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label fw-bold">معرف الشات / القناة (Telegram Chat ID)</label>
-                                        <input type="text" class="form-control" name="backup_telegram_chat_id" id="cfg_backup_telegram_chat_id" placeholder="مثال: 123456789 أو للقناة -100123456789">
+                                        <label class="form-label fw-bold"><?php echo e(__('Telegram Chat / Channel ID')); ?></label>
+                                        <input type="text" class="form-control" name="backup_telegram_chat_id" id="cfg_backup_telegram_chat_id" placeholder="<?php echo e(__('Example: 123456789 or for channel -100123456789')); ?>">
                                     </div>
                                     <div class="col-12">
                                         <button type="button" class="btn btn-outline-info" id="btnTestTelegram">
                                             <i class="ti ti-brand-telegram me-1"></i>
-                                            اختبار اتصال روبوت تليجرام
+                                            <?php echo e(__('Test Telegram Bot Connection')); ?>
+
                                         </button>
                                     </div>
                                 </div>
 
                                 <div class="alert alert-warning py-2 px-3 mt-3 mb-2 d-flex align-items-center">
                                     <i class="ti ti-alert-circle me-2 fs-5"></i>
-                                    <small><strong>حد الحجم:</strong> يقبل بوت تليجرام ملفات حتى 50MB فقط. إذا تجاوزت النسخة 50MB يتم حفظها بالسيرفر مع إرسال إشعار نصي للمحادثة.</small>
+                                    <small><strong><?php echo e(__('Size Limit:')); ?></strong> <?php echo e(__('Telegram bot only accepts files up to 50MB. If the backup exceeds 50MB, it is saved on the server and a text notification is sent to the chat.')); ?></small>
                                 </div>
 
                                 <div class="alert alert-info mt-2 mb-0">
-                                    <h6 class="alert-heading fw-bold mb-1"><i class="ti ti-help me-1"></i> كيفية الإعداد:</h6>
+                                    <h6 class="alert-heading fw-bold mb-1"><i class="ti ti-help me-1"></i> <?php echo e(__('How to setup:')); ?></h6>
                                     <ol class="ps-3 mb-0">
-                                        <li>تحدث مع <code>@BotFather</code> في تليجرام وأنشئ بوتاً جديداً عبر <code>/newbot</code> وانسخ الـ Token.</li>
-                                        <li>أرسل رسالة للبوت، ثم احصل على Chat ID الخاص بك عبر <code>@userinfobot</code> أو أضف البوت لمجموعة وامنحه صلاحية إرسال الرسائل.</li>
+                                        <li><?php echo __('Talk to :bot in Telegram, create a new bot via :cmd, and copy the Token.', ['bot' => '<code>@BotFather</code>', 'cmd' => '<code>/newbot</code>']); ?></li>
+                                        <li><?php echo __('Send a message to the bot, then get your Chat ID via :bot or add the bot to a group and grant it permission to send messages.', ['bot' => '<code>@userinfobot</code>']); ?></li>
                                     </ol>
                                 </div>
                             </div>
@@ -413,33 +422,36 @@
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" id="cfg_email_backup_enabled" name="email_backup_enabled" value="1">
                                     <label class="form-check-label fw-bold" for="cfg_email_backup_enabled">
-                                        تفعيل وجهة البريد الإلكتروني
-                                        <span class="badge bg-label-danger ms-1">حتى 20MB</span>
+                                        <?php echo e(__('Enable Email Destination')); ?>
+
+                                        <span class="badge bg-label-danger ms-1"><?php echo e(__('Up to 20MB')); ?></span>
                                     </label>
                                 </div>
 
                                 <div class="row g-3">
                                     <div class="col-12">
-                                        <label class="form-label fw-bold">البريد الإلكتروني للمستلم(ين)</label>
+                                        <label class="form-label fw-bold"><?php echo e(__('Recipient Email(s)')); ?></label>
                                         <input type="text" class="form-control" name="backup_email_recipient" id="cfg_backup_email_recipient" placeholder="admin@safedest.com, backup@safedest.com">
-                                        <small class="text-muted">يمكن إدخال أكثر من بريد إلكتروني مفصولين بفاصلة.</small>
+                                        <small class="text-muted"><?php echo e(__('You can enter multiple emails separated by commas.')); ?></small>
                                     </div>
                                     <div class="col-12">
                                         <button type="button" class="btn btn-outline-danger" id="btnTestEmail">
                                             <i class="ti ti-mail-fast me-1"></i>
-                                            اختبار إرسال بريد تجريبي
+                                            <?php echo e(__('Send Test Email')); ?>
+
                                         </button>
                                     </div>
                                 </div>
 
                                 <div class="alert alert-warning py-2 px-3 mt-3 mb-2 d-flex align-items-center">
                                     <i class="ti ti-alert-triangle me-2 fs-5"></i>
-                                    <small><strong>حد الحجم:</strong> خوادم البريد ترفض المرفقات الأكبر من 20MB. في حال تجاوز النسخة هذا الحجم، يتم إرسال إشعار تفصيلي دون المرفق مع حفظ النسخة في لوحة التحكم.</small>
+                                    <small><strong><?php echo e(__('Size Limit:')); ?></strong> <?php echo e(__('Mail servers reject attachments larger than 20MB. If the backup exceeds this size, a detailed notification is sent without the attachment while saving the backup in the dashboard.')); ?></small>
                                 </div>
 
                                 <div class="alert alert-secondary mt-2 mb-0">
                                     <i class="ti ti-info-circle me-1"></i>
-                                    يتم استخدام إعدادات خادم SMTP المعتمدة في النظام لإرسال النسخ ومرفقات الـ ZIP تلقائياً.
+                                    <?php echo e(__('The approved system SMTP server settings are used to automatically send backups and ZIP attachments.')); ?>
+
                                 </div>
                             </div>
                         </div>
@@ -448,7 +460,8 @@
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?php echo e(__('Close')); ?></button>
                         <button type="submit" class="btn btn-warning">
                             <i class="ti ti-check me-1"></i>
-                            حفظ الإعدادات
+                            <?php echo e(__('Save Settings')); ?>
+
                         </button>
                     </div>
                 </form>
@@ -489,8 +502,8 @@
                                 </select>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">كلمة مرور فك التشفير (إذا كانت النسخة مشفرة)</label>
-                                <input type="password" name="password" class="form-control" placeholder="اتركها فارغة إذا كانت النسخة غير مشفرة أو محفوظة بالنظام">
+                                <label class="form-label"><?php echo e(__('Decryption Password (if backup is encrypted)')); ?></label>
+                                <input type="password" name="password" class="form-control" placeholder="<?php echo e(__('Leave blank if backup is unencrypted or stored in system')); ?>">
                             </div>
                         </div>
 
@@ -557,7 +570,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label"><?php echo e(__('Backup Password (إذا كانت مشفرة)')); ?></label>
-                            <input type="password" class="form-control" name="backup_password" placeholder="كلمة المرور إن وجدت">
+                            <input type="password" class="form-control" name="backup_password" placeholder="<?php echo e(__('Password if any')); ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label"><?php echo e(__('Restore Type')); ?></label>

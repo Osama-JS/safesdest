@@ -309,6 +309,7 @@ $(function () {
                   <button class="btn btn-sm btn-icon btn-text-secondary rounded-pill waves-effect dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="ti ti-dots-vertical"></i></button>
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ${full['can_view_wallet'] ? `<a href="${baseUrl}admin/users/${full['id']}/wallet" class="dropdown-item"><i class="ti ti-wallet me-2"></i>${__('View Wallet')}</a>` : ''}
+                  ${full['can_edit_debt_ceiling'] && full['has_wallet'] ? `<a href="javascript:;" class="dropdown-item edit-debt-ceiling-record" data-id="${full['id']}" data-name="${full['name']}" data-debt="${full['debt_ceiling']}" data-balance="${full['balance']}"><i class="ti ti-shield-dollar me-2"></i>تعديل سقف دين المحفظة</a>` : ''}
                   <a href="javascript:;" class="dropdown-item status-record" data-id="${full['id']}" data-name="${full['name']}" data-status="${full['status']}"><i class="ti ti-switch-horizontal me-2"></i>${__('change status')}</a>
                   <a href="javascript:;" class="dropdown-item signature-record" data-id="${full['id']}" data-name="${full['name']}"><i class="ti ti-signature me-2"></i>${__('Manage Signature')}</a>
                   </div>
@@ -575,6 +576,63 @@ $(function () {
     if (window.signatureModalManager) {
       window.signatureModalManager.open('user', id);
     }
+  });
+
+  // Edit User Wallet Debt Ceiling
+  $(document).on('click', '.edit-debt-ceiling-record', function () {
+    const id = $(this).data('id');
+    const name = $(this).data('name') || '';
+    const debt = parseFloat($(this).data('debt')) || 0;
+    const balance = parseFloat($(this).data('balance')) || 0;
+
+    $('#dc_user_id').val(id);
+    $('#dc_user_name').text(name);
+    $('#dc_user_balance').text(balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    $('#dc_debt_ceiling').val(debt);
+    $('#editDebtCeilingModal').modal('show');
+  });
+
+  $('#editDebtCeilingForm').on('submit', function (e) {
+    e.preventDefault();
+    const id = $('#dc_user_id').val();
+    const debtCeiling = $('#dc_debt_ceiling').val();
+    const $btn = $('#btnSaveDebtCeiling');
+    const origHtml = $btn.html();
+
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...');
+
+    $.ajax({
+      url: `${baseUrl}admin/users/${id}/wallet/debt-ceiling`,
+      type: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        debt_ceiling: debtCeiling
+      },
+      success: function (res) {
+        $('#editDebtCeilingModal').modal('hide');
+        Swal.fire({
+          icon: 'success',
+          title: 'تم بنجاح!',
+          text: res.success || 'تم تحديث سقف دين المحفظة بنجاح.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+        if (typeof dt_data !== 'undefined' && dt_data) {
+          dt_data.draw(false);
+        }
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) || 'تعذر تحديث سقف دين المحفظة.';
+        Swal.fire({
+          icon: 'error',
+          title: 'خطأ',
+          text: msg
+        });
+      },
+      complete: function () {
+        $btn.prop('disabled', false).html(origHtml);
+      }
+    });
   });
 
   window.refreshDataTable = function () {

@@ -498,4 +498,40 @@
     {{-- Include Signature Modal --}}
     @include('admin.partials.signature-modal')
 
+    {{-- Modal: Edit User Wallet Debt Ceiling --}}
+    <div class="modal fade" id="editDebtCeilingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-white border-0 shadow-lg">
+                <div class="modal-header bg-white border-bottom py-3">
+                    <h5 class="modal-title mb-0 fw-bold">
+                        <i class="ti ti-shield-dollar text-primary me-1"></i>
+                        تعديل سقف دين المحفظة
+                    </h5>
+                    <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editDebtCeilingForm">
+                    <div class="modal-body bg-white p-4">
+                        <input type="hidden" id="dc_user_id">
+                        <div class="mb-3 p-2 px-3 border rounded bg-white">
+                            <div class="small text-muted">المستخدم</div>
+                            <div class="fw-bold text-dark" id="dc_user_name">—</div>
+                            <div class="small text-muted mt-1">الرصيد الحالي: <strong id="dc_user_balance">0.00</strong> ر.س</div>
+                        </div>
+                        <div class="mb-2">
+                            <label for="dc_debt_ceiling" class="form-label fw-semibold">سقف الدين (ر.س)</label>
+                            <input type="number" step="0.01" min="0" max="10000000" class="form-control" id="dc_debt_ceiling" name="debt_ceiling" required>
+                            <small class="text-muted">أدخل `0` لمنع السحب بالسالب تماماً، أو حدد الحد الأقصى المسموح به بالسالب.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-white border-top py-3">
+                        <button type="button" class="btn btn-outline-secondary bg-white" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary" id="btnSaveDebtCeiling">
+                            <i class="ti ti-device-floppy me-1"></i> حفظ سقف الدين
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 @endsection

@@ -380,6 +380,7 @@ Route::middleware('rate.limit')->group(function () {
                 Route::post('/users/status', [UsersController::class, 'chang_status'])->name('user.status');
                 Route::get('/users/edit/{id}', [UsersController::class, 'edit'])->name('user.show');
                 Route::delete('/users/delete/{id}', [UsersController::class, 'destroy'])->name('user.delete');
+                Route::post('/users/{id}/wallet/debt-ceiling', [UsersController::class, 'updateWalletDebtCeiling'])->name('user.wallet.debt_ceiling');
 
                 // Activity Logs Routes
                 Route::group(['middleware' => ['permission:view_activity_logs']], function () {

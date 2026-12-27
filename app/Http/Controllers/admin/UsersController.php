@@ -32,6 +32,7 @@ class UsersController extends Controller
         $this->middleware('permission:save_admins', ['only' => ['store']]);
         $this->middleware('permission:status_admins', ['only' => ['chang_status', 'resetPass']]);
         $this->middleware('permission:delete_admins', ['only' => ['destroy']]);
+        $this->middleware('permission:transaction_beneficiaries_wallet', ['only' => ['updateWalletDebtCeiling']]);
     }
 
     public function index()
@@ -154,8 +155,11 @@ class UsersController extends Controller
                 $nestedData['role'] = $user->role->name ?? '';
                 $nestedData['status'] = $user->status;
                 $nestedData['balance'] = $user->userWallet->balance ?? 0;
+                $nestedData['has_wallet'] = (bool) $user->userWallet;
+                $nestedData['debt_ceiling'] = (float) ($user->userWallet?->debt_ceiling ?? 0);
                 $nestedData['reset_password'] = $user->reset_password;
                 $nestedData['can_view_wallet'] = Auth::user()->can('view_beneficiaries_wallet');
+                $nestedData['can_edit_debt_ceiling'] = Auth::user()->can('transaction_beneficiaries_wallet');
 
                 $data[] = $nestedData;
             }
@@ -684,6 +688,42 @@ class UsersController extends Controller
             DB::rollBack();
             return response()->json(['status' => 2, 'error' => $ex->getMessage()]);
         }
+    }
+
+    public function updateWalletDebtCeiling(Request $req, $id): JsonResponse
+    {
+        $validator = Validator::make($req->all(), [
+            'debt_ceiling' => 'required|numeric|min:0|max:10000000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 0,
+                'error'  => $validator->errors()->first('debt_ceiling'),
+            ], 422);
+        }
+
+        $user = User::findOrFail($id);
+        $wallet = $user->userWallet;
+
+        if (!$wallet) {
+            return response()->json([
+                'status' => 2,
+                'error'  => 'هذا المستخدم لا يملك محفظة بعد.',
+            ], 422);
+        }
+
+        $oldCeiling = (float) $wallet->debt_ceiling;
+        $newCeiling = round((float) $req->input('debt_ceiling'), 2);
+
+        $wallet->update(['debt_ceiling' => $newCeiling]);
+
+        return response()->json([
+            'status'       => 1,
+            'success'      => 'تم تحديث سقف دين المحفظة بنجاح.',
+            'old_ceiling'  => $oldCeiling,
+            'debt_ceiling' => $newCeiling,
+        ]);
     }
 
     public function profile()

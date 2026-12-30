@@ -388,6 +388,7 @@ $(function () {
       $('input[name="phone"]').val(data.phone);
       $('select[name="phone_code"]').val(data.phone_code);
       $('select[name="status"]').val(data.status);
+      $('#can_view_task_customer_names').prop('checked', !!data.can_view_task_customer_names);
       
       $('#select-template').val(data.form_template_id || '');
       if (data.form_template_id) {
@@ -458,6 +459,7 @@ $(function () {
     $('#modalTitle').text(__('Add New Investor'));
     $('#pass-hint').hide();
     $('#contract_type').prop('disabled', false);
+    $('#can_view_task_customer_names').prop('checked', false);
     $('#additional-form').html('');
     $('#select-template').val('');
     $('#user-bank-name').val('');

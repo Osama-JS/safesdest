@@ -104,7 +104,9 @@
                     <tr>
                         <th>{{ __('Task #') }}</th>
                         <th>{{ __('Funding date') }}</th>
+                        @if($investor->can_view_task_customer_names)
                         <th>{{ __('Customer') }}</th>
+                        @endif
                         <th>{{ __('Route (from - to)') }}</th>
                         <th>{{ __('Paid Amount') }}</th>
                         <th>{{ __('Earned Commission') }}</th>
@@ -124,6 +126,7 @@
                                 <small class="text-muted">{{ $task->updated_at->format('H:i A') }}</small>
                             </div>
                         </td>
+                        @if($investor->can_view_task_customer_names)
                         <td>
                             <div class="d-flex align-items-center">
                                 <div class="avatar avatar-xs me-2">
@@ -132,6 +135,7 @@
                                 <span class="text-truncate" style="max-width: 150px;">{{ $task->customer?->name ?? '—' }}</span>
                             </div>
                         </td>
+                        @endif
                         <td>
                             <div class="d-flex align-items-center small">
                                 <span class="text-truncate" title="{{ $task->pickup->address ?? '' }}">{{ $task->pickup->address ?? '—' }}</span>
@@ -186,7 +190,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5">
+                        <td colspan="{{ $investor->can_view_task_customer_names ? 8 : 7 }}" class="text-center py-5">
                             <div class="text-muted">
                                 <i class="ti ti-archive ti-lg d-block mb-2"></i>
                                 {{ __('No matching records') }}

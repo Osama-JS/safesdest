@@ -140,13 +140,15 @@
               </div>
 
               <div class="row g-2 mb-3">
+                @if($investor->can_view_task_customer_names)
                 <div class="col-6">
                   <div class="border rounded p-2 text-center">
                     <small class="text-muted d-block mb-1">{{ __('Customer') }}</small>
                     <span class="fw-semibold small text-truncate d-block">{{ $task->customer?->name ?? '—' }}</span>
                   </div>
                 </div>
-                <div class="col-6">
+                @endif
+                <div class="{{ $investor->can_view_task_customer_names ? 'col-6' : 'col-12' }}">
                   @php
                     $calc = $task->calculateInvestorCommission($contract);
                     $myComm = $calc['net_investor_commission'];

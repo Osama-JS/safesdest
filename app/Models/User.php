@@ -46,6 +46,7 @@ class User extends Authenticatable
       'role_id',
       'is_customs_clearance_agent',
       'investor',
+      'can_view_task_customer_names',
       'bank_name',
       'account_number',
       'iban_number',
@@ -63,6 +64,7 @@ class User extends Authenticatable
       'additional_data' => 'array',
       'is_customs_clearance_agent' => 'boolean',
       'investor' => 'boolean',
+      'can_view_task_customer_names' => 'boolean',
       'commission_start_date' => 'date',
     ];
 

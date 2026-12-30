@@ -107,13 +107,17 @@ class InvestorTaskPaymentController extends Controller
         $investor = auth()->user();
         $wallet = $investor->userWallet;
 
+        $canViewCustomerNames = (bool) $investor->can_view_task_customer_names;
+
         $baseQuery = Task::where('investor_id', $investor->id)
             ->when($request->from, fn($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to,   fn($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->when($request->search, function($q, $s) {
-                $q->where(function($query) use ($s) {
-                    $query->where('id', 'like', "%{$s}%")
-                          ->orWhereHas('customer', fn($sub) => $sub->where('name', 'like', "%{$s}%"));
+            ->when($request->search, function($q, $s) use ($canViewCustomerNames) {
+                $q->where(function($query) use ($s, $canViewCustomerNames) {
+                    $query->where('id', 'like', "%{$s}%");
+                    if ($canViewCustomerNames) {
+                        $query->orWhereHas('customer', fn($sub) => $sub->where('name', 'like', "%{$s}%"));
+                    }
                 });
             });
 
@@ -166,6 +170,8 @@ class InvestorTaskPaymentController extends Controller
         $wallet   = $investor->userWallet;
         $contract = $investor->activeInvestmentContract;
 
+        $canViewCustomerNames = (bool) $investor->can_view_task_customer_names;
+
         $tasks = Task::where('investor_id', $investor->id)
             ->with([
                 'customer',
@@ -183,17 +189,19 @@ class InvestorTaskPaymentController extends Controller
             ])
             ->when($request->from,   fn($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($request->to,     fn($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->when($request->search, function ($q, $s) {
-                $q->where(function ($query) use ($s) {
-                    $query->where('id', 'like', "%{$s}%")
-                          ->orWhereHas('customer', fn($sub) => $sub->where('name', 'like', "%{$s}%"));
+            ->when($request->search, function ($q, $s) use ($canViewCustomerNames) {
+                $q->where(function ($query) use ($s, $canViewCustomerNames) {
+                    $query->where('id', 'like', "%{$s}%");
+                    if ($canViewCustomerNames) {
+                        $query->orWhereHas('customer', fn($sub) => $sub->where('name', 'like', "%{$s}%"));
+                    }
                 });
             })
             ->latest()
             ->get();
 
         return Excel::download(
-            new InvestorFundedTasksExport($tasks, $investor, $contract, $wallet?->id),
+            new InvestorFundedTasksExport($tasks, $investor, $contract, $wallet?->id, $canViewCustomerNames),
             'funded_tasks_' . now()->format('Y-m-d') . '.xlsx'
         );
     }
@@ -212,13 +220,17 @@ class InvestorTaskPaymentController extends Controller
 
         $task->load(['customer', 'pickup', 'delivery', 'vehicle_size', 'order', 'user', 'driver']);
 
-        $customerName = optional($task->customer)->name ?? optional($task->user)->name ?? 'user';
+        $canViewCustomerNames = (bool) $investor->can_view_task_customer_names;
 
-        $file_name = sprintf(
-            '%s_%s',
-            $task->id,
-            Str::slug($customerName, '_')
-        );
+        if ($canViewCustomerNames) {
+            $customerName = optional($task->customer)->name ?? optional($task->user)->name ?? 'user';
+            $file_name = sprintf('%s_%s', $task->id, Str::slug($customerName, '_'));
+        } else {
+            // إخفاء اسم العميل بالكامل من ملف التقرير واسم الملف عند تعطيل الصلاحية
+            $task->setRelation('customer', null);
+            $task->setRelation('user', null);
+            $file_name = (string) $task->id;
+        }
 
         if ($task->driver) {
             $file_name .= "_{$task->driver->name}";

@@ -20,13 +20,15 @@ class InvestorFundedTasksExport implements FromCollection, WithHeadings, WithCol
     protected $investor;
     protected $contract;
     protected $walletId;
+    protected bool $canViewCustomerNames;
 
-    public function __construct($tasks, $investor, $contract = null, $walletId = null)
+    public function __construct($tasks, $investor, $contract = null, $walletId = null, bool $canViewCustomerNames = false)
     {
-        $this->tasks    = $tasks;
-        $this->investor = $investor;
-        $this->contract = $contract;
-        $this->walletId = $walletId;
+        $this->tasks                = $tasks;
+        $this->investor             = $investor;
+        $this->contract             = $contract;
+        $this->walletId             = $walletId;
+        $this->canViewCustomerNames = $canViewCustomerNames;
     }
 
     public function collection()
@@ -71,7 +73,7 @@ class InvestorFundedTasksExport implements FromCollection, WithHeadings, WithCol
                 'task_id'         => '#' . $task->id,
                 'funding_date'    => $task->updated_at->format('Y-m-d'),
                 'funding_time'    => $task->updated_at->format('H:i'),
-                'customer'        => $task->customer?->name ?? '—',
+                'customer'        => $this->canViewCustomerNames ? ($task->customer?->name ?? '') : '',
                 'pickup'          => $pickupAddress,
                 'delivery'        => $deliveryAddress,
                 'vehicle'         => $vehicle,

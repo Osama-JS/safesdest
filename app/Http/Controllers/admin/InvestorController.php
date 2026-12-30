@@ -95,6 +95,7 @@ class InvestorController extends Controller
       $nestedData['email'] = $investor->email;
       $nestedData['phone'] = $investor->phone;
       $nestedData['status'] = $investor->status;
+      $nestedData['can_view_task_customer_names'] = (bool) $investor->can_view_task_customer_names;
       $nestedData['reset_password'] = $investor->reset_password;
       $nestedData['wallet_balance'] = $investor->investorWallet->balance ?? 0;
       $nestedData['contract_type'] = $contract
@@ -131,6 +132,7 @@ class InvestorController extends Controller
       'phone_code' => 'required|string|max:10',
       'password' => $request->id ? 'nullable|min:6|confirmed' : 'required|min:6|confirmed',
       'status' => 'required|in:active,inactive,pending',
+      'can_view_task_customer_names' => 'nullable|boolean',
       // Contract rules
       'contract_type' => $request->id ? 'nullable|in:task_investment,general_investment' : 'required|in:task_investment,general_investment',
       'commission_type' => 'required|in:percentage,fixed',
@@ -235,6 +237,7 @@ class InvestorController extends Controller
         'phone_code' => $request->phone_code,
         'status' => $request->status,
         'investor' => true,
+        'can_view_task_customer_names' => $request->boolean('can_view_task_customer_names'),
         'role_id' => $investorRole ? $investorRole->id : null,
         'bank_name' => $request->bank_name === 'other' ? $request->custom_bank_name : $request->bank_name,
         'account_number' => $request->account_number,

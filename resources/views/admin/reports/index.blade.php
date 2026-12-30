@@ -269,6 +269,31 @@
                 </div>
             </div>
 
+            <!-- Comprehensive Tasks Report -->
+            <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+                <div class="card report-card h-100">
+                    <div class="card-body text-center">
+                        <div class="report-icon info mx-auto" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+                            <i class="ti ti-report-analytics"></i>
+                        </div>
+                        <h5 class="card-title">{{ __('Comprehensive Tasks Report') }}</h5>
+                        <p class="card-text text-muted">
+                            {{ __('View all tasks filtered by funding status, current status, previous invoicing status, closure, payment, and attachments.') }}
+                        </p>
+                        <div class="mt-3">
+                            <span class="badge bg-primary me-2">{{ __('Excel Export') }}</span>
+                            <span class="badge bg-success">{{ __('Live Preview') }}</span>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{{ route('admin.reports.comprehensive-tasks') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); border: none;">
+                                <i class="ti ti-report me-1"></i>
+                                {{ __('Generate Report') }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {{-- <!-- Driver Performance Report (Coming Soon) -->
             <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
                 <div class="card report-card h-100 opacity-50">

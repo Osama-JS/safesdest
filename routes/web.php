@@ -1100,6 +1100,11 @@ Route::middleware('rate.limit')->group(function () {
                     Route::get('reports/payouts', [App\Http\Controllers\admin\PayoutReportsController::class, 'index'])->name('admin.reports.payouts');
                     Route::post('reports/payouts/preview', [App\Http\Controllers\admin\PayoutReportsController::class, 'preview'])->name('admin.reports.payouts.preview');
                     Route::post('reports/payouts/generate', [App\Http\Controllers\admin\PayoutReportsController::class, 'generate'])->name('admin.reports.payouts.generate');
+
+                    // Comprehensive Tasks Report
+                    Route::get('reports/comprehensive-tasks', [App\Http\Controllers\admin\ComprehensiveTasksReportController::class, 'index'])->name('admin.reports.comprehensive-tasks');
+                    Route::post('reports/comprehensive-tasks/preview', [App\Http\Controllers\admin\ComprehensiveTasksReportController::class, 'preview'])->name('admin.reports.comprehensive-tasks.preview');
+                    Route::post('reports/comprehensive-tasks/export', [App\Http\Controllers\admin\ComprehensiveTasksReportController::class, 'export'])->name('admin.reports.comprehensive-tasks.export');
                 });
 
                 // Sales Routes

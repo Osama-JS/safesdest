@@ -4972,5 +4972,8 @@
     "Payment: Completed": "مكتمل الدفع",
     "Payment: Pending": "معلقة",
     "View all tasks filtered by funding status, current status, previous invoicing status, closure, payment, and attachments.": "عرض جميع المهام مع فلترة حسب التمويل، الحالة الحالية، دخول حالة الفوترة سابقاً، الإغلاق، الدفع، والمرفقات.",
-    "attachments": "مرفق"
+    "attachments": "مرفق",
+    "Investor Invoices - :name": "فواتير استثمارات المستثمر - :name",
+    "Investor Investment Invoices": "فواتير استثمارات المستثمرين",
+    "Comprehensive view of all customer invoices linked to investor-funded tasks and their profits": "عرض شامل لجميع فواتير العملاء المرتبطة بالمهام المموّلة من المستثمرين وأرباحها"
 }

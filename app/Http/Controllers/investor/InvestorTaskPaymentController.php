@@ -34,8 +34,9 @@ class InvestorTaskPaymentController extends Controller
 
         $contract?->loadMissing(['brokers', 'broker']);
 
-        $investorWallet = $investor->investorWallet;
-        $walletBalance  = $investorWallet?->balance ?? 0;
+        $investorWallet  = $investor->investorWallet;
+        $reservedCapital = (float) ($investorWallet?->reserved_capital ?? 0);
+        $walletBalance   = (float) ($investorWallet?->available_balance ?? 0);
 
         $query = Task::availableForInvestorPayment()
             ->whereNotNull('customer_id')
@@ -65,7 +66,7 @@ class InvestorTaskPaymentController extends Controller
         $tasks = $query->paginate(15)->withQueryString();
 
         return view('investor.task-payment.index', compact(
-            'investor', 'contract', 'tasks', 'walletBalance'
+            'investor', 'contract', 'tasks', 'walletBalance', 'reservedCapital'
         ));
     }
 

@@ -228,6 +228,15 @@
                                                 </select>
                                                 <span class="status-error text-danger text-error"></span>
                                             </div>
+                                            <div class="col-md-6 d-flex align-items-end">
+                                                <div class="form-check form-switch mb-2">
+                                                    <input type="hidden" name="can_view_task_customer_names" value="0">
+                                                    <input class="form-check-input" type="checkbox" id="can_view_task_customer_names" name="can_view_task_customer_names" value="1">
+                                                    <label class="form-check-label fw-semibold" for="can_view_task_customer_names">
+                                                        السماح برؤية أسماء العملاء أصحاب المهام
+                                                    </label>
+                                                </div>
+                                            </div>
 
                                             <div class="col-12 mt-4"><h5 class="border-bottom pb-2"><?php echo e(__('Investment Contract Settings')); ?></h5></div>
                                             <div class="col-md-6">

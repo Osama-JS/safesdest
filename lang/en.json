@@ -4972,5 +4972,8 @@
     "Payment: Completed": "Completed",
     "Payment: Pending": "Pending",
     "View all tasks filtered by funding status, current status, previous invoicing status, closure, payment, and attachments.": "View all tasks filtered by funding status, current status, previous invoicing status, closure, payment, and attachments.",
-    "attachments": "attachments"
+    "attachments": "attachments",
+    "Investor Invoices - :name": "Investor Invoices - :name",
+    "Investor Investment Invoices": "Investor Investment Invoices",
+    "Comprehensive view of all customer invoices linked to investor-funded tasks and their profits": "Comprehensive view of all customer invoices linked to investor-funded tasks and their profits"
 }

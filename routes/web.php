@@ -396,6 +396,11 @@ Route::middleware('rate.limit')->group(function () {
 
                 Route::prefix('investors')->name('admin.investors.')->group(function () {
                     Route::get('/', [\App\Http\Controllers\admin\InvestorController::class, 'index'])->name('index');
+                    Route::get('/invoices', [\App\Http\Controllers\admin\InvestorInvoicesController::class, 'index'])->name('invoices.index');
+                    Route::get('/invoices/data', [\App\Http\Controllers\admin\InvestorInvoicesController::class, 'getData'])->name('invoices.data');
+                    Route::get('/invoices/export', [\App\Http\Controllers\admin\InvestorInvoicesController::class, 'export'])->name('invoices.export');
+                    Route::get('/invoices/{invoiceId}/details', [\App\Http\Controllers\admin\InvestorInvoicesController::class, 'details'])->name('invoices.details');
+                    Route::get('/{investorId}/invoices', [\App\Http\Controllers\admin\InvestorInvoicesController::class, 'index'])->whereNumber('investorId')->name('invoices.investor');
                     Route::get('/audit', [\App\Http\Controllers\admin\InvestorAuditController::class, 'index'])->name('audit');
                     Route::get('/audit/problematic-tasks-data', [\App\Http\Controllers\admin\InvestorAuditController::class, 'getProblematicTasksData'])->name('audit.problematic-tasks-data');
                     Route::get('/audit/canceled-tasks-data', [\App\Http\Controllers\admin\InvestorAuditController::class, 'getCanceledTasksData'])->name('audit.canceled-tasks-data');

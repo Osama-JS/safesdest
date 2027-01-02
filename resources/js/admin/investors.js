@@ -250,7 +250,7 @@ $(function () {
           render: function (data, type, full, meta) {
             let fundTaskBtn = '';
             if (full['raw_contract_type']) {
-                fundTaskBtn = '<a href="' + baseUrl + 'admin/users/' + full['id'] + '/wallet/tasks-funding" class="text-body" title="تمويل المهام"><i class="ti ti-cash ti-sm me-2 text-info"></i></a>';
+              fundTaskBtn = '<a href="' + baseUrl + 'admin/users/' + full['id'] + '/wallet/tasks-funding" class="text-body" title="تمويل المهام"><i class="ti ti-cash ti-sm me-2 text-warning"></i></a>';
             }
 
             return (
@@ -258,11 +258,28 @@ $(function () {
               '<a href="javascript:;" class="text-body view-record" data-id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#viewInvestorModal" title="' + __('View details') + '"><i class="ti ti-eye ti-sm me-2"></i></a>' +
               '<a href="' + baseUrl + 'admin/investors/' + full['id'] + '/invest-wallet" class="text-body" title="' + __('Investment wallet') + '"><i class="ti ti-wallet ti-sm me-2 text-primary"></i></a>' +
               '<a href="' + baseUrl + 'admin/users/' + full['id'] + '/wallet" class="text-body" title="' + __('Commission wallet') + '"><i class="ti ti-coins ti-sm me-2 text-success"></i></a>' +
+              '<a href="' + baseUrl + 'admin/investors/' + full['id'] + '/invoices" class="text-body" title="فواتير المستثمر"><i class="ti ti-file-invoice ti-sm me-2 text-info"></i></a>' +
               fundTaskBtn +
-              '<a href="javascript:;" class="text-body link-tasks" data-id="' + full['id'] + '" data-name="' + full['name'] + '" data-bs-toggle="modal" data-bs-target="#linkTasksModal" title="' + __('Link historical tasks') + '"><i class="ti ti-link ti-sm me-2 text-warning"></i></a>' +
-              '<a href="javascript:;" class="text-body signature-record" data-id="' + full['id'] + '" data-name="' + full['name'] + '" title="' + __('Manage Signature') + '"><i class="ti ti-signature ti-sm me-2 text-info"></i></a>' +
-              '<a href="javascript:;" class="text-body edit-record" data-id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#investorModal" title="' + __('Edit') + '"><i class="ti ti-edit ti-sm me-2"></i></a>' +
-              '<a href="javascript:;" class="text-body delete-record" data-id="' + full['id'] + '" title="' + __('Delete') + '"><i class="ti ti-trash ti-sm mx-2"></i></a>' +
+              '<div class="dropdown">' +
+              '<button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false" title="المزيد من الإجراءات">' +
+              '<i class="ti ti-dots-vertical ti-sm text-muted"></i>' +
+              '</button>' +
+              '<div class="dropdown-menu dropdown-menu-end">' +
+              '<a class="dropdown-item link-tasks" href="javascript:;" data-id="' + full['id'] + '" data-name="' + full['name'] + '" data-bs-toggle="modal" data-bs-target="#linkTasksModal">' +
+              '<i class="ti ti-link ti-sm me-2 text-warning"></i>' + __('Link historical tasks') +
+              '</a>' +
+              '<a class="dropdown-item signature-record" href="javascript:;" data-id="' + full['id'] + '" data-name="' + full['name'] + '">' +
+              '<i class="ti ti-signature ti-sm me-2 text-info"></i>' + __('Manage Signature') +
+              '</a>' +
+              '<a class="dropdown-item edit-record" href="javascript:;" data-id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#investorModal">' +
+              '<i class="ti ti-edit ti-sm me-2 text-primary"></i>' + __('Edit') +
+              '</a>' +
+              '<div class="dropdown-divider"></div>' +
+              '<a class="dropdown-item text-danger delete-record" href="javascript:;" data-id="' + full['id'] + '">' +
+              '<i class="ti ti-trash ti-sm me-2"></i>' + __('Delete') +
+              '</a>' +
+              '</div>' +
+              '</div>' +
               '</div>'
             );
           }

@@ -57,11 +57,22 @@ class InvestorPaymentService
 
             // ── 3. (تم إلغاء التحقق من سقف مديونية العميل) ─────────────────────────────
 
-            // ── 4. التحقق من رصيد محفظة المضاربة ───────────────────────────
-            $investorBalance = $investorWallet->balance;
-            if ($investorBalance < $taskPrice) {
+            // ── 4. التحقق من الرصيد المتاح في محفظة المضاربة (بعد خصم المحجوز لطلبات سحب رأس المال) ──
+            $investorBalance  = (float) $investorWallet->balance;
+            $reservedCapital  = (float) $investorWallet->reserved_capital;
+            $availableBalance = (float) $investorWallet->available_balance;
+
+            if ($availableBalance < $taskPrice) {
+                if ($reservedCapital > 0) {
+                    throw new \Exception(sprintf(
+                        'الرصيد المتاح للاستثمار غير كافٍ. الرصيد الدفتري: %s ر.س | محجوز لطلبات سحب قيد المعالجة: %s ر.س | المتاح فعلياً: %s ر.س.',
+                        number_format($investorBalance, 2),
+                        number_format($reservedCapital, 2),
+                        number_format($availableBalance, 2)
+                    ));
+                }
                 throw new \Exception(__('Investment wallet balance insufficient', [
-                    'balance' => $investorBalance,
+                    'balance' => $availableBalance,
                 ]));
             }
 

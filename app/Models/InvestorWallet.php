@@ -44,13 +44,40 @@ class InvestorWallet extends Model
     }
 
     /**
-     * حساب الرصيد الحالي (credit - debit)
+     * العلاقة مع طلبات سحب رأس المال
+     */
+    public function capitalWithdrawals()
+    {
+        return $this->hasMany(InvestorCapitalWithdrawal::class, 'investor_wallet_id');
+    }
+
+    /**
+     * حساب الرصيد الدفتري الحالي (credit - debit)
      */
     public function getBalanceAttribute(): float
     {
         return (float) $this->transactions()
             ->selectRaw("SUM(CASE WHEN transaction_type = 'credit' THEN amount ELSE -amount END) as balance")
             ->value('balance') ?? 0;
+    }
+
+    /**
+     * إجمالي المبالغ المحجوزة لطلبات سحب رأس المال قيد المعالجة (لم تُخصم دفترياً بعد)
+     */
+    public function getReservedCapitalAttribute(): float
+    {
+        return (float) $this->capitalWithdrawals()
+            ->whereIn('status', ['pending', 'approved', 'processing'])
+            ->whereNull('investor_wallet_transaction_id')
+            ->sum('amount');
+    }
+
+    /**
+     * الرصيد المتاح فعلياً للاستثمار أو طلب سحب جديد (الرصيد الدفتري - المحجوز)
+     */
+    public function getAvailableBalanceAttribute(): float
+    {
+        return max(0.0, round($this->balance - $this->reserved_capital, 2));
     }
 
     /**

@@ -35,7 +35,7 @@
                 <i class="ti ti-file-spreadsheet me-2 ti-sm"></i>
                 <span class="fw-bold">{{ __('Export Excel') }}</span>
             </a>
-            @if(($investorWallet?->balance ?? 0) > 0)
+            @if(($investorWallet?->available_balance ?? 0) > 0)
             <button type="button" class="btn btn-label-danger d-flex align-items-center shadow-sm py-2 px-4" data-bs-toggle="modal" data-bs-target="#requestCapitalWithdrawalModal">
                 <i class="ti ti-arrow-up-right me-2 ti-sm"></i>
                 <span class="fw-bold">{{ __('Request Capital Withdrawal') }}</span>
@@ -71,8 +71,14 @@
                         <div class="avatar me-2">
                             <span class="avatar-initial rounded bg-label-warning"><i class="ti ti-wallet ti-md"></i></span>
                         </div>
-                        <h4 class="ms-1 mb-0">{{ number_format($investorWallet?->balance ?? 0, 2) }}</h4>
+                        <h4 class="ms-1 mb-0">{{ number_format($investorWallet?->available_balance ?? 0, 2) }}</h4>
                     </div>
+                    @if(($investorWallet?->reserved_capital ?? 0) > 0)
+                        <div class="small text-muted mb-1">
+                            الرصيد الدفتري: <strong>{{ number_format($investorWallet->balance, 2) }}</strong> ر.س
+                            | <span class="text-danger">محجوز لطلبات سحب: <strong>{{ number_format($investorWallet->reserved_capital, 2) }}</strong> ر.س</span>
+                        </div>
+                    @endif
                     <p class="mb-1 fw-medium">{{ __('Current Available Balance') }}</p>
                     <p class="mb-0 small text-muted">
                         <span class="text-warning me-1">{{ __('SAR') }}</span> {{ __('Ready for investment') }}

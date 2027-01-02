@@ -5,12 +5,14 @@ namespace App\Http\Controllers\investor;
 use App\Http\Controllers\Controller;
 use App\Models\InvestorCapitalWithdrawal;
 use App\Models\InvestorCommissionWithdrawal;
+use App\Models\InvestorWallet;
 use App\Models\InvestorWalletTransaction;
 use App\Models\UserWalletTransaction;
 use App\Models\Payments;
 use App\Services\InvestorPaymentService;
 use App\Services\HyperpayService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InvestorWalletExport;
@@ -404,34 +406,46 @@ class InvestorWalletController extends Controller
             return back()->with('error', __('المحفظة غير موجودة.'));
         }
 
-        $availableBalance = (float) $investorWallet->balance;
-
         $request->validate([
-            'amount'         => ['required', 'numeric', 'min:1', "max:{$availableBalance}"],
+            'amount'         => ['required', 'numeric', 'min:1'],
             'agreed_terms'   => ['required', 'accepted'],
             'investor_notes' => ['nullable', 'string', 'max:1000'],
         ], [
             'amount.required'     => 'يرجى إدخال المبلغ المراد سحبه من رأس المال.',
             'amount.numeric'      => 'يجب أن يكون المبلغ قيمة رقمية صحيحة.',
             'amount.min'          => 'الحد الأدنى لمبلغ السحب هو 1 ريال.',
-            'amount.max'          => 'المبلغ المطلوب يتجاوز الرصيد المتاح حالياً في محفظة الاستثمار (' . number_format($availableBalance, 2) . ' ر.س).',
             'agreed_terms.required' => 'يجب الإقرار بالموافقة على أن استرجاع رأس المال يتم بعد 3 أشهر من تاريخ الطلب.',
             'agreed_terms.accepted' => 'يجب الإقرار بالموافقة على أن استرجاع رأس المال يتم بعد 3 أشهر من تاريخ الطلب.',
         ]);
 
         try {
-            $withdrawal = InvestorCapitalWithdrawal::create([
-                'user_id'                     => $investor->id,
-                'investor_wallet_id'          => $investorWallet->id,
-                'amount'                      => $request->amount,
-                'status'                      => 'pending',
-                'agreed_terms'                => true,
-                'investor_notes'              => $request->investor_notes,
-                'request_date'                => now(),
-                'scheduled_disbursement_date' => now()->addMonths(3),
-            ]);
+            $withdrawal = DB::transaction(function () use ($investor, $investorWallet, $request) {
+                $lockedWallet     = InvestorWallet::lockForUpdate()->findOrFail($investorWallet->id);
+                $availableBalance = (float) $lockedWallet->available_balance;
+                $reservedCapital  = (float) $lockedWallet->reserved_capital;
 
-            return back()->with('success', 'تم تقديم طلب سحب رأس المال بمبلغ ' . number_format($withdrawal->amount, 2) . ' ر.س بنجاح. سيتم مراجعة الطلب وجدولة موعد صرفه بعد 3 أشهر (' . $withdrawal->scheduled_disbursement_date->format('Y-m-d') . ').');
+                if ((float) $request->amount > $availableBalance) {
+                    $msg = $reservedCapital > 0
+                        ? 'المبلغ المطلوب يتجاوز الرصيد المتاح حالياً في محفظة الاستثمار (' . number_format($availableBalance, 2) . ' ر.س) — يوجد مبلغ محجوز لطلبات سحب قيد المعالجة: ' . number_format($reservedCapital, 2) . ' ر.س.'
+                        : 'المبلغ المطلوب يتجاوز الرصيد المتاح حالياً في محفظة الاستثمار (' . number_format($availableBalance, 2) . ' ر.س).';
+                    throw new \RuntimeException($msg);
+                }
+
+                return InvestorCapitalWithdrawal::create([
+                    'user_id'                     => $investor->id,
+                    'investor_wallet_id'          => $lockedWallet->id,
+                    'amount'                      => $request->amount,
+                    'status'                      => 'pending',
+                    'agreed_terms'                => true,
+                    'investor_notes'              => $request->investor_notes,
+                    'request_date'                => now(),
+                    'scheduled_disbursement_date' => now()->addMonths(3),
+                ]);
+            });
+
+            return back()->with('success', 'تم تقديم طلب سحب رأس المال بمبلغ ' . number_format($withdrawal->amount, 2) . ' ر.س بنجاح وتم حجزه من الرصيد المتاح للاستثمار. سيتم مراجعة الطلب وجدولة موعد صرفه بعد 3 أشهر (' . $withdrawal->scheduled_disbursement_date->format('Y-m-d') . ').');
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         } catch (\Exception $e) {
             Log::error('Capital Withdrawal Request Error', ['error' => $e->getMessage()]);
             return back()->with('error', 'حدث خطأ أثناء معالجة الطلب: ' . $e->getMessage());

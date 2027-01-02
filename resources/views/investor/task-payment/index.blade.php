@@ -33,6 +33,11 @@
             <div>
               <small class="d-block text-muted">{{ __('Available Investment Balance Label') }}</small>
               <h5 class="mb-0 fw-bold text-warning">{{ number_format($walletBalance, 2) }} <small>{{ __('SAR') }}</small></h5>
+              @if(!empty($reservedCapital) && $reservedCapital > 0)
+                <small class="text-danger d-block" style="font-size: 11px;">
+                  محجوز لطلبات سحب: {{ number_format($reservedCapital, 2) }} {{ __('SAR') }}
+                </small>
+              @endif
             </div>
           </div>
         </div>

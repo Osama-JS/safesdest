@@ -148,7 +148,7 @@
                                 <i class="ti ti-cash ti-md"></i>
                             </div>
                             <div>
-                                <span class="text-heading fw-bold d-block">إجمالي المصروف</span>
+                                <span class="text-heading fw-bold d-block">إجمالي الاستثمار</span>
                                 <small class="text-muted" style="font-size: 0.78rem;">من محفظة الاستثمار</small>
                             </div>
                         </div>
